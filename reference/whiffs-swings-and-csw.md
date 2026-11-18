@@ -98,6 +98,6 @@ Result: **20%** of pitcher-seasons (1,915), and no other tag moved.
 - [Decisions](../docs/DECISIONS.md) § Reliability → *A foul tip is a whiff, and
   each rate says what it divides by*; § What can and cannot be a tag →
   *Out-pitch tags need a top-20% whiff rate for their pitch type*
-- [Plate discipline](plate-discipline.md) — the swing-decision side of the same
+- [Swing decisions](knowledge/hitting/swing-decisions.md) — the swing-decision side of the same
   events
 - [Reference index](README.md) · [Home](../HOME.md)

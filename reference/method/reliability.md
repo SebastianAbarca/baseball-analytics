@@ -1,0 +1,174 @@
+---
+type: method
+confidence: measured
+updated: 2026-11-17
+tags:
+  - method/measurement
+implemented_in:
+  - "[[baseball_construction/modules/reliability.py]]"
+---
+
+# Reliability
+
+**Reliability is not a property of a statistic. It is a property of a statistic
+and a sample size.** Every comparison in this vault that ranks one metric as
+more repeatable than another is meaningless unless the two were measured on the
+same number of observations, and most published comparisons are not.
+
+## The arithmetic
+
+For a mean of `n` observations:
+
+```
+r  =  n / (n + k)        where  k = σ²within / σ²between
+```
+
+`k` is the whole content. It is the number of observations at which split-half
+reliability reaches **0.5** — the classical definition of a stabilization point
+— and once it is known for a metric, the reliability at every other sample size
+follows without running another split.
+
+**Measured** on `statcast_2025.parquet`, solving for `k` at three sample sizes:
+
+| quantity | k at n=25 | k at n=50 | k at n=150 |
+|---|---|---|---|
+| pitcher fastball velocity | 0.1 | 0.1 | **0.1** |
+| pitcher release extension | 0.1 | 0.1 | 0.1 |
+| mean intercept depth | 10.6 | 10.2 | **10.6** |
+| mean bat speed | 6.9 | 8.0 | 9.7 |
+| hitter whiff rate | 31.3 | 44.5 | **59.2** |
+| pitcher swinging-strike rate | 196.8 | 164.0 | **193.6** |
+
+**For a continuous measurement `k` is a constant and the model simply works.**
+Intercept depth lands on 10.5 from every direction; pitcher velocity on 0.1.
+For a **binary rate `k` is not stable** — hitter whiff rate's nearly doubles
+between 25 and 150 swings, and pitcher swinging-strike rate wanders between 164
+and 197 without settling. A rate's per-observation variance depends on the
+player's own rate and on which players clear the sample filter, and neither is
+constant.
+
+The practical consequence is a rule: **a rate's stabilization point cannot be
+extrapolated from a small sample.** Measure it at the sample size you intend to
+use it at, or you will be optimistic.
+
+Note the span. In one dataset, measured the same way, `k` runs from **0.1 to
+194** — a pitcher's velocity is known from a single pitch, his swinging-strike
+rate needs most of a season. Three orders of magnitude separate two quantities
+recorded by the same system on the same pitches, which is why no intuition
+about "how much data is enough" survives contact with a second metric.
+
+The same quantity also behaves differently on each side of the ball. Bat speed
+has `k ≈ 7` because hitters vary a great deal swing to swing; pitcher velocity
+has `k ≈ 0.1` because pitchers barely vary at all and differ enormously from
+each other. **Reliability is never a property of the instrument.**
+
+## Two things set k, and they are separable
+
+A quantity is hard to measure for two independent reasons, and the vault spent
+two days conflating them:
+
+- **Causal depth.** Each step from the hitter toward the outcome adds variance
+  that is not the hitter — the pitch, the collision, the defence.
+- **Measurement type.** A continuous physical quantity has a far lower
+  per-observation noise floor than a binary event, whose floor is fixed at
+  `p(1−p)` no matter how good the instrument.
+
+These were confounded in the first reliability table here, because the upstream
+quantities were also the continuous ones. **The experiment that separates them**
+holds causal depth fixed and varies only the type. Intercept position and whiff
+rate are both properties of the same swing, recorded by the same system, at the
+same point in the causal chain — one is continuous, one is binary:
+
+| observations per half | mean intercept depth | whiff rate |
+|---|---|---|
+| 25 | **+0.703** | +0.444 |
+| 50 | **+0.830** | +0.529 |
+| 150 | **+0.934** | +0.717 |
+
+At equal `n`, on identical swings, the continuous measure wins everywhere. The
+exchange rate is not constant — it widens along the curve, from about **3×** at
+the low end to **5.6×** at the high: whiff rate needs 150 swings to reach the
++0.717 that intercept depth reaches in **27**. Measurement type is doing real
+work on its own, and the per-swing variance ratios say why: 3.871 / 11.057 for
+intercept depth against 0.102 / 0.436 for the whiff binary.
+
+So **both mechanisms are real.** The first table's ordering was right and its
+explanation was half an explanation.
+
+## What this is for
+
+- **Stabilization points become computable.** Measure `k` once per metric and
+  every sample-size question is answered. No more split-half runs per question.
+- **It says when to stop collecting.** `r = n/(n+k)` is flat past about `4k`;
+  past that, more data buys almost nothing.
+- **It prices a metric swap.** Replacing a binary rate with a continuous
+  measurement of the same skill is worth more than tripling the sample, and is
+  usually cheaper.
+- **It is a floor on validity.** An observed correlation cannot exceed
+  `√(r_xx · r_yy)`. A target measured at r = 0.12 —
+  [`batter_run_value`](../measurement/bat-tracking-leaderboard.md) — caps every
+  correlation against it near 0.3 regardless of how good the predictor is, so
+  such figures are floors, not estimates.
+
+## What the project does with this
+
+`reliability.py` already uses stabilization points, and uses them well: each tag
+declares the metric its claim rests on, `STABILIZATION` supplies that metric's
+sample, and a tag fires only above `RELIABILITY_FLOOR` (0.5) of it. One knob
+instead of ninety cutoffs. The floor itself was calibrated against outcomes —
+20.4% of hitter tags once fired on fewer than 50 plate appearances, and the
+median carrier of `free swinger` had **nine**.
+
+Two gaps, both now actionable:
+
+- **The table's numbers are published, not measured here.** `K_pct` 60,
+  `Contact_pct` 150, `OSwing_pct` 100, `Barrel_pct` 300 — mostly in plate
+  appearances, from sources the module does not name. Different sources use
+  different designs and different definitions of "stabilized", so the entries
+  are not comparable to each other. Measuring `k` in-house under one stated
+  design would make them comparable for the first time.
+- **One entry can now be checked, and it is optimistic.** `SwStr_pct` is
+  assigned a stabilization sample of **150**. Measured here, 150 observations
+  per half gives r = **0.437** — below the 0.5 that defines a stabilization
+  point, with `k ≈ 190`. The table does not state its unit, so 150 pitches and
+  150 plate appearances cannot be distinguished from the code, and that
+  ambiguity is most of why the check is not conclusive.
+- **No bat-tracking metric is in the table.** `reliability()` returns 0.0 for an
+  unknown metric, which means "claim unsupported" — so if
+  [bat speed](../knowledge/hitting/bat-speed.md) is ever wired in, any tag
+  resting on it would be silently suppressed forever. The entry has to be added
+  at the same time as the metric.
+
+## Traps
+
+- **Never compare reliabilities measured at different n.** The whole table above
+  exists to make that mistake visible.
+- **Spearman-Brown answers a different question.** `2r/(1+r)` estimates the
+  reliability of the *full* sample from a half. Both numbers are reported
+  throughout this vault; the raw split-half is the one to compare across
+  metrics, the corrected one is the one to quote about a season.
+- **Interleaved and date splits are not the same design.** Odd/even measures
+  sampling noise; a first-half/second-half split also admits real change. Bat
+  speed splits at +0.974 interleaved and +0.965 by date, so the difference is
+  about 0.009 and the designs can be mixed here — but that was checked, not
+  assumed, and it will not hold for a quantity players actually change.
+- **A reliable measure of something irrelevant is still irrelevant.** Reliability
+  bounds usefulness; it does not supply it. The test is out-of-sample
+  prediction — see [bat speed](../knowledge/hitting/bat-speed.md), where the
+  upstream measure wins, and [squared-up rate](../metrics/borrowed/squared-up-rate.md),
+  where a reliable-enough measure predicts nothing at all.
+
+## Open questions
+
+- What is `k` for each metric in `STABILIZATION`, measured here, in one unit?
+  That is one run against the parquet and it would replace a table of borrowed
+  numbers with a measured one.
+- Why does `k` grow with `n` for binary rates? Heterogeneous per-player rates
+  and the sample filter are both candidates and they are separable.
+- The published entries are in plate appearances and these measurements are in
+  swings. At about 1.8 swings per plate appearance the two can be converted, but
+  no entry in the table states its unit, so the conversion is a guess.
+
+---
+
+- [Reference index](../README.md) · [Home](../../HOME.md)

@@ -70,6 +70,7 @@ Not from the reviews — found by reading the code and the CI on 15 November 202
 | `validation` has not run on any PR since #57 — the Actions account is billing-locked | **OPEN** |
 | `refresh.py`'s `tags` stage cannot report failure — `stage_tags` is `-> None` | **OPEN** |
 | `TAGS.md` is stale: it reports 88 tags against the code's 80 | **OPEN** |
+| `talent.py` defines private `_SWING`/`_WHIFF` sets instead of importing `pitch_aggregates`' canonical ones, and its `_WHIFF` omits `foul_tip` — so the talent path alone counts a foul tip as contact | **OPEN** |
 
 Not a code defect, and nothing in the repository fixes it. GitHub Actions
 refuses the job outright: *"The job was not started because your account is
@@ -101,6 +102,20 @@ nobody looks*.
 
 Clear the billing lock, then re-run the checks on #60 and #61 before merging
 either. Until then, treat every merge since #57 as unvalidated by CI.
+
+The whiff-set row is worse than it looks, for the same reason.
+`pitch_aggregates` now states that it holds *THE* pitch-outcome definitions,
+validated against Savant's arsenal whiff% to within 0.04 points on 1,228
+pitcher × pitch-type rows, and `validation.py` enforces that `foul_tip` is a
+whiff, a swing and a CSW event. `pitch_mix` imports them. `talent.py` does not
+— it keeps a private copy — so the single divergent module is the one the guard
+cannot see. The fix is to import rather than redefine, and to have the check
+cover the importers.
+
+This is the third case of one name over two implementations, after the two
+contact rates and the two `_in_zone` definitions inside `pitch_aggregates`
+itself ([zone columns](../reference/measurement/zone-columns.md)). The shape is
+the same every time: a module keeping its own copy of a shared definition.
 
 `stage_tags` (`refresh.py:674`) is annotated `-> None` and calls
 `tag_reference.build(False)` without capturing it (`:686`). The runner
@@ -313,13 +328,21 @@ either a line in [Decisions](DECISIONS.md) or a correction to the note.
 - Do zone% and chase% carry a dashboard data note for the 2026 break, as framing
   does? They cross the same definitional line.
 
-**[Plate discipline](../reference/plate-discipline.md)**
-- Is chase% measured against the ABS zone (0.833 ft) or the rulebook plate edge
-  (0.7083 ft)? The choice moves every borderline pitch between numerator and
-  denominator, and therefore moves `patient` and `zone hunter`.
-- Does `patient` use chase rate alone, or chase combined with swing rate?
+**[Swing decisions](../reference/knowledge/hitting/swing-decisions.md)**
 - Is there a pitch-type breakdown of discrimination? Judgment against breaking
   balls is a different skill from judgment against fastballs.
+- Which discrimination reaches the dashboard — the difference of raw rates in
+  `team_portrait.py`, or of the two talent estimates in `talent.py`? Both are
+  computed and they are not the same number.
+- Does discrimination predict anything downstream? It is validated only on
+  being decorrelated from aggression.
+
+Two questions that sat here are answered, and the answers now live in the
+notes: chase% is measured against Statcast's `zone` 1—9 rather than against
+either geometric edge
+([zone columns](../reference/measurement/zone-columns.md)), and `patient` reads
+chase rate alone
+([chase rate](../reference/metrics/borrowed/chase-rate.md)).
 
 **[Spin efficiency](../reference/spin-efficiency.md)**
 - Are the per-type Spearman floors and ±15% level band checked on every build,

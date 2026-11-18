@@ -587,7 +587,7 @@ The baseball meaning behind these decisions:
 - [The strike zone](../reference/the-strike-zone.md) — ABS, the ball-radius buffer, and the 2026 `sz_top` redefinition
 - [Pitch movement and break](../reference/pitch-movement-and-break.md) — why late break is a constant and `pfx` is in feet
 - [Whiffs, swings and CSW](../reference/whiffs-swings-and-csw.md) — foul tips, and what each rate divides by
-- [Plate discipline](../reference/plate-discipline.md) — discrimination versus raw zone-swing rate
+- [Swing decisions](../reference/knowledge/hitting/swing-decisions.md) — discrimination versus raw zone-swing rate
 - [Service time](../reference/service-time.md) — MLB's own number and the roster ledger
 
 The system these decisions describe:

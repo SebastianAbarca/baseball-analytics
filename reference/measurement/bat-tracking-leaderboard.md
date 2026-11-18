@@ -1,0 +1,150 @@
+---
+type: measurement
+confidence: measured
+updated: 2026-11-16
+tags:
+  - measurement/savant
+  - measurement/hitting
+---
+
+# Bat-tracking leaderboard
+
+Savant's season aggregate of the swing. A **second source** for the same swings
+the pitch-level feed carries in
+[swing columns](swing-columns.md) — and it does not agree with it, which is the
+reason this note exists.
+
+```
+https://baseballsavant.mlb.com/leaderboard/bat-tracking
+  ?seasonStart=2025&seasonEnd=2025&minSwings=100&type=batter&csv=true
+```
+
+Eighteen columns, 524 batters at 100+ swings in 2025. `dateStart` and `dateEnd`
+narrow it, which is the only way to split a season from this source.
+
+| column | |
+|---|---|
+| `swings_competitive`, `percent_swings_competitive` | the population, and what share of swings it is |
+| `avg_bat_speed`, `swing_length`, `hard_swing_rate` | the swing |
+| `squared_up_per_bat_contact`, `squared_up_per_swing` | [squared-up rate](../metrics/borrowed/squared-up-rate.md) |
+| `blast_per_bat_contact`, `blast_per_swing` | squared-up **and** fast, in one column |
+| `contact`, `whiffs`, `whiff_per_swing` | bat-to-ball |
+| `batted_ball_events`, `batted_ball_event_per_swing` | |
+| `batter_run_value`, `swords` | outcome |
+
+## It measures a different population, and the gap is not constant
+
+**Measured**, 524 batters matched to `statcast_2025.parquet`:
+
+| parquet population | r | mean gap |
+|---|---|---|
+| all tracked swings | 0.9647 | **+2.25 mph** |
+| excluding bunts | 0.9859 | +1.94 mph |
+
+Savant keeps **89.9%** of the swings the parquet tracks. The dropped tenth is
+the non-*competitive* swing — checked swings, emergency swings, bunts — and a
+batter's gap correlates **+0.846** with the share Savant drops of his swings.
+
+So the two numbers differ by population, not by calibration, and **the
+difference re-ranks hitters** rather than shifting them together:
+
+| | Savant | parquet | gap | Savant swings ÷ parquet tracked |
+|---|---|---|---|---|
+| Victor Scott II | 68.97 | 62.58 | **+6.39** | 658 / 784 = 84% |
+| Jonatan Clase | 71.75 | 65.40 | +6.36 | 169 / 202 = 84% |
+| David Hamilton | 70.51 | 64.93 | +5.57 | 281 / 327 = 86% |
+| Michael A. Taylor | 72.35 | 67.17 | +5.18 | 549 / 638 = 86% |
+
+Every one is a speed-and-contact hitter who bunts and checks often. A hitter who
+never does either is barely moved.
+
+The poles, reconciled:
+
+| | Savant | parquet | `percent_swings_competitive` |
+|---|---|---|---|
+| Giancarlo Stanton | **80.61** | 79.0 | 90.9% |
+| Aaron Judge | 76.94 | — | 90.7% |
+| Juan Soto | 73.59 | 70.9 | 89.9% |
+| Luis Arráez | **62.54** | 60.4 | 90.7% |
+
+Those two percentages are different ratios and the note keeps them apart:
+Savant's own column divides by its count of all swings, while the table above
+divides by the parquet's tracked-swing count.
+
+League: min 62.54, p10 68.24, median 71.66, p90 74.64, max 80.61.
+
+**Anything in this vault quoting a bat speed from the parquet is about two mph
+below the published figure for that hitter, and more than that for the hitters
+who check their swings.** The numbers are not wrong; they answer a different
+question. State which population is meant.
+
+This is the fifth case of one name over two implementations here, and it has the
+same shape as [`zone` 1–9](zone-columns.md): an upstream **derived verdict** —
+someone else's classifier deciding what counts — that this project does not
+replicate and cannot see.
+
+## What splits reliably, and what does not
+
+**Measured**, the two halves of 2025 as separate pulls, 335 batters with 100+
+competitive swings in each:
+
+| | test-retest | Spearman-Brown |
+|---|---|---|
+| `avg_bat_speed` | +0.965 | +0.982 |
+| `swing_length` | +0.956 | +0.978 |
+| `hard_swing_rate` | +0.939 | +0.969 |
+| `whiff_per_swing` | +0.798 | +0.888 |
+| `blast_per_bat_contact` | +0.730 | +0.844 |
+| `squared_up_per_swing` | +0.725 | +0.840 |
+| `batted_ball_event_per_swing` | +0.721 | +0.838 |
+| `squared_up_per_bat_contact` | +0.533 | +0.695 |
+| `batter_run_value` | **+0.119** | +0.212 |
+
+**Bat speed is the control that makes this table readable.** Its odd/even
+split-half within the same season is +0.974; across the two date halves it is
++0.965. A date split costs it **0.009**, so the design admits very little real
+within-season change, and every other figure here can be read as reliability
+rather than as drift.
+
+Two consequences:
+
+- **`batter_run_value` is barely a property of the hitter** at all — +0.119
+  across half-seasons. Any correlation computed against it is severely
+  attenuated: an observed r of 0.24 against a target this noisy is a floor, not
+  an estimate.
+- **The per-contact version of squared-up is the *less* reliable one** (+0.533
+  against +0.725 per swing), because conditioning on contact strips out whiff
+  avoidance, which is the reliable part. See
+  [conditioning](../method/conditioning.md).
+
+## Status in this project
+
+**Not pulled.** Nothing reads this endpoint as of 16 November 2026 — but the
+pattern is already in the codebase three times over: `active-spin` in
+`spin_efficiency.py`, `catcher-blocking` and `pitch-tempo` in
+`pitch_aggregates.py`, each a `requests.get` to a `csv=true` leaderboard URL
+with a local cache. Adding this one is a copy of code that already exists.
+
+`batter_run_value` and `swords` are **undefined here**. The leaderboard does not
+document them and nothing in this vault has verified what they count. The mean
+`batter_run_value` is −10.66 with a p90 of −0.46, so it is almost certainly the
+value of the *swings* rather than of the hitter's whole season — which would
+mean it cannot see walks. That inference is not a verification, and neither
+column should be quoted until it is one.
+
+## Open questions
+
+- What exactly makes a swing "competitive"? The 10% Savant drops is visible only
+  as a count. Reconstructing the rule would let the parquet produce Savant's
+  number instead of a near-miss.
+- Does the gap behave the same way in earlier seasons, or has the classifier
+  changed? Only 2025 is cached locally.
+- Is `batter_run_value` the run value of swings, of plate appearances ending on
+  a swing, or something else?
+- The date split is the only way to halve a season from this source. Is there an
+  event-level endpoint that would allow the odd/even design used everywhere else
+  in this vault?
+
+---
+
+- [Reference index](../README.md) · [Home](../../HOME.md)

@@ -52,10 +52,16 @@ If you are reading this on GitHub, that is why there is no link here.
 
 ## How this vault is wired
 
-- **Markdown links, not wikilinks.** This repo is public, so links are
-  `[Decisions](docs/DECISIONS.md)` rather than `[[Decisions]]`. Obsidian builds
-  backlinks and graph view from these identically; double brackets would render
-  as broken literal text on GitHub.
+- **Markdown links in prose, not wikilinks.** This repo is public, so links in
+  note bodies are `[Decisions](docs/DECISIONS.md)` rather than `[[Decisions]]`.
+  Obsidian builds backlinks and graph view from these identically; double
+  brackets would render as broken literal text on GitHub.
+- **Wikilinks in frontmatter, and only there.** Obsidian counts a property as a
+  link only when the value is a quoted wikilink — a bare path is plain text,
+  invisible to backlinks and to graph view. So `depends_on:` and
+  `implemented_in:` are written `- "[[reference/measurement/swing-columns]]"`,
+  path from the vault root, no `.md`. Frontmatter is not rendered as prose on
+  GitHub, so the brackets cost nothing there.
 - **Renames are safe.** `alwaysUpdateLinks` is on, so moving or renaming a note
   rewrites every link to it.
 - **Settings are shared, window layout is not.** `.obsidian/app.json` is

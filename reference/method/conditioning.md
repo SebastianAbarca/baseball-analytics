@@ -1,0 +1,201 @@
+---
+type: method
+confidence: measured
+updated: 2026-11-15
+tags:
+  - method/inference
+  - method/confounding
+---
+
+# Conditioning
+
+A metric's apparent value can be destroyed, or reversed, by a covariate it
+happens to correlate with. The number is not wrong; the comparison is.
+
+This is the hazard that sits at the **data to metric** boundary: the arithmetic
+is right and the conclusion is still false.
+
+## The worked case
+
+**Measured**, 2025, 387 hitters with 300+ swings. Correlation between contact
+rate and run value per 100 swings:
+
+| | |
+|---|---|
+| across all hitters | **+0.002** |
+| within the slow bat-speed tercile | +0.21 |
+| within the mid tercile | +0.23 |
+| within the fast tercile | +0.13 |
+
+Unconditioned, contact looks worth exactly nothing. Conditioned, it is worth
+something everywhere.
+
+The confound is bat speed, which correlates **−0.545** with contact and
+**+0.316** with value. High-contact hitters are slow-bat hitters, slow bats cost
+runs, and the two effects cancel almost perfectly in the pooled number. Nothing
+about the pooled correlation is miscalculated. It is simply answering a question
+nobody asked: *are high-contact hitters more valuable than other hitters* —
+rather than *is contact worth having*.
+
+## The second form: ratios inherit their baseline
+
+The same session produced a cleaner version of the trap. Retention percentages —
+how much of a group's wOBA survives against better pitching — are confounded
+with where the group started. A group that begins low has less to lose.
+
+| contact tercile | vs softest third | vs hardest third | retained |
+|---|---|---|---|
+| low | .3379 | .3154 | 93.3% |
+| mid | .3338 | .3095 | 92.7% |
+| high | .3221 | .3206 | 99.5% |
+
+The 99.5% is suggestive and, alone, not trustworthy. What makes the finding
+stand up is the **crossing in absolute terms**: the high-contact group is last
+against soft pitching and first against hard pitching. A ratio can be
+manufactured by its own baseline. An inversion cannot.
+
+**Rule: when a claim rests on a ratio, show the levels.**
+
+## The third form: a ratio of two skills measures neither
+
+The retired `spectrum` score is the project's own worked example. It placed
+every hitter on a single power-versus-contact axis, which meant normalising away
+the thing a reader wants to know: how much of either the hitter has.
+
+Martín Maldonado scored **66** on the power side; Aaron Judge, **37**. Both are
+correct as ratios and neither is useful, because Maldonado's small amount of
+contact made his smaller amount of power look dominant. **43% of hitters above
+spectrum 80 had an xwOBA below the 40th percentile** {DASH} the score was finding
+high-variance hitters and reporting them as good ones.
+
+It was replaced by a two-axis plane with both axes absolute and the result
+carried in colour, so a hitter who is genuinely both sits in a corner instead of
+averaging to the middle. See *Spectrum was removed* in
+[Decisions](../../docs/DECISIONS.md).
+
+**Rule: keep axes absolute and let the reader see both.** A ratio is a summary
+of two numbers that is not a substitute for either.
+
+## What to do
+
+- Report conditioned, or report both, and say which is which.
+- Name the covariate you conditioned on. "Contact is worth +0.2" is incomplete;
+  "within bat-speed tercile" is the claim.
+- Prefer an inversion or a crossing to a ratio when one is available.
+- If a metric is only ever meaningful conditioned, the display should not offer
+  it unconditioned. [Contact rate](../metrics/borrowed/contact-rate.md) is in
+  that position.
+
+## Relation to the project's existing unit traps
+
+[Decisions](../../docs/DECISIONS.md) already documents a family of these under
+"Unit traps that produced wrong tags" — ranks treated as rates, `pfx` in feet
+read as inches, spin efficiency that was a clipped constant. Those are failures
+of *what the number is*. This one is a failure of *what the number is compared
+against*, and it leaves no trace in the data: every value is correct and
+in-range.
+
+That makes it harder to catch than a unit bug, because no validation check on
+the column can see it. It is visible only in the design of the comparison.
+
+## The fourth form: a conditioned denominator cannot price its own condition
+
+xwOBA on contact is computed over batted balls. So it cannot be used to ask
+whether trading contact for damage is worth it — the plate appearances the trade
+costs are not in the denominator.
+
+**Measured** on 476 batters, 2025, split at the medians of bat speed and contact
+rate:
+
+| | n | xwOBAcon |
+|---|---|---|
+| high speed, low contact | 164 | **.398** |
+| high speed, high contact | 74 | .371 |
+| low speed, low contact | 74 | .348 |
+| low speed, high contact | 164 | .326 |
+
+Within each speed level, the **lower**-contact group does more damage per batted
+ball. Read at face value this says selling out for power is free. It is an
+artifact: the balls a sold-out hitter fails to hit have left the denominator, and
+a strikeout appears nowhere in xwOBAcon.
+
+This is the inverse of the contact-rate case above. There the problem was a
+*pooled* comparison that needed stratifying; here the metric is already
+conditioned, and the conditioning is on one of the two axes being compared. No
+amount of stratification fixes it — the denominator has to change.
+
+**This one was tested rather than argued.** Recomputing the same four cells over
+plate appearances instead of batted balls, 458 batters:
+
+| | xwOBAcon | xwOBA/PA |
+|---|---|---|
+| high speed, high contact | .373 | **.335** |
+| high speed, low contact | **.400** | .328 |
+| low speed, high contact | .327 | .309 |
+| low speed, low contact | .353 | .299 |
+
+Every pair swaps, in the predicted direction, for the predicted reason: the
+strikeout gap between the top two rows is 26.4% against 19.1%. A diagnosis of
+this kind is cheap to make and should be confirmed by changing the denominator
+and watching the sign move — if it does not move, the diagnosis was wrong.
+
+**Rule: when a metric's denominator is one of the quantities in the tradeoff,
+it cannot measure the tradeoff.** Use a denominator upstream of the choice —
+per plate appearance, or per swing. See
+[the swing frontier](../knowledge/hitting/swing-frontier.md).
+
+A second reading of the same data shows the first form and this one are the same
+error seen from two sides. Measured per plate appearance, contact rate
+correlates **+0.093** with value pooled and **+0.371** holding bat speed fixed;
+bat speed correlates +0.396 pooled and **+0.516** holding contact fixed. Pooling
+hides both axes behind each other, and conditioning recovers both at once.
+
+## The project already does this correctly, once
+
+Every case above is a comparison going wrong. The counterexample is
+`pitch_mix.py`:
+
+```python
+per["swstr_resid"] = per["swstr_rate"] - (slope * per["fb_velo"] + intercept)
+```
+
+Whiff rate and velocity are confounded — harder throwers miss more bats — so a
+raw whiff leaderboard rewards arm strength and calls it deception. The module
+fits the confound at league level, takes the residual per pitcher, ranks it,
+and gates `whiffs above velo` on the rank. That is the right move, made for
+the right reason, before this vault existed.
+
+It also shows the limit of the technique. **Measured**: velocity explains only
+**15.8%** of swinging-strike rate, so the residual correlates **+0.918** with
+the raw rate it was supposed to separate from. Conditioning cannot remove more
+confounding than the confounder contains, and a weak confound leaves the
+ranking almost unchanged —
+[whiffs above velocity](../metrics/ours/whiffs-above-velocity.md).
+
+**Rule: after residualising, report how much variance the confounder actually
+held.** Without it a reader cannot tell a correction from a rename.
+
+## What this does not cover
+
+- **Causal identification.** Conditioning fixes a comparison; it does not earn a
+  causal claim. The contact figures are cross-sectional across hitters, so they
+  say nothing about one hitter changing.
+- **Colliders.** Conditioning on the wrong variable manufactures associations
+  rather than revealing them. Nothing here establishes which covariates are safe
+  to condition on; that needs the causal structure, not more data.
+- **Survivorship**, which is a different hazard — a conditioned comparison on a
+  sample that excludes the failures is still wrong. See
+  [does more bat speed stop paying](../questions/does-more-bat-speed-stop-paying.md),
+  where survivorship removes the whole of the evidence.
+
+## Open questions
+
+- Is there a cheap screen for this? Something that flags any metric whose pooled
+  correlation with value is near zero while its within-stratum correlations are
+  not.
+- Which other displayed metrics are in contact rate's position — only meaningful
+  conditioned, currently shown pooled?
+
+---
+
+- [Reference index](../README.md) · [Home](../../HOME.md)
