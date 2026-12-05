@@ -24,6 +24,7 @@ Canonical, committed, public. These describe the system as it actually is.
 | [Operations](docs/OPERATIONS.md) | the runbook — refreshing, rebuilding, timings, failure modes |
 | [Decisions](docs/DECISIONS.md) | why things are the way they are, and the traps behind them |
 | [TODO](docs/TODO.md) | every open item — defects, doc/code mismatches, open questions |
+| [Review status](docs/REVIEW-STATUS.md) | one row per note — confidence, review marker, last update; generated |
 | [Code README](baseball_construction/README.md) | what the project is, the five views, the taxonomy, layout |
 
 Reviews — dated snapshots, not living documents:
