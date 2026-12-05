@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-11-16
+updated: 2026-12-05
 tags:
   - metrics/hitting
   - metrics/borrowed
@@ -24,7 +24,8 @@ chase rate = swings at out-of-zone pitches / out-of-zone pitches seen
 Operationalizes half of [swing decisions](../../knowledge/hitting/swing-decisions.md).
 Out-of-zone means `zone` is present and not 1–9 — the 11–14 buckets. Pitches
 with a null `zone` are excluded from numerator and denominator both, which is
-0.37% of them; see [zone columns](../../measurement/zone-columns.md).
+0.37% of them (**measured** on `statcast_2025.parquet`: 2,613 of 711,897
+pitches); see [zone columns](../../measurement/zone-columns.md).
 
 ## It is computed here, not borrowed from Savant
 
@@ -50,8 +51,9 @@ zone-judgment tags.
 
 ## Reliability
 
-**Measured**, 2025, odd-numbered pitches against even, 150+ out-of-zone pitches
-per half, 368 batters:
+**Measured** on `statcast_2025.parquet`, 368 batters with 150+ out-of-zone
+pitches per half. Halves are odd vs even `pitch_number` within each plate
+appearance; swings are canonical swing events; null `zone` is excluded:
 
 | | |
 |---|---|
@@ -85,21 +87,28 @@ chase and strikeout rate being uncorrelated at +0.02. It also feeds
 - **The name collides with a percentile.** `chase_percent` from Savant and
   `chase_pct` in the schema are not the same kind of number, and only the second
   is a rate.
-- **It fails the project's own containment rule, for a reason the rule does not
-  handle.** [Decisions](../../../docs/DECISIONS.md) says to reject a discipline
-  metric correlating above ~0.8 with overall swing rate; chase rate is at
-  **+0.861**. But overall swing rate is *partly composed of* chase, so the rule
-  flags its own input. The rule needs an exclusion for component metrics, and
-  until it has one, chase rate looks like a violation of it.
-- **2026 breaks the series** if the zone redefinition moves `zone`, independently
-  of any hitter changing.
+- **It looks like a containment violation, for a reason containment does not
+  handle.** **Measured** on `statcast_2025.parquet`, chase correlates **+0.861**
+  with overall swing rate across 484 batters with 150+ pitches on each side of
+  Statcast zone 1-9 (canonical swings, null `zone` excluded). The
+  [Decisions](../../../docs/DECISIONS.md) passage on this discusses +0.81 and
+  +0.26 and states no numeric rule; the "above ~0.8" rule of thumb is not
+  recorded there and its source is unknown. Whatever the cutoff, overall swing
+  rate is *partly composed of* chase, so a containment test flags its own
+  input and needs an exclusion for component metrics.
+- **2026 breaks the series** if the zone redefinition moves `zone`,
+  independently of any hitter changing.
 
 ## Open questions
 
 - Is there a per-pitch-type chase rate? Chasing sliders and chasing fastballs
   are different mistakes.
-- Does chase rate measured against the geometric zone (0.305, two points higher)
-  change any tag assignment, or only the displayed number?
+- Does chase rate measured against the geometric zone change any tag
+  assignment, or only the displayed number? **Measured** on
+  `statcast_2025.parquet`, 483 batters with 150+ pitches on each side under both
+  zone definitions: mean chase is .305 against the 0.833-ft geometric zone and
+  .284 against Statcast zone 1-9, 2.1 points higher. Tag assignment is not
+  tested.
 - Is the ~34% population of the Savant column a coverage gap or a qualification
   threshold? It is treated as a gap.
 

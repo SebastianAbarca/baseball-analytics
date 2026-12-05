@@ -1,7 +1,7 @@
 ---
 type: measurement
 confidence: measured
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - measurement/statcast
   - measurement/hitting
@@ -45,8 +45,12 @@ competitive-swing filter would look like. By `description`:
 | `hit_into_play` | 5,382 |
 | `foul` | 2,245 |
 | `swinging_strike` | 859 |
-| all bunt descriptions combined | 197 |
+| all bunt descriptions combined | 108 |
 | `foul_tip`, blocked swings | 143 |
+
+The bunt row is `foul_bunt` 92, `missed_bunt` 13 and `bunt_foul_tip` 3; the
+five rows sum to the 8,737. An earlier version printed 197 for the bunt row,
+which did not add up.
 
 So it is tracking failure, concentrated on balls put in play, and it is
 **not neutral with respect to the outcome.** Only 11.7% of the untracked swings
@@ -67,7 +71,8 @@ Observed range of per-hitter mean bat speed, 387 hitters with 300+ swings:
 **60.4 to 79.0 mph** — reproduced 16 November 2026.
 
 **That range is this file's, not Savant's.** Savant's published figures for the
-same season run about **2.25 mph higher** (62.54 to 80.61), because its
+same season run about **2.25 mph higher** (62.54 to 80.61, 524 batters on its
+leaderboard — a source not stored locally), because its
 leaderboard covers *competitive* swings and drops a further 10% that these
 columns keep. The gap varies by hitter and re-ranks the ones who check and bunt.
 Before quoting a bat speed anywhere, read
@@ -75,7 +80,9 @@ Before quoting a bat speed anywhere, read
 
 ## These are the most repeatable fields in the feed
 
-**Measured**, odd-numbered swings against even, 150+ per half, 385 batters:
+**Measured** on `statcast_2025.parquet`, 387 batters with 150+ tracked swings
+per half and 50+ batted balls, uncapped, halves alternated in thrown order
+(game date, game, at-bat, pitch):
 
 | column | split-half r | Spearman-Brown |
 |---|---|---|
@@ -85,11 +92,17 @@ Before quoting a bat speed anywhere, read
 | `bat_speed` | +0.974 | +0.987 |
 
 Nothing else measured in this vault comes close; the outcome metrics computed
-*from* these swings sit between +0.675 and +0.794. The comparison and the
-matched-sample control are in [bat speed](../knowledge/hitting/bat-speed.md).
+*from* these swings sit between +0.630 (xwOBA on contact) and +0.780 (exit
+velocity) on 389 batters, with barrel rate at +0.702. An earlier version
+printed +0.675 to +0.794 from a stored-order split; the thrown-order figures
+are the ones [bat speed](../knowledge/hitting/bat-speed.md) and
+[damage](../knowledge/hitting/damage.md) use. The comparison and the
+matched-sample control are in bat speed.
 
 **The reliability belongs to the average, not to the field.** Within a batter,
-single swings vary more than batters do:
+single swings vary more than batters do. **Measured** on
+`statcast_2025.parquet`: the SD of hitter means over the 672 batters with a
+populated value, and the mean hitter SD over the 668 with two or more:
 
 | column | between-batter sd | within-batter sd | ratio |
 |---|---|---|---|
@@ -138,18 +151,20 @@ an open opportunity rather than a deliberate exclusion.
   before any multi-season swing analysis, because a missing column and a missing
   season look identical downstream.
 - Are any of them park- or camera-calibration sensitive the way spin was?
-- Why does tracking fail most often on balls put in play (4.3%) and least on
-  whiffs (1.2%)? The bat is doing the same thing in both cases.
+- Why does tracking fail most often on balls put in play (4.3% of 124,357)
+  and least on whiffs (1.2% of 85,561)? The bat is doing the same thing in both
+  cases.
 
 Two questions that sat here are answered:
 
 - **`attack_angle` is populated on every swing, not only on contact swings** —
   98.8% of whiffs carry it. Restricting these fields to contact would bias every
   average, because a hitter's missed swings are not his typical swings.
-- **`swing_length` carries nothing after `bat_speed`.** The two correlate
-  +0.647, and holding bat speed fixed collapses swing length's relationships to
-  near zero: −0.382 against contact becomes **−0.095**, +0.461 against barrel
-  rate becomes **+0.008**. `attack_angle` survives the same test almost intact
+- **`swing_length` carries nothing after `bat_speed`.** (**Measured** on 476
+  batters with 150+ swings and 50+ batted balls.) The two correlate +0.647, and
+  holding bat speed fixed collapses swing length's relationships to near zero:
+  −0.382 against contact becomes **−0.095**, +0.461 against barrel rate becomes
+  **+0.008**. `attack_angle` survives the same test almost intact
   (−0.424 and +0.472), so the two real axes are speed and angle —
   see [attack angle](../knowledge/hitting/attack-angle.md).
 

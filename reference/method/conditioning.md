@@ -1,7 +1,7 @@
 ---
 type: method
 confidence: measured
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - method/inference
   - method/confounding
@@ -17,8 +17,10 @@ is right and the conclusion is still false.
 
 ## The worked case
 
-**Measured**, 2025, 387 hitters with 300+ swings. Correlation between contact
-rate and run value per 100 swings:
+**Measured** on `statcast_2025.parquet`, 387 hitters with 300+ swings carrying
+a bat speed, 129 per bat-speed tercile; contact is the legacy three-event whiff
+definition, value is `delta_run_exp` per tracked swing. Correlation between
+contact rate and run value per 100 swings:
 
 | | |
 |---|---|
@@ -49,6 +51,12 @@ with where the group started. A group that begins low has less to lose.
 | mid | .3338 | .3095 | 92.7% |
 | high | .3221 | .3206 | 99.5% |
 
+**The sample for this table was not recorded, and it did not reproduce.** A
+rebuild on 2025 (387 hitters, 129 per contact tercile, 300+ tracked swings,
+wOBA by fastball-velocity tercile of the opposing pitcher) matched no
+combination of pitcher-eligibility floor tried, so the cells are kept as
+printed and the pitcher cohort behind them is unknown.
+
 The 99.5% is suggestive and, alone, not trustworthy. What makes the finding
 stand up is the **crossing in absolute terms**: the high-contact group is last
 against soft pitching and first against hard pitching. A ratio can be
@@ -65,8 +73,11 @@ the thing a reader wants to know: how much of either the hitter has.
 Martín Maldonado scored **66** on the power side; Aaron Judge, **37**. Both are
 correct as ratios and neither is useful, because Maldonado's small amount of
 contact made his smaller amount of power look dominant. **43% of hitters above
-spectrum 80 had an xwOBA below the 40th percentile** {DASH} the score was finding
-high-variance hitters and reporting them as good ones.
+spectrum 80 had an xwOBA below the 40th percentile** — the score was finding
+high-variance hitters and reporting them as good ones. These figures come from
+a historical calculation recorded in
+[Decisions](../../docs/DECISIONS.md) on the retired score; the cohort it was
+run on is not stored locally and the cohort size is not recorded.
 
 It was replaced by a two-axis plane with both axes absolute and the result
 carried in colour, so a hitter who is genuinely both sits in a corner instead of
@@ -104,8 +115,8 @@ xwOBA on contact is computed over batted balls. So it cannot be used to ask
 whether trading contact for damage is worth it — the plate appearances the trade
 costs are not in the denominator.
 
-**Measured** on 476 batters, 2025, split at the medians of bat speed and contact
-rate:
+**Measured** on `statcast_2025.parquet`, 476 batters with 150+ swings and 50+
+batted balls, split at the medians of mean tracked bat speed and contact rate:
 
 | | n | xwOBAcon |
 |---|---|---|
@@ -114,10 +125,10 @@ rate:
 | low speed, low contact | 74 | .348 |
 | low speed, high contact | 164 | .326 |
 
-Within each speed level, the **lower**-contact group does more damage per batted
-ball. Read at face value this says selling out for power is free. It is an
-artifact: the balls a sold-out hitter fails to hit have left the denominator, and
-a strikeout appears nowhere in xwOBAcon.
+Within each speed level, the **lower**-contact group does more damage per
+batted ball. Read at face value this says selling out for power is free. It is
+an artifact: the balls a sold-out hitter fails to hit have left the
+denominator, and a strikeout appears nowhere in xwOBAcon.
 
 This is the inverse of the contact-rate case above. There the problem was a
 *pooled* comparison that needed stratifying; here the metric is already
@@ -125,14 +136,21 @@ conditioned, and the conditioning is on one of the two axes being compared. No
 amount of stratification fixes it — the denominator has to change.
 
 **This one was tested rather than argued.** Recomputing the same four cells over
-plate appearances instead of batted balls, 458 batters:
+plate appearances instead of batted balls. **Measured** on 458 batters with
+150+ swings, 50+ batted balls and 100+ PA in the wOBA denominator (cells of
+70 / 159 / 159 / 70 in table order; xwOBA per PA is the summed expected
+numerator over the summed wOBA denominator):
 
 | | xwOBAcon | xwOBA/PA |
 |---|---|---|
 | high speed, high contact | .373 | **.335** |
-| high speed, low contact | **.400** | .328 |
-| low speed, high contact | .327 | .309 |
-| low speed, low contact | .353 | .299 |
+| high speed, low contact | **.400** | .327 |
+| low speed, high contact | .327 | .308 |
+| low speed, low contact | .353 | .297 |
+
+An earlier version of this table printed .328 / .309 / .299 for the last three
+per-PA cells; the re-measurement gives .327 / .308 / .297 and the argument is
+unchanged.
 
 Every pair swaps, in the predicted direction, for the predicted reason: the
 strikeout gap between the top two rows is 26.4% against 19.1%. A diagnosis of
@@ -146,8 +164,10 @@ per plate appearance, or per swing. See
 
 A second reading of the same data shows the first form and this one are the same
 error seen from two sides. Measured per plate appearance, contact rate
-correlates **+0.093** with value pooled and **+0.371** holding bat speed fixed;
-bat speed correlates +0.396 pooled and **+0.516** holding contact fixed. Pooling
+correlates **+0.087** with value pooled and **+0.376** holding bat speed fixed;
+bat speed correlates +0.413 pooled and **+0.531** holding contact fixed (same
+458 batters, Pearson and partial Pearson on hitter xwOBA per PA; an earlier
+version printed +0.093 / +0.371 / +0.396 / +0.516). Pooling
 hides both axes behind each other, and conditioning recovers both at once.
 
 ## The project already does this correctly, once
@@ -165,9 +185,11 @@ fits the confound at league level, takes the residual per pitcher, ranks it,
 and gates `whiffs above velo` on the rank. That is the right move, made for
 the right reason, before this vault existed.
 
-It also shows the limit of the technique. **Measured**: velocity explains only
-**15.8%** of swinging-strike rate, so the residual correlates **+0.918** with
-the raw rate it was supposed to separate from. Conditioning cannot remove more
+It also shows the limit of the technique. **Measured** on
+`statcast_2025.parquet`, 544 pitchers with 150+ fastballs (FF, SI, FT) and 300+
+pitches: velocity explains only **15.8%** of swinging-strike rate, so the
+residual correlates **+0.917** with the raw rate it was supposed to separate
+from. Conditioning cannot remove more
 confounding than the confounder contains, and a weak confound leaves the
 ranking almost unchanged —
 [whiffs above velocity](../metrics/ours/whiffs-above-velocity.md).

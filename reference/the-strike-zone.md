@@ -1,7 +1,7 @@
 ---
 type: reference
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - reference/rules
   - reference/umpiring
@@ -35,6 +35,16 @@ Both the front-plane detail and the ball-radius buffer materially change
 borderline calls, and neither is guessable — they were recovered from the
 verdicts rather than assumed.
 
+**0.833 is a fitted constant, not a specification.** It is what the pitcher
+path in `pitch_aggregates.py` and catcher framing both use. Adding a regulation
+ball's radius to the plate's 0.7083 gives a narrower range: a 9 to 9.25 inch
+circumference is a 1.43 to 1.47 inch radius, so **0.8277 to 0.8310 ft**, and
+the often-quoted **0.829** is that arithmetic at a nominal 1.45 inches. The
+fitted zone sits about a twentieth of an inch wider than any regulation ball
+implies. Whether that is the tracking system's own tolerance or noise in the
+fit is not known. The hitter path does not use a width at all — it reads
+Statcast's `zone` 1–9; see [zone columns](measurement/zone-columns.md).
+
 ## Vertical: `sz_top` / `sz_bot` changed meaning in 2026
 
 This is a change in what the *column* means, not in how batters stand:
@@ -54,7 +64,8 @@ definitional break at 2026.
 
 ## Umpires were already converging on it
 
-The 50% called-strike edge moved **0.945 → 0.843 ft** against ABS's 0.829.
+The 50% called-strike edge moved **0.945 → 0.843 ft**, against the ABS
+zone's fitted 0.833.
 Umpires closed on the rule's zone for years before ABS arrived. This is why
 framing skill was compressing *before* the system was introduced, and it is the
 reason the project kept framing tags with a data note rather than dropping them.
@@ -65,8 +76,15 @@ It looks like it belongs — ABS is defined per batter, so a league-average zone
 is the right average and the wrong individual. But `pitch_aggregates` already
 reads the **per-pitch** `sz_top`/`sz_bot`, which *is* that batter's zone, for
 zone%, chase%, CSW% and framing — the metrics that feed tags. Statcast omits
-them on **0.27%** of pitches, and those now fall back to the median of the same
-data, which makes the fallback era-correct without being told the era.
+them on a fraction of a percent of pitches, and those now fall back to the
+median of the same data, which makes the fallback era-correct without being
+told the era.
+
+How large a fraction depends on the season, and the figure first recorded here,
+**0.27%**, did not say which. **Measured** on `statcast_2025.parquet`, all
+711,897 pitches: `sz_top` and `sz_bot` are null on **2,613, 0.37%** — the same
+rows that lack `plate_x`, `plate_z` and `zone`, so a pitch either has its whole
+geometry or none of it.
 
 The only two consumers of `charts.strike_zone()` legitimately want a league
 average: the era note, and the 3D arsenal chart, which draws one pitcher's
@@ -74,15 +92,15 @@ pitches against no particular batter.
 
 ## Open questions
 
-- The docs give the ABS half-width as **0.833 ft** in one place and refer to
-  "ABS's **0.829**" in another. A ball radius of about 1.45 in added to
-  0.7083 ft gives 0.829; 0.833 implies 1.5 in. Worth settling which constant
-  the code actually uses, since the difference sits exactly on the borderline
-  calls the zone exists to decide.
+- Which season, or pool of seasons, gave the 0.27% missing-geometry figure?
+  2025 alone is 0.37%.
 - Does the 53.5% / 27% formula invert cleanly for every batter, or are there
   listed-height records where it fails?
-- Framing has a dashboard data note for the 2026 line. Is there an equivalent
-  note for zone% and chase%, which cross the same break?
+- Framing has a dashboard data note for the 2026 line, and there is a general
+  2026 zone note, but nothing specific to zone% and chase%, which cross the
+  same break. Should there be? Pitcher zone% uses the geometric box with
+  `sz_top`, so it moves; hitter chase% reads Statcast's `zone` 1–9, so whether
+  it moved depends on how Statcast assigns `zone`, which this repo cannot see.
 
 ## Sources
 

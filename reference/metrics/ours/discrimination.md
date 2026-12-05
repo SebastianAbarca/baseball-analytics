@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-11-16
+updated: 2026-12-05
 tags:
   - metrics/hitting
   - metrics/ours
@@ -35,6 +35,12 @@ There is no fitting — it is a difference of two rates, with one firm rule abou
 > percentiles downstream: a percentile of a difference is not the difference of
 > two percentiles.
 
+Inputs: Statcast `zone` (1–9 is in-zone), and `description` in `SWING_EVENTS`
+to count swings. The stored rates are `ZSwing_pct` and `OSwing_pct`
+(`chase_pct`); the talent path uses the `ZSwing_pct` and `OSwing_pct`
+estimates. Both paths pool all pitches: no pitch-type breakdown exists
+anywhere in the code (`pitch_aggregates.py:219-245`, `talent.py:92-111`).
+
 **Two computation sites exist, and they do not produce the same number:**
 
 | site | differenced from |
@@ -43,8 +49,11 @@ There is no fitting — it is a difference of two rates, with one firm rule abou
 | `talent.py` `DERIVED_H` | the two **talent estimates** |
 
 Both respect the rule above — neither differences percentiles — but one
-subtracts observed rates and the other subtracts shrunk estimates. Which one
-reaches the dashboard is unresolved; see Open questions.
+subtracts observed rates and the other subtracts shrunk estimates. The
+within-season percentile of the **talent** difference (`talent.py:307-331`,
+stored as `SwingDiscrim_pct`) takes precedence for `zone hunter`; the
+raw-rate difference (`team_portrait.py:3441-3443`) is the fallback
+(`hitter_traits.py:228-233`, `:325-330`).
 
 ## Validation state
 
@@ -55,9 +64,11 @@ reaches the dashboard is unresolved; see Open questions.
 | zone-swing rate alone | +0.81 |
 | discrimination | **+0.26** |
 
-Project figures, 2,040 qualified batter-seasons 2021–25. **Reproduced here** on
-2025 alone, 484 batters with 150+ pitches each side: **+0.816 → +0.290**, and
-against overall swing rate **+0.868 → −0.037**.
+Project figures, 2,040 qualified batter-seasons 2021–25 (as reported in
+`team_portrait.py:3434-3438`; floor not recorded). **Reproduced here**,
+measured on `statcast_2025.parquet`, 484 batters with 150+ pitches on each side
+of Statcast zone 1–9, canonical swings, null `zone` excluded from every rate:
+**+0.816 → +0.290**, and against overall swing rate **+0.868 → −0.037**.
 
 That second pair is the stronger result. Both components correlate about +0.86
 with how often the hitter swings; the difference correlates −0.04. The
@@ -70,20 +81,25 @@ a real thing whose consequences are unmeasured.
 
 ## Known limits
 
-**It is the least reliable of the four swing metrics.** Measured, 2025, odd
-pitches against even, 358 batters:
+**It is the least reliable of the four swing metrics.** **Measured** on
+`statcast_2025.parquet`, odd against even `pitch_number` within each plate
+appearance, canonical swings, null `zone` excluded, 358 batters with 150+
+pitches on each side per half:
 
 | | split-half r | Spearman-Brown |
 |---|---|---|
 | discrimination | **+0.564** | **+0.722** |
 
-Against contact rate's +0.862 and chase rate's +0.796. Differencing buys
+Against contact rate's +0.862 (376 batters) and chase rate's +0.796 (368),
+same split. Differencing buys
 independence from aggression and pays for it in noise, because the errors of
 both terms survive the subtraction. A single season's value is a weak signal.
 
-It also inherits the zone question. Measured against the geometric zone instead
-of `zone` 1–9 it reads .373 rather than .386, with the batter ordering preserved
-at r = 0.971 — [zone columns](../../measurement/zone-columns.md).
+It also inherits the zone question. **Measured** on `statcast_2025.parquet`,
+483 batters with complete zone data and geometry and 150+ pitches on each side
+under both definitions: against the 0.833-ft geometric zone it reads .373
+rather than .386, with the batter ordering preserved at r = 0.971 — [zone
+columns](../../measurement/zone-columns.md).
 
 ## What consumes it
 
@@ -94,7 +110,8 @@ Evidence string: *"attacks strikes and lays off balls"*.
 Distinct from `patient`, which is chase alone and says nothing about whether the
 hitter does damage on the strikes he does swing at.
 
-Hitters who clear the gate repeatedly, per `hitter_traits.py`: **Corey Seager**
+Hitters who clear the gate repeatedly, per `hitter_traits.py:321-322` (seasons
+and source sample not recorded): **Corey Seager**
 in three separate seasons, **Kyle Tucker** and **Brandon Belt** in two, with
 **Javier Báez** at the bottom twice.
 
@@ -107,18 +124,21 @@ in three separate seasons, **Kyle Tucker** and **Brandon Belt** in two, with
   to the zone or a wild hitter who happens to balance; the metric cannot
   separate those without the levels.
 - **Reliability is low enough to matter at the gate.** At r = 0.564 a hitter
-  near the 83.5th percentile is substantially a coin flip between tagged and
-  untagged.
+  near the 83.5th percentile is plausibly a coin flip between tagged and
+  untagged. The tag agreement probability is not measured: the gate is a
+  constant (`hitter_traits.py:110`) and the correlation alone does not supply
+  it.
 
 ## Open questions
 
-- **Raw rates or talent estimates?** Both are computed. Which the portrait and
-  the dashboard display, and whether the two ever disagree about a `zone hunter`,
-  is unestablished — this is a third instance of one name over two
-  implementations, after the whiff sets in
+- **Do the two paths ever disagree about a `zone hunter`?** The talent
+  difference takes precedence, but how often the raw fallback would have
+  tagged differently is unmeasured. This is another instance of one name over
+  two implementations, like the whiff sets in
   [TODO](../../../docs/TODO.md) § 1 *Found since*.
 - Does discrimination predict anything? Walk rate is the obvious first test.
-- Per pitch type, and per count state. Both are plausibly different skills.
+- Per pitch type, and per count state. Both are plausibly different skills, and
+  no pitch-type version exists in the code.
 - Would a ratio or a log-odds form be more reliable than the raw difference?
 
 ---

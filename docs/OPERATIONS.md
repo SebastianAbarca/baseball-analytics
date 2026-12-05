@@ -1,7 +1,7 @@
 ---
 type: runbook
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - project/operations
 ---
@@ -38,7 +38,7 @@ One command, and it is the only thing that writes:
 python baseball_construction/scripts/refresh.py
 ```
 
-Stages run in dependency order. One is opt-in.
+Stages run in dependency order. Two are opt-in, `sources` and `seed`.
 
 | stage | what it does | default |
 |---|---|---|
@@ -46,7 +46,7 @@ Stages run in dependency order. One is opt-in.
 | `sources` | re-pulls FanGraphs/BRef/Savant, OAA, bWAR, def runs, IL | **off** |
 | `seed` | writes the re-pulled season totals to `player_batting`/`player_pitching`, where the portraits read them — **writes production** | **off** |
 | `league` | rebuilds every league cache (tunnel, pitch mix, spin, plate discipline, mechanics, sequencing) where Statcast moved; spin also when its method changes, re-pulling Savant active spin | on |
-| `portraits` | rebuilds whatever the fingerprint (files, database rows, code, gates) marks stale; `--force-portraits` rebuilds all | on |
+| `portraits` | rebuilds whatever the fingerprint (listed files, database rows, code, gates) marks stale; `--force-portraits` rebuilds all | on |
 | `tags` | regenerates TAGS.md and tag_reference | on |
 | `publish` | writes portraits, league seasons and Scout to the serving tables | on |
 
@@ -137,13 +137,17 @@ python baseball_construction/scripts/publish.py --dry-run
 python baseball_construction/scripts/publish.py
 ```
 
-Before writing anything it checks the whole build for the requested seasons:
-all 30 portraits of each, every one carrying a build fingerprint and current
-for this machine's pools and gates, plus each season's league identity file.
-One problem and nothing is written — no portraits, league or Scout — and it
-exits 1; rebuild or re-derive first. Every artefact follows `--seasons`: Scout
-runs whole (and deletes published rows its input lacks) only when the scope
-is every season. `refresh.py` publishes the same way, and skips publish
+Before writing anything it checks the expected portraits for the requested
+seasons: all 30 of each, every one carrying a build fingerprint that matches
+this machine's pools and gates, plus that each season's league identity file
+exists (it does not read the file). The fingerprint speaks only for the inputs
+it covers; see [ARCHITECTURE.md](ARCHITECTURE.md). One problem and nothing is
+written — no portraits, league or Scout — and it exits 1; rebuild or
+re-derive first. A portrait refused after preflight passes is skipped alone:
+the other portraits, then the selected League and Scout branches, still
+publish, and the run exits 1 at the end. Every artefact follows `--seasons`:
+Scout runs whole (and deletes published rows its input lacks) only when the
+scope is every season. `refresh.py` publishes the same way, and skips publish
 entirely when its portrait stage failed. After
 `rederive_traits.py`, run it too: a re-derive changes portraits on disk, and
 nobody sees them until they are published.
@@ -189,7 +193,8 @@ schema-cache errors → ready, over a minute or two. Retry rather than debug.
 
 **Portraits stale after a code change you did not expect to matter.** Check
 whether the constant you touched is in `_gate_digest()`. If it is not and it
-affects tags, that is the bug — the fingerprint should have moved.
+affects tags, that is the bug: the build fingerprint may move through the
+source digest, but the gate fingerprint the dashboard checks will not.
 
 ---
 
@@ -211,8 +216,11 @@ print('current fingerprint:', {s: tp.build_fingerprint(s) for s in range(2015, 2
 PY
 ```
 
-Healthy output is 360 portraits, **1** distinct stamp, **0** stale. More than
-one stamp means a rebuild did not finish or some builds failed.
+Healthy output is 360 portraits and **0** stale. The stamp count is taken
+across seasons, and separate seasons can legitimately carry different build
+stamps, so a count above 1 is not by itself a failure. The stale count tests
+each portrait against its own season's digest and sees only the covered
+inputs.
 
 ---
 
@@ -230,9 +238,10 @@ day from March to October. With a season in progress it:
 - publishes that season's portraits, league data and Scout rows — only if
   every step before succeeded; a failed build leaves production as it was.
 
-Finished seasons are never touched. With no season in progress it exits in
-seconds. It fails the run, and GitHub emails, unless all 30 portraits are
-current, publish refused none, and nothing else went stale.
+The scheduled run never rebuilds finished seasons; a manual `--season` can.
+With no season in progress it exits in seconds. It fails the run, and GitHub
+emails, unless all 30 portraits are current, publish refused none, and no
+other locally present portrait tests stale on its build stamp.
 
 Its data lives in GitHub's cache between runs. GitHub drops a cache unread for
 7 days, so the first run each spring bootstraps: the Chadwick register, the
@@ -264,24 +273,27 @@ no commits, and the off-season is longer than that.
 season is missing. The first date is the first regular-season game
 **anywhere** — Tokyo, Seoul and other international openers count, and three
 seasons once started late because they were missed. Check it against MLB's
-schedule (`statsapi.mlb.com/api/v1/schedule?sportId=1&gameType=R&season=<year>`).
-A wrong date no longer loses games silently — the `statcast` stage fetches any
+schedule
+(`statsapi.mlb.com/api/v1/schedule?sportId=1&gameType=R&season=<year>`). A
+wrong date no longer loses games silently — the `statcast` stage fetches any
 completed game the cache lacks — but the dates still bound the BRef season
 totals.
 
 **After the last regular-season game — finalize.** On the machine with all the
 data:
 
-1. `python baseball_construction/scripts/refresh.py --seasons <year> --stages statcast,sources,seed,league`
-   to take the season to its final game and write its final totals.
+1. `python baseball_construction/scripts/refresh.py --seasons <year>
+   --stages statcast,sources,seed,league` to take the season to its final
+   game and write its final totals.
 2. `python baseball_construction/modules/validation.py` — V16, V17 and V19
    confirm the season is complete, regular-season only, and its caches
    current. Do not continue on a failure.
-3. `python baseball_construction/scripts/refresh.py --stages portraits,tags,publish --jobs 3` (about 20
-   minutes). Every portrait re-ranks, because the season just joined the era
-   pool.
-4. `python baseball_construction/scripts/freeze_era.py`, then commit `data/era/`, `TAGS.md`,
-   `dashboard/tag_reference.json` and `dashboard/strike_zones.json`.
+3. `python baseball_construction/scripts/refresh.py --stages
+   portraits,tags,publish --jobs 3` (about 20 minutes). Every portrait
+   re-ranks, because the season just joined the era pool.
+4. `python baseball_construction/scripts/freeze_era.py`, then commit
+   `data/era/`, `TAGS.md`, `dashboard/tag_reference.json` and
+   `dashboard/strike_zones.json`.
 
 Check SEASON_DATES' end date against MLB's schedule or Statcast's
 `game_type` (`R` regular, `F` wild card, `D` division series) first. The

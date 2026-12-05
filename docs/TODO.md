@@ -1,7 +1,7 @@
 ---
 type: todo
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - project/todo
 ---
@@ -11,18 +11,22 @@ tags:
 Every open item collected in one place: the October 2026 reviews, the questions
 the reference notes raised, and anything found since.
 
-> **Most of this is unverified against current code.** The reviews are dated
-> 12–14 October 2026. The schema has moved from 20 to 29 since, and a few items
-> below are already fixed — those are marked. Anything marked `unverified` was
-> true in October and has not been checked. **Verify before acting.**
+> **Every October row has now been checked against the code**, on 5 December
+> 2026, by reading it. The last code change was `070e534` on 15 November, so
+> the 15 November checks still stand. **None of it could be checked against
+> stored portraits**, which are absent on the machine that checked: anything
+> that depends on what a built portrait contains is still open to doubt, and
+> the cell says so. The evidence for each row — file and line — is in the cell;
+> the longer traces were working files and were not kept.
 
 Status in this file means:
 
 | | |
 |---|---|
-| `OPEN` | checked on 15 Nov 2026 and still true |
-| `CLOSED` | checked on 15 Nov 2026 and fixed |
-| `unverified` | asserted in October, not since checked |
+| `OPEN` | checked and still true |
+| `PARTIAL` | checked on 5 Dec 2026: part fixed, part still true — the cell says which |
+| `CLOSED` | checked and fixed |
+| `unverified` | asserted, not checked — the cell says why it cannot be |
 
 The codebase carries **no `TODO` or `FIXME` comments at all** — the convention
 here is that open work lives in prose, which is why this file exists.
@@ -31,30 +35,33 @@ here is that open work lives in prose, which is why this file exists.
 
 ## 1. Confirmed defects
 
-From [Review — 14 October 2026](reviews/REVIEW-2026-10-14.md). These were the
-P1/P2 lists; none has been re-run.
+From [Review — 14 October 2026](reviews/REVIEW-2026-10-14.md), the P1/P2
+lists, each re-checked against the code on 5 December 2026.
 
 ### P1
 
 | # | item | status |
 |---|---|---|
-| 1 | Sprint-speed percentiles still become feet per second | unverified |
-| 2 | Build failure still does not prevent publication | unverified |
-| 3 | Scoped publishing can still delete unrelated Scout seasons | unverified |
-| 4 | Expanded fingerprints still allow stale inputs to look current | unverified — but `beea0b9` *"Portraits detect their own staleness via a build fingerprint"* and the schema-20 cache purge both touch this |
+| 1 | Savant rank columns can still pass through as rates — on the fallback paths | **OPEN** — sprint speed itself is fixed (`ingest.py:475-487`) and graduated to [Decisions](DECISIONS.md). But a non-strict merge returns the ranked columns when pitch aggregation fails (`ingest.py:702-717`, `:772-784`), and the Savant-only fallbacks skip the shared replacement (`ingest.py:813-822`, `:850-859`); the portrait then maps `whiff_percent` and `fb_velocity` into its inputs (`team_portrait.py:216`, `:272-274`). The seeds use `strict=True` (`seed.py:148`, `:183`) |
+| 2 | Build failure does not always prevent publication | **PARTIAL** — reported portrait failures now block publish in refresh and nightly, but source, cache and tag failures can escape the gate, preflight misses incomplete League and Scout inputs, and a late portrait refusal still lets both publish (`refresh.py:756-796`, `nightly.py:230-255`, `publish.py:406-472`) |
+| 3 | Scoped publishing can delete unrelated Scout seasons | **PARTIAL** — valid season subsets now scope the delete after a 30-team preflight (`publish.py:469-471`), but an empty or reversed range still deletes unscoped (`publish.py:319-322`), and a portrait whose payload season differs from its filename upserts outside the scope (`publish.py:241-249`) |
+| 4 | Fingerprints let some stale inputs look current | **PARTIAL** — a missing build stamp is now refused (`team_portrait.py:2697`) and trait replay needs a matching data stamp (`rederive_traits.py:219`), but the build hash (`team_portrait.py:2497`) omits raw Statcast and several directly read caches and feeds |
 
-Item 1 is the same family as
-[Percentiles vs ranks](../reference/percentiles-vs-ranks.md) — a rank treated as
-a rate. Worth checking whether the fix was local to sprint speed or systematic.
+Item 1 answers the question this section used to ask: the fix was systematic for
+the known rank columns, not local to sprint speed — but only on the main path.
+Same family as [Percentiles vs ranks](../reference/percentiles-vs-ranks.md).
 
 ### P2
 
 | item | status |
 |---|---|
-| Pitch outcomes and tunnel adjacency remain inconsistent | unverified |
-| Steal-attempt ranks remain teammate-relative | unverified |
-| Compare keys still omit hitter/pitcher identity | unverified |
+| Legacy three-part compare keys still resolve by row order | **OPEN** — the side-qualified keys that replaced them are graduated to [Decisions](DECISIONS.md); the old form is still accepted |
 | Service time still subtracts injured-list days | **CLOSED** |
+
+Closed on 5 December 2026 and graduated to [Decisions](DECISIONS.md): pitch
+outcomes and tunnel adjacency (shared event sets, consecutive-pitch pairs),
+steal-attempt ranks (league-wide, one rank per player across stints), and
+compare keys (side-qualified).
 
 Service time: [Decisions](DECISIONS.md) § Reliability documents `service_time.py`
 using MLB's published lists plus the 40-man roster ledger, and records that IL
@@ -69,8 +76,10 @@ Not from the reviews — found by reading the code and the CI on 15 November 202
 |---|---|
 | `validation` has not run on any PR since #57 — the Actions account is billing-locked | **OPEN** |
 | `refresh.py`'s `tags` stage cannot report failure — `stage_tags` is `-> None` | **OPEN** |
-| `TAGS.md` is stale: it reports 88 tags against the code's 80 | **OPEN** |
+| Whether `TAGS.md` is current cannot be checked on a fresh clone | **OPEN** — see below; the "88 against 80" reading was wrong |
 | `talent.py` defines private `_SWING`/`_WHIFF` sets instead of importing `pitch_aggregates`' canonical ones, and its `_WHIFF` omits `foul_tip` — so the talent path alone counts a foul tip as contact | **OPEN** |
+| The spin guard V13 never runs automatically: CI runs the suite `--offline`, which skips it, and no rebuild calls the suite | **OPEN** — `checks.yml:44-46`, `validation.py:53-56`, `:2397-2404`; `refresh.py` and `nightly.py` never invoke it |
+| The local `statcast_2025.parquet` lacks both 2025 Tokyo Series games | **OPEN** — the bound is now March 18 (`ingest.py:72`), but a corrected bound does not refill an existing cache; the file starts March 27 and holds 2,428 games. Every 2025 measurement in `reference/` is on this file |
 
 Not a code defect, and nothing in the repository fixes it. GitHub Actions
 refuses the job outright: *"The job was not started because your account is
@@ -165,10 +174,20 @@ publish and report success", the 14 October P1 #2 "build failure still does not
 prevent publication", and this. Worth fixing as a class — every stage returning
 a failure count and the runner accumulating all of them.
 
-The committed `TAGS.md` was generated before tags were retired, so it reports
-88 tags where the code now has 80, and both READMEs say eighty. It is generated
-from the stored portraits, so it can only be regenerated on a machine that has
-them — not on a fresh clone, where `data/processed/portraits/` is empty.
+The committed `TAGS.md` reports **88** tags where the code declares **80**.
+This was read on 15 November as staleness, and it is not: the 88 are the 80
+keys of `TAG_KIND` plus **8 generated `<pitch> out pitch` labels**
+(`changeup`, `curveball`, `forkball`, `knuckle-curve`, `slider`, `slurve`,
+`splitter`, `sweeper`), which the code builds at run time and so never
+declares. The three retired names in it — `wild`, `zone-filler`, `nibbler` —
+sit under *Prospective tags* (`TAGS.md:141`), outside the count. Checked on
+5 December 2026.
+
+So the count proves nothing either way, and staleness is still possible:
+`TAGS.md` is generated from the stored portraits, so it can only be
+regenerated, or checked, on a machine that has them — not on a fresh clone,
+where `data/processed/portraits/` is empty. And no check would notice, because
+`tag_reference.py --check` compares tag *names* only (§ 2).
 
 Resolved here on 15 November 2026: `tag_reference.py` used to overwrite
 `TAGS.md` and the dashboard footer with a 0-tag document when that directory was
@@ -189,20 +208,32 @@ settle, because each is a specific checkable claim.
 | "Archetype modules are no longer on the portrait path" | `team_portrait.py:128` imports `build_starter_profile` and `build_bullpen_profile`; called at `:1406` | **OPEN** |
 | READMEs say 2.3 million pitches per season | both now say "about 680,000 pitches a season" | **CLOSED** |
 | `OPERATIONS` calls `build_fingerprint()` without its season argument | `OPERATIONS.md:210` now passes a season | **CLOSED** |
-| "Regular-season-only" | cached spring games and BRef postseason totals remain; date bounds omit legitimate regular-season games | unverified |
-| "Every derived layer up to date" | only tunnel has raw-data-driven refresh orchestration; five league caches can go stale; refresh does not sync seeded DB totals | unverified |
+| "Regular-season-only" | cached spring games and BRef postseason totals remain; date bounds omit legitimate regular-season games | **PARTIAL** — ingest now filters cached Statcast to `R` and the BRef pulls use regular-season dates (`ingest.py:402-419`, `:642-648`), but direct readers skip the filter (`team_portrait.py:1756-1765`, `seed.py:227-241`, `service_time.py:466-470`, `refresh.py:213-218`), and a corrected date bound does not refill an existing cache |
+| "Every derived layer up to date" | only tunnel has raw-data-driven refresh orchestration; five league caches can go stale; refresh does not sync seeded DB totals | **PARTIAL** — all six league caches now rebuild when Statcast moves; the `league` stage checks method versions for five and leaves mechanics to its loader (`pitcher_traits.py:90-97`); DB totals sync only when the opt-in `seed` stage is chosen (`refresh.py:93-99`, `:448-451`) |
 | "A run must verify it achieved its goal" | checks exist, but general refresh discards their return values and still returns success | **OPEN** — confirmed for the `tags` stage, § 1 *Found since* |
-| "Publish refuses stale portraits" | applies to the portrait branch only; League and Scout can still publish after refusal | unverified |
-| "Fingerprints cover current data and current logic" | only a subset of inputs and selected public constants; missing fingerprints are accepted | unverified |
-| "Reliability refuses rather than shrinks" | spin and tunneling inputs still shrink; the floor is 0.5 of configured stabilization, not the full point | unverified |
-| "A league-average player carries no tags" | handedness attributes fire on essentially everyone — the claim only holds for non-attribute kinds | unverified |
-| "Generated references cannot drift" | the check validates vocabulary coverage, not formulas, freshness or denominators | unverified |
-| Player-season counts duplicate team stints | needs a stated policy for stints, side and cameo rows | unverified |
+| "Publish refuses stale portraits" | applies to the portrait branch only; League and Scout can still publish after refusal | **PARTIAL** — preflight refuses all three branches and exits 1 on a stale expected portrait (`publish.py:112-118`); a per-portrait refusal *after* preflight skips that portrait and League and Scout still run (`publish.py:421-472`), then exit 1 (`:508-514`) |
+| "Fingerprints cover current data and current logic" | only a subset of inputs and selected public constants; missing fingerprints are accepted | **PARTIAL** — local checks and publish refuse a missing build stamp (`team_portrait.py:2697`, `publish.py:435`); the hash omits direct inputs (`team_portrait.py:2497`); the dashboard checks only the gate stamp and schema (`dashboard/store.py:141`). [Architecture](ARCHITECTURE.md) now says what the hash does not see |
+| "Reliability refuses rather than shrinks" | spin and tunneling inputs still shrink; the floor is 0.5 of configured stabilization, not the full point | **OPEN** — `RELIABILITY_FLOOR = 0.5` (`reliability.py:108`); spin and tunnelling shrink toward pool means before ranking (`spin_efficiency.py:388`, `tunneling.py:342`) |
+| "A league-average player carries no tags" | handedness attributes fire on essentially everyone — the claim only holds for non-attribute kinds | **OPEN** — both READMEs still say it (`README.md:35`, `baseball_construction/README.md:35`); handedness fires on any qualifying profile with a recognised side (`hitter_traits.py:553`, `pitcher_traits.py:735`) |
+| "Generated references cannot drift" | the check validates vocabulary coverage, not formulas, freshness or denominators | **OPEN** — `tag_reference.py:195-213` compares portrait tag names with the live vocabulary and nothing else; no CI job runs it |
+| Player-season counts duplicate team stints | needs a stated policy for stints, side and cameo rows | **PARTIAL** — season-rate ranks use one observation per player-season, deployment ranks can use stints; the 16,936 "profiles" are qualifying team stints by side, and `TAGS.md` calls them player-seasons. No doc states the policy |
 
 The "reliability refuses rather than shrinks" row matters more than it looks:
 it is the project's stated philosophy, and
-[Decisions](DECISIONS.md) § Reliability leans on it. If spin and tunneling still
-shrink, either the code or the claim should move.
+[Decisions](DECISIONS.md) § Reliability leans on it. Spin and tunnelling do
+still shrink, and the floor is half the stabilization point, so either the code
+or the claim has to move. Until one does, § Reliability says the code does not
+yet hold its own line. Background in
+[reliability](../reference/method/reliability.md).
+
+Three numbers in the docs that cannot be settled on a machine without the
+portraits or the other seasons:
+
+| claim | where | what is known |
+|---|---|---|
+| a portrait is 239 KB | `ARCHITECTURE.md`, `DECISIONS.md`, code README | `ARCHITECTURE.md` and `DECISIONS.md` also say 286 KB; probably two dates, not recorded |
+| "about 680,000 pitches a season" | both READMEs | 2025 alone is 711,897 regular-season pitches; no filter reproduces 680,000; a multi-season mean is plausible and unchecked |
+| Statcast omits `sz_top`/`sz_bot` on 0.27% of pitches | [the strike zone](../reference/the-strike-zone.md), `DECISIONS.md` | 2025 is 0.37% (2,613 of 711,897); the season behind 0.27% was not recorded |
 
 ---
 
@@ -232,22 +263,21 @@ documentation still needing attention.
   count, source, cutoff and fallback status. Absence of a tag is not evidence of
   absence.
 - **The stored projection is retrospective** — `_compute_projected_profile`
-  (`team_portrait.py:1860`, called at `:4057`, **OPEN**) uses the realized roster
-  and current-year workloads, and calls `build_hitter_traits` without PA, which
-  suppresses gated traits. Checked NYY/LAD 2025 projected densities contained
-  only speed tags.
+  (`team_portrait.py:1860`, called at `:4057`, **OPEN**) uses the realized
+  roster and current-year workloads, and calls `build_hitter_traits` without
+  PA, which suppresses gated traits. Checked NYY/LAD 2025 projected densities
+  contained only speed tags.
 - **Season and era pools answer different questions** — hitter gates mostly use
   current-season ranks; several pitcher outcomes use a pooled era. Historical
   profiles deliberately include later completed seasons: fine retrospectively,
   unsuitable for as-of backtesting unless frozen at the prediction date.
 - **Observed roster shape is not construction intent** — describing who played
   does not establish why a front office built it that way.
-- **`scripts/battery_base.py`** was reported failing to import because `_FR_TOP`
-  was removed. The file still exists; neither `_FR_TOP` nor `_FR_BOT` is
-  referenced anywhere now, so this may be resolved — needs an actual import to
-  confirm.
-- **Dependency reproducibility** — broad minimum versions remain, including a
-  pandas floor below the version needed for `include_groups=False`.
+- **Dependency reproducibility** — the pandas floor is now `>=2.2`, which
+  covers all three `include_groups=False` calls, so that half is fixed. All 12
+  dependencies in `requirements.txt` are still open-ended `>=` and there is no
+  lock file, so two installs a month apart need not agree. (The machine that
+  checked this on 5 December ran pandas 3.0.5.)
 - **Validation suite scope** — some checks replicate implementation logic (V8
   repeats the same foul-tip classification; V19 reconciles to the same event
   filter rather than an external ledger). Workflows still do not run an
@@ -273,8 +303,8 @@ Why this is a real gap:
 - **`decay` cannot absorb it.** `d` is fitted per *metric*, not per *player*. It
   discounts old seasons uniformly; it cannot shift one player because he is 37.
   At best it reproduces the population's average drift as a constant.
-- **The fitting objective cannot see it.** `fit_talent.py` chooses `d` and `k` by
-  maximising **correlation**, de-meaned per season. Correlation is shift- and
+- **The fitting objective cannot see it.** `fit_talent.py` chooses `d` and `k`
+  by maximising **correlation**, de-meaned per season. Correlation is shift- and
   scale-invariant, so it is structurally insensitive to the systematic bias an
   age curve corrects — it would register only a second-order variance
   reduction. Refitting will never surface this.
@@ -319,54 +349,35 @@ Each sits in its note's `## Open questions` section. Answering one usually means
 either a line in [Decisions](DECISIONS.md) or a correction to the note.
 
 **[The strike zone](../reference/the-strike-zone.md)**
-- The ABS half-width is written **0.833 ft** in one place and "ABS's **0.829**"
-  in another. A 1.45-inch ball radius on 0.7083 ft gives 0.829; 0.833 implies
-  1.5 inches. Which does the code use? It sits exactly on the borderline calls
-  the constant exists to decide.
 - Does the 2026 `sz_top` formula (53.5% / 27% of listed height) invert cleanly
   for every batter?
-- Do zone% and chase% carry a dashboard data note for the 2026 break, as framing
-  does? They cross the same definitional line.
+- zone% and chase% cross the 2026 definitional line, and the dashboard carries
+  a general 2026 zone note and a framing note but nothing on those two rates
+  (`dashboard/layout.py:366-379`, `:413-428`). Should it? Hitter chase% reads
+  Statcast's `zone` 1–9, so whether the height change moved it at all is a
+  question about Statcast's `zone`, not about this code.
+- Which season gave the 0.27% missing-geometry figure? 2025 alone is 0.37%.
 
 **[Swing decisions](../reference/knowledge/hitting/swing-decisions.md)**
-- Is there a pitch-type breakdown of discrimination? Judgment against breaking
-  balls is a different skill from judgment against fastballs.
-- Which discrimination reaches the dashboard — the difference of raw rates in
-  `team_portrait.py`, or of the two talent estimates in `talent.py`? Both are
-  computed and they are not the same number.
 - Does discrimination predict anything downstream? It is validated only on
   being decorrelated from aggression.
-
-Two questions that sat here are answered, and the answers now live in the
-notes: chase% is measured against Statcast's `zone` 1—9 rather than against
-either geometric edge
-([zone columns](../reference/measurement/zone-columns.md)), and `patient` reads
-chase rate alone
-([chase rate](../reference/metrics/borrowed/chase-rate.md)).
+- Judgment against breaking balls is a different skill from judgment against
+  fastballs, and **no pitch-type breakdown exists** — both the raw rates and
+  the talent estimates pool all pitches (`pitch_aggregates.py:219-245`,
+  `talent.py:92-111`). Worth building?
 
 **[Spin efficiency](../reference/spin-efficiency.md)**
-- Are the per-type Spearman floors and ±15% level band checked on every build,
-  or only when spin code changes? A guard that runs when someone remembers is
-  the same failure mode as the league caches before `method_version`.
-- How is a neutral or unknown park handled, given pre-2020 needs park elevation
-  for air density?
 - Is separating seam-shifted wake from spin possible at all, or is 0.6–0.65 the
   honest ceiling for off-speed pitches?
 
 **[Percentiles vs ranks](../reference/percentiles-vs-ranks.md)**
 - Could a rank-vs-rate check run at ingest — flag any column whose median lands
   in 45–55 with a 1–100 range? Cheap, and it would have caught `sprint_speed`.
-- Is there a positive list of Savant columns confirmed to be rates? If it exists
-  only in code, it should exist in `reference/` too.
-
-**[Whiffs, swings and CSW](../reference/whiffs-swings-and-csw.md)**
-- Is a foul *bunt* attempt treated like a foul tip?
-- The out-pitch floors stay on the per-pitch scale for continuity. Is that noted
-  where the constant is defined, so a future reader does not "fix" it?
+- The list of Savant columns known to be ranks exists only in code
+  (`ingest.py:546-560`) — a deny-list of ranks, not an allow-list of rates.
+  Should it exist in `reference/` too?
 
 **[Pitch movement and break](../reference/pitch-movement-and-break.md)**
-- `tunneler` is a pairwise property. How is the pitch pair chosen — sequence
-  frequency, release proximity, something else?
 - Statcast fits constant acceleration per pitch, so quadratic break is partly
   baked in. Does any public dataset support testing real mid-flight variation?
 
@@ -374,8 +385,21 @@ chase rate alone
 - The ledger starts 2009 and the lists 2006. What is the honest uncertainty on a
   career beginning before 2006?
 - Are minor-league option days and the 20-day rule simply out of scope?
-- Does anything display service time to a user, or is it only a gate? That
-  decides how much the residual 1–4% disagreement matters.
+
+### Answered on 5 December 2026, from the code
+
+Each answer now lives in its note, which is where a reader will look for it.
+
+| question | answer |
+|---|---|
+| ABS half-width: 0.833 or 0.829? | **0.833**, a constant fitted to ABS verdicts, in the pitcher path and in framing. 0.829 is only the plate plus a nominal ball radius. The hitter path uses Statcast's `zone` and no width |
+| Which discrimination reaches the dashboard? | the **talent** difference, ranked within season (`talent.py:307-331`); the raw-rate difference is the fallback (`hitter_traits.py:228-233`, `:325-330`) |
+| Are V13's spin floors checked on every build? | **never automatically** — now a defect in § 1 *Found since* |
+| A neutral or unknown park for pre-2020 air density? | elevation is looked up by `home_team`, so a neutral site takes the listed home team's elevation; an unknown code takes **300 ft** (`spin_efficiency.py:98-108`, `:201-205`) |
+| Is a foul bunt treated like a foul tip? | **no** — `foul_bunt` is a swing only, like a foul; `missed_bunt` and `bunt_foul_tip` are whiffs, like `foul_tip` (`pitch_aggregates.py:47-60`) |
+| Are the per-pitch out-pitch floors noted where defined? | **yes**, in the comment above the table and at the read (`pitcher_traits.py:435-442`, `:484-487`) |
+| How is the `tunneler` pair chosen? | **every** back-to-back pair of consecutive pitches from different pitch families; the tag fires at the league tunnel score's 75th percentile |
+| Does anything show service time to a user? | **no** — it feeds team control tiers and tenure, but the chart helper is mounted nowhere in the current layout. It is a gate |
 
 ---
 

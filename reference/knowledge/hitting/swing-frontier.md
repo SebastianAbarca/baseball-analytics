@@ -1,7 +1,7 @@
 ---
 type: knowledge
 confidence: measured
-updated: 2026-11-16
+updated: 2026-12-05
 tags:
   - knowledge/hitting
 depends_on:
@@ -23,7 +23,7 @@ and they are nearly independent of each other at +0.241.
 ## The trade, measured
 
 **Measured** on `statcast_2025.parquet`, 476 batters with 150+ swings and 50+
-batted balls, by bat-speed decile:
+batted balls, by decile of mean tracked bat speed (47–48 batters per decile):
 
 | decile | bat speed | contact | barrel | hard-hit | xwOBAcon |
 |---|---|---|---|---|---|
@@ -51,7 +51,9 @@ thinner than chance — which is what it means for a tradeoff to be real rather
 than merely observed.
 
 It is not *empty*, and that matters. Seventy-four hitters are above median in
-both, and the best of them are the best hitters in baseball:
+both, and the best of them are the best hitters in baseball (swings and batted
+balls in the sample: Soto 1,055 and 446, Carroll 1,220 and 413, Rice 887 and
+368, Alvarez 353 and 138, Suzuki 1,088 and 411):
 
 | | bat speed | contact | barrel | xwOBAcon |
 |---|---|---|---|---|
@@ -146,10 +148,11 @@ Through the whole league, yes:
 | 10 | 74.3 | .695 | **25.9%** | **9.5%** | **.147** | **.349** |
 
 Ten points of strikeout rate is the price, and it is paid: .294 to .349 is a
-large spread in a metric whose league value is .320. The 9→10 step is **+0.016**,
-among the largest on the curve, so there is still no turning point —
-see [does more bat speed stop paying](../../questions/does-more-bat-speed-stop-paying.md)
-for the one hint of a ceiling and why it cannot be trusted.
+large spread in a metric whose league value is .320. The 9→10 step is
+**+0.016**, among the largest on the curve, so there is still no turning point —
+see [does more bat speed stop
+paying](../../questions/does-more-bat-speed-stop-paying.md) for the one hint of
+a ceiling and why it cannot be trusted.
 
 An unexpected part of the mechanism: **walk rate rises with bat speed too**,
 7.4% to 9.5%. The damage threat buys free passes, which partly offsets the
@@ -168,8 +171,8 @@ would suggest more speed always pays. Two reasons not to believe that yet:
   says nothing about what happens when *one* hitter swings harder. That needs
   multiple seasons, and only 2025 is cached locally.
 
-The question has its own note:
-[does more bat speed stop paying](../../questions/does-more-bat-speed-stop-paying.md).
+The question has its own note: [does more bat speed stop
+paying](../../questions/does-more-bat-speed-stop-paying.md).
 
 ## There is a third leg, and it answers the corner question
 
@@ -177,7 +180,10 @@ The question has its own note:
 swing's energy reaches the ball — correlates **−0.434** with bat speed. It is
 not an independent dial, it is a third leg of the same trade, and its corner is
 thin in the same way: 90 of 524 batters above median on both speed and squaring
-up, **17.2%** against 25%.
+up, **17.2%** against 25%. Both figures are borrowed from Savant's 2025
+regular-season leaderboard (100+ swings, published competitive bat speed and
+squared-up rate per contact); the leaderboard is not stored locally and they
+were not re-measured here.
 
 That resolves what this note could previously only ask. The corner is **a real
 second route, not a lucky draw.** From Savant's run-value leaders:
@@ -192,7 +198,8 @@ second route, not a lucky draw.** From Savant's run-value leaders:
 Soto blasts more than Stanton while swinging **seven mph slower**, by squaring
 up near the top of the league. That is the mechanism behind his .491 xwOBAcon at
 merely above-median contact — he is not an outlier draw on two dials, he is
-elite on a third.
+elite on a third. The four hitters' figures are from the same Savant 2025
+leaderboard, not re-measured.
 
 And Arráez is the control that keeps the story honest: he squares up *more* than
 Soto and blasts at .021, because squaring up multiplies a bat speed he does not
@@ -203,26 +210,38 @@ with nothing behind it produces nothing.
 
 - **Keep both axes absolute.** The project already retired a score that
   collapsed this plane into one ratio; it rated Martín Maldonado 66 and Aaron
-  Judge 37. A ratio of two skills measures neither —
+  Judge 37 (as recorded in [Decisions](../../../docs/DECISIONS.md); the season
+  and scored sample are not recorded). A ratio of two skills measures neither —
   [conditioning](../../method/conditioning.md).
 - **The frontier is the league's, not a hitter's.** A cross-sectional curve is
   the envelope of many different people's constraints. One hitter's own tradeoff
   could be steeper or flatter, and nothing here measures it.
-- **Independence does not transfer up a level.** Across the 30 clubs, on-base
-  and damage are uncorrelated at −0.01. The team mix is not a frontier; the
-  individual swing is.
+- **Independence does not transfer up a level — unverified.** An earlier version
+  said that across the 30 clubs on-base and damage are uncorrelated at −0.01.
+  The metrics, season and qualification behind it were not recorded, and no
+  definition tried reproduces it: a 2025 trial (30 clubs, 183,092 PA-ending
+  rows) gave club OBP against ISO +0.511, against barrel rate +0.303 and
+  against hard-hit rate +0.438. Under common definitions the correlation is
+  clearly positive, so the −0.01 is not a finding. The distinction it was
+  meant to support, a team mix that is not a frontier against an individual
+  swing that is, rests on the argument alone.
 
 ## Open questions
 
 - The per-PA pricing above is still cross-sectional, so it says what *kind* of
   hitter is worth more, not what happens when one hitter swings harder.
 - xwOBA per plate appearance is the least reliable quantity measured anywhere in
-  this vault — **+0.611** split-half at 200+ PA per half. The frontier is priced
-  in the noisiest currency available, which is unavoidable and worth remembering
-  before ranking individuals on it.
+  this vault — **+0.611** split-half (215 batters with 200+ PA endings per half;
+  [damage](damage.md) has the table and its split convention). The frontier is
+  priced in the noisiest currency available, which is unavoidable and worth
+  remembering before ranking individuals on it.
 - Squaring up trades against bat speed *across* hitters. Does it within one?
   That is what decides whether a hitter picks a point on this leg or is born on
   it, and it is the same unanswered question as the main axis.
+- Is there a club-level relationship between on-base and damage, and is it
+  zero, as first claimed, or positive? The first claim (−0.01) is unrecorded
+  and a common-definition trial contradicts it; it needs a recorded definition
+  before anyone quotes it either way.
 - Does the frontier move with the run environment, which is what would make it a
   prescriptive target rather than a description?
 

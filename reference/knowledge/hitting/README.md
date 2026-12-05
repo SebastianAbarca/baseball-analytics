@@ -1,14 +1,14 @@
 ---
 type: index
-updated: 2026-11-17
+updated: 2026-12-05
 tags:
   - knowledge/hitting
 ---
 
 # Hitting
 
-The only domain in [knowledge](../README.md) with notes in it. Eighteen tags in
-the vocabulary rest on this material: 3 attributes, 8 behaviors, 7 results.
+The most-written domain in [knowledge](../README.md). Eighteen tags in the
+vocabulary rest on this material: 3 attributes, 8 behaviors, 7 results.
 
 ## Written
 
@@ -20,6 +20,39 @@ the vocabulary rest on this material: 3 attributes, 8 behaviors, 7 results.
 | [Contact](contact.md) | bat on ball, conditioned on having swung |
 | [Damage](damage.md) | what happens after the collision |
 | [Swing decisions](swing-decisions.md) | the gap between two swing rates is the skill |
+
+## Which tags have a written concept
+
+Maintained by hand, and it will rot — nothing checks it. A tag counts as
+**written** when a note above explains the quantity its gate reads
+(`hitter_traits.py`), **partly** when the gate reads two things and only one is
+explained. Read from the gates on 5 December 2026.
+
+| tag | kind | gate reads | concept |
+|---|---|---|---|
+| `patient` | behavior | chase rate, low | **written** — [swing decisions](swing-decisions.md) |
+| `free swinger` | behavior | chase rate, high | **written** — [swing decisions](swing-decisions.md) |
+| `zone hunter` | behavior | discrimination | **written** — [swing decisions](swing-decisions.md) |
+| `aggressive` | behavior | first-pitch swing% and chase% | partly — chase only |
+| `pull-heavy` | behavior | spray | not yet |
+| `oppo bat` | behavior | spray | not yet |
+| `air-ball bat` | behavior | launch distribution | not yet |
+| `ground-ball bat` | behavior | launch distribution | not yet |
+| `power bat` | result | barrel + hard-hit composite | **written** — [damage](damage.md) |
+| `plus power` | result | barrel + hard-hit composite | **written** — [damage](damage.md) |
+| `weak contact` | result | contact-quality composite | **written** — [damage](damage.md) |
+| `gap hitter` | result | extra-base rate, spray-confirmed, HR/FB ceiling | partly — damage, not spray |
+| `high-K` | result | strikeout rate | **written** — [contact](contact.md) |
+| `rarely strikes out` | result | strikeout rate | **written** — [contact](contact.md) |
+| `walk machine` | result | walk rate | not yet |
+| `left-handed hitter` | attribute | `stand` | not yet |
+| `right-handed hitter` | attribute | `stand` | not yet |
+| `switch hitter` | attribute | `stand` | not yet |
+
+**Eight written, two partly, eight not.** The strikeout tags count as written
+because [contact](contact.md) explains the bat-to-ball skill that drives them;
+strikeout rate is still a result, and the two-strike approach behind it is not
+written.
 
 ## Not yet written
 

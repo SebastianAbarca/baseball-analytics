@@ -1,7 +1,7 @@
 ---
 type: measurement
 confidence: measured
-updated: 2026-11-17
+updated: 2026-12-05
 tags:
   - measurement/statcast
   - measurement/hitting
@@ -21,9 +21,12 @@ unexamined until now.
 
 ## The populations are not the same, and it matters
 
-**Measured** on `statcast_2025.parquet`, 338,883 swings:
+**Measured** on `statcast_2025.parquet`, 338,883 swings: 85,561 whiffs,
+128,965 other contact (non-whiff swings that are not classified batted balls,
+which includes the fouls), 124,357 batted balls (those with a `bb_type` and a
+`launch_speed`) and 373,014 non-swings:
 
-| | whiffs | fouls | batted balls | non-swings |
+| | whiffs | other contact | batted balls | non-swings |
 |---|---|---|---|---|
 | intercept x and y | 98.4% | 98.1% | 95.7% | **0%** |
 | `miss_distance` | **90.1%** | 0% | 0% | 0% |
@@ -35,17 +38,20 @@ looking at it. Same trap family as
 [squared-up per contact](../metrics/borrowed/squared-up-rate.md) and everything
 else in [conditioning](../method/conditioning.md).
 
-The intercept columns are not conditioned. They are present on 98% of swings of
-every kind, which makes them the only **continuous, unconditioned, per-swing**
-description of bat-to-ball in the feed — and that turns out to be worth more
-than the quantity they describe.
+The intercept columns are not conditioned. Both coordinates are present on
+97.3% of swings (329,693 of 338,883; 95.7% to 98.4% by kind), which makes
+them the only **continuous, unconditioned, per-swing** description of
+bat-to-ball in the feed — and that turns out to be worth more than the
+quantity they describe.
 
 ## They are the control in the reliability experiment
 
 Because intercept position and whiff rate are properties of the *same swings* at
 the same causal depth, differing only in being continuous rather than binary,
-the pair separates two things the vault had confounded. **Measured**, odd/even
-swings at matched sample size:
+the pair separates two things the vault had confounded. **Measured** on
+`statcast_2025.parquet`, swings with both intercepts populated, each half
+capped at the stated size and alternated in thrown order (game date, game,
+at-bat, pitch), 582 batters at 25, 525 at 50 and 387 at 150:
 
 | per half | mean intercept depth | whiff rate |
 |---|---|---|
@@ -59,12 +65,17 @@ about **27**. This is the experiment that
 [reliability](../method/reliability.md) is built on, and the intercept columns
 earn their place in this vault mostly because they made it possible.
 
-`miss_distance`, conditioned, is much weaker: **+0.425** at 25 whiffs per half,
-+0.570 at 50.
+`miss_distance`, conditioned, is much weaker: **+0.425** at 25 whiffs per half
+(438 batters with that many populated whiffs per half) and **+0.584** at 50
+(308 batters), same design. An earlier version printed +0.570 at 50; it did not
+reproduce in thrown order, and the weaker-than-intercept conclusion is
+unchanged.
 
 ## Distributions
 
-Per-swing, inches:
+**Measured** on `statcast_2025.parquet`, swings with populated intercepts —
+84,203 whiffs, 126,540 other contact swings and 118,950 classified batted
+balls — in inches:
 
 | | whiff | foul | batted ball |
 |---|---|---|---|
@@ -72,8 +83,9 @@ Per-swing, inches:
 | intercept y, median | 31.91 | 27.52 | 29.82 |
 | intercept y, mean | 32.43 | 28.19 | 29.99 |
 
-`miss_distance` on whiffs: min 0.10, median **1.53**, p95 11.71, max 57.45 — a
-heavily skewed quantity, with half of all misses inside an inch and a half.
+`miss_distance` on the 77,107 whiffs where it is populated: min 0.10, median
+**1.53**, p95 11.71, max 57.45 — a heavily skewed quantity, with half of all
+misses inside an inch and a half.
 
 **The sign conventions are not verified here.** Whiffs and fouls differ by about
 four inches in `y` and two in `x`, and the ordering is consistent, but nothing
@@ -87,14 +99,32 @@ make it.
 The written prediction was that the *spread* of a hitter's intercept position
 would measure barrel control and earn a place in `metrics/ours/`. It does not.
 
-Per-batter standard deviation of intercept depth correlates −0.507 with contact
-rate, which looks promising until it is conditioned. Holding contact rate fixed
-it adds **−0.003** against xwOBA on contact; holding bat speed fixed it adds
-**−0.046** against barrel rate. The lateral version is no better.
+**Measured** on `statcast_2025.parquet`, 476 batters with 150+ swings and 50+
+batted balls. Per-batter standard deviation of intercept depth correlates
+−0.512 with contact rate, which looks promising until it is conditioned.
+Holding contact rate fixed it adds **−0.023** against xwOBA on contact;
+holding bat speed fixed it adds **−0.054** against barrel rate. The lateral
+version is no better. An earlier version printed −0.507, −0.003 and −0.046;
+they did not reproduce exactly on this filter, and the conclusion — nothing
+survives conditioning — holds with the corrected values.
 
 So it is re-measuring contact rate and nothing else. **The mean is reliable and
-the spread is not**: the spread splits at only +0.572 even at 150 swings per
-half, against the mean's +0.934.
+the spread is not**: on 387 batters the spread splits at only +0.572 even at
+150 swings per half (a thrown-order re-run gives +0.580), against the mean's
++0.934.
+
+## Provenance: recorded, derived, adjudicated
+
+`intercept_ball_minus_batter_pos_x_inches`, `..._y_inches` and `miss_distance`
+are **recorded** by the tracking system and published as-is, like the
+[swing columns](swing-columns.md); nothing in this repo computes them, and the
+upstream definition of the intercept difference is not documented here — which
+is the same gap as the unverified sign conventions below. Everything built on
+them in this note is **derived** here: mean depth, per-batter SD, whiff rate on
+the same swings, the split halves. The population is **adjudicated**: whether
+a swing counts as a whiff, and so whether `miss_distance` is expected, comes
+from `description`, a label a human or the system decided, and the
+`miss_distance` population inherits that decision.
 
 ## Status in this project
 

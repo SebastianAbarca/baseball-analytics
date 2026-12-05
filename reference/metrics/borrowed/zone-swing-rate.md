@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-11-16
+updated: 2026-12-05
 tags:
   - metrics/hitting
   - metrics/borrowed
@@ -14,7 +14,8 @@ implemented_in:
 # Zone-swing rate
 
 Swings at pitches inside the strike zone, over in-zone pitches seen.
-`ZSwing_pct` here, Z-Swing% elsewhere.
+`ZSwing_pct` here, Z-Swing% elsewhere. Operationalizes half of
+[swing decisions](../../knowledge/hitting/swing-decisions.md).
 
 ```
 zone-swing rate = swings at in-zone pitches / in-zone pitches seen
@@ -34,15 +35,20 @@ only as an input.
 
 Zone-swing rate is **mostly a measure of aggression**, not judgment. A hitter
 who swings at everything has a high one. The project measured it at **+0.81
-against first-pitch swing rate** on 2,040 qualified batter-seasons, 2021–25 —
-above the containment thresholds that retired `hard contact` (0.82) and
-`gyro-heavy` (0.79) — so a tag built on it would have restated `aggressive`.
+against first-pitch swing rate** on 2,040 qualified batter-seasons, 2021–25,
+as reported in `team_portrait.py:3434-3438` (qualification floor not
+recorded). That is close to the 0.82 and 0.79 the same code cites beside it,
+but those are not thresholds: they are historical conditional overlaps from
+comments (82% of `hard contact` tags also `power bat`, `hitter_traits.py:251`;
+P(slider out pitch given `gyro-heavy`) = 0.79, `pitcher_traits.py:418`). A tag
+built on zone swing would still have restated `aggressive`.
 
-**Measured** independently on 2025 alone, 484 batters: **+0.816** against
-first-pitch swing rate and **+0.868** against overall swing rate. That
-reproduces the documented figure closely and extends it — the overall-swing
-correlation is the higher of the two and is not recorded anywhere in the
-project.
+**Measured** independently on `statcast_2025.parquet`, 484 batters with 150+
+pitches on each side of Statcast zone 1-9, canonical swing events, null `zone`
+excluded from every rate: **+0.816** against first-pitch swing rate and
+**+0.868** against overall swing rate. That reproduces the documented figure
+closely and extends it — the overall-swing correlation is the higher of the two
+and is not recorded anywhere in the project.
 
 What it becomes instead: the positive term in
 [discrimination](../ours/discrimination.md), where differencing against chase
@@ -50,16 +56,18 @@ drops the aggression correlation to +0.26.
 
 ## Reliability
 
-**Measured**, 2025, odd pitches against even, 150+ in-zone pitches per half,
-364 batters:
+**Measured** on `statcast_2025.parquet`, 364 batters with 150+ Statcast
+in-zone pitches per half, canonical swings, odd vs even `pitch_number` within
+each plate appearance:
 
 | | |
 |---|---|
 | split-half r | **+0.627** |
 | Spearman-Brown | **+0.771** |
 
-**The weakest of the swing metrics**, below chase rate's +0.796 and contact
-rate's +0.862. Part of why discrimination is noisy is that this term is.
+**The weakest of the swing metrics**, below chase rate's +0.796 (368 batters)
+and contact rate's +0.862 (376), same split. Part of why discrimination is
+noisy is that this term is.
 
 ## What consumes it
 
@@ -83,10 +91,12 @@ as "more zone swings", so higher reads as more.
 ## Open questions
 
 - Is the +0.868 against overall swing rate close to definitional? In-zone
-  pitches are about half of all pitches, so zone-swing is roughly half of swing
-  rate by construction. The containment rule does not account for that.
-- Would zone-swing rate against the geometric zone be more reliable? Its
-  denominator would be 3.8 points smaller and arguably cleaner.
+  pitches are about half of all pitches, so zone-swing is roughly half of
+  swing rate by construction. The containment rule does not account for that.
+- Would zone-swing rate against the geometric zone be more reliable?
+  **Measured** on `statcast_2025.parquet`, 709,284 pitches with complete zone
+  and geometry: Statcast zone 1-9 holds 50.59% and the 0.833-ft box 46.79%, so
+  the denominator would be 3.80 points smaller and arguably cleaner.
 - Does it stabilise earlier within the strike zone's upper third, where swing
   decisions are most contested?
 

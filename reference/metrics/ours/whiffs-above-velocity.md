@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-11-17
+updated: 2026-12-05
 tags:
   - metric/ours
   - metric/pitching
@@ -16,7 +16,9 @@ implemented_in:
 
 The project's own metric, and the second note in `metrics/ours/`. It asks how
 many swings a pitcher misses **beyond what his fastball velocity would
-predict** — an attempt to isolate deception from power.
+predict** — an attempt to isolate deception from power. It operationalises
+[velocity](../../knowledge/pitching/velocity.md); the measurement behind it is
+in [velocity columns](../../measurement/velocity-columns.md).
 
 ```python
 per["swstr_resid"] = per["swstr_rate"] - (slope * per["fb_velo"] + intercept)
@@ -42,7 +44,10 @@ project getting this wrong.
 
 ## But the adjustment is small, and the tag is mostly raw whiff rate
 
-**Measured**, 544 pitchers with 150+ fastballs and 300+ pitches:
+**Measured** on `statcast_2025.parquet`, 544 pitchers with 150+ fastballs
+(`FF`/`SI`/`FT` with recorded speed) and 300+ pitches; speed is the pitcher's
+mean fastball release speed, swinging-strike rate uses all pitches, one equal
+weight per pitcher:
 
 ```
 swstr_rate = 0.00429 × fb_velo − 0.28283     r = +0.398,  R² = 0.158
@@ -54,12 +59,16 @@ squares residual that fixes the rest arithmetically:
 | | |
 |---|---|
 | variance velocity removes | 15.8% |
-| **corr(residual, raw whiff rate)** | **+0.918** |
+| **corr(residual, raw whiff rate)**, Pearson | **+0.917** |
+| same, Spearman | +0.900 |
 
-So `whiffs above velo` ranks pitchers about 92% the same way a raw whiff
-leaderboard would. **The name promises more separation from velocity than the
-fit can deliver** — not because the method is wrong, but because the confound
-it removes is weaker than it sounds.
+So `whiffs above velo` ranks pitchers very nearly the way a raw whiff
+leaderboard would: 44 of the 55 pitchers in the raw top decile are also in the
+residual's. An earlier version of this note said "92% the same", which was
+wrong: the figure is a Pearson r, not a share of matching ranks. **The name
+promises more separation from velocity than the fit can deliver** — not because
+the method is wrong, but because the confound it removes is weaker than it
+sounds.
 
 That is a finding about baseball, not about the code: velocity matters much
 less to missing bats than the folk model says.
@@ -67,7 +76,8 @@ less to missing bats than the folk model says.
 ## What is left in the residual
 
 If 84% of whiff variance is not velocity, something else is. Candidates the
-project already computes, against swinging-strike rate:
+project already computes, against all-pitch swinging-strike rate (same 544
+pitchers, Pearson):
 
 | | r |
 |---|---|
@@ -76,10 +86,13 @@ project already computes, against swinging-strike rate:
 | release extension | +0.156 |
 | arm angle | +0.101 |
 
-Extension holds up almost exactly when velocity is held fixed (+0.156 →
-+0.154), so it is a small independent contribution rather than velocity under
-another name. Everything else — movement, spin, sequencing, location — is
-unmeasured here and is where the remaining variance has to live.
+Extension holds up almost exactly when radar velocity is held fixed (+0.156 →
++0.154, partial correlation) — but not when perceived velocity is: +0.031. Its
+contribution is the effective speed it buys, which this residual, built on
+`release_speed`, does not see; see
+[extension](../../knowledge/pitching/extension.md). Everything else —
+movement, spin, sequencing, location — is unmeasured here and is where the
+remaining variance has to live.
 
 **A residual is not an explanation.** It is the part of a number that one named
 cause does not account for, and calling it "deception" names a hypothesis, not
@@ -88,24 +101,37 @@ a measurement.
 ## Reliability is the real problem
 
 The residual inherits the reliability of its noisy term, and swinging-strike
-rate is the noisy term:
+rate is the noisy term. **Measured** on `statcast_2025.parquet`, all-pitch
+swinging-strike rate, each pitcher's pitches alternated into two halves in the
+order they were thrown (game date, game, at-bat, pitch number), up to the
+stated count per half:
 
-| per half | r |
-|---|---|
-| 25 pitches | +0.113 |
-| 50 pitches | +0.234 |
-| 150 pitches | +0.437 |
+| per half | pitchers | r |
+|---|---|---|
+| 25 pitches | 782 | +0.113 |
+| 50 pitches | 726 | +0.234 |
+| 150 pitches | 572 | +0.437 |
 
-`k ≈ 190` pitches. Velocity contributes essentially nothing to the
-uncertainty — it is measured at `k ≈ 0.1` — so **the residual is as unreliable
-as the raw rate**, and at 150 pitches per half it is still below r = 0.5.
+`k` is 196.8, 164.0 and 193.6 pitches at the three sizes — roughly 190.
+Alternating in stored row order instead gives +0.233, +0.339 and +0.504; the
+thrown order is the honest one, because it keeps each half spread across the
+season rather than relying on how the file happens to be sorted. See
+[reliability](../../method/reliability.md).
+
+Velocity contributes essentially nothing to the uncertainty — it is measured
+at `k ≈ 0.1` — so **the residual is nearly as unreliable as the raw rate, and
+a little worse**. On the 400 pitchers with 150 pitches and 150 fastballs per
+half, using half-specific fastball speed and the full-season slope, the
+residual's r is +0.417 against the raw rate's +0.476. Neither reaches r = 0.5
+at 150 pitches per half.
 
 The project gates the tag at the 90th percentile of this. `reliability.py`
 assigns `SwStr_pct` a stabilization sample of **150**, and a tag fires above
-half of it. Measured here, 150 observations gives r = 0.437, so the published
-threshold is **slightly optimistic** — though the table does not state its
-unit, so 150 pitches and 150 plate appearances cannot be told apart from the
-code. See the open question in [reliability](../../method/reliability.md).
+half of it. Measured here, 150 pitches per half gives r = +0.437 on all pitches
+(+0.417 for the residual), so **the published threshold is optimistic** —
+though the table does not state its unit, so 150 pitches and 150 plate
+appearances cannot be told apart from the code. See the open question in
+[reliability](../../method/reliability.md).
 
 ## Traps
 

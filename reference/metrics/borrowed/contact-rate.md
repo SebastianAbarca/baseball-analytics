@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - metrics/hitting
   - metrics/borrowed
@@ -59,33 +59,49 @@ Two filters are in use, and they do not cover the same seasons.
 | description-based | the `_SWING` set above | every season |
 | bat-tracking | `bat_speed` is non-null | bat-tracking seasons only |
 
-The second is what every measurement in this note used, because it is exact: in
-2025 `bat_speed` is populated on 330,146 of 711,897 pitches, **46.4%**, which is
-precisely the swings. It is also unavailable for older seasons —
-see [swing columns](../../measurement/swing-columns.md).
+**Measured** on `statcast_2025.parquet`, all 711,897 pitches: `bat_speed` is
+populated on 330,146 (**46.4%**). That is not exactly the swings. The
+description-based filter (the `description` column in `_SWING`) finds 338,883
+swings, and bat tracking catches 330,146 of them, **97.4%**. The 8,737 untracked
+swings are mostly balls in play ([swing columns](../../measurement/swing-columns.md)).
+An earlier version of this note said bat tracking was exact and was wrong.
+Bat tracking is also unavailable for older seasons.
+
+The value results below (the +0.002 and the terciles) reproduce with the
+tracked-swing filter; the reliability pair is given under both filters.
 
 ## Reliability
 
-**Measured**, 2025, odd-numbered swings against even, minimum 150 per half:
+**Measured** on `statcast_2025.parquet`, 150+ qualifying swings per half,
+each batter's pitches alternated into two halves in the order thrown (game
+date, game, at-bat, pitch number), as in
+[bat speed](../../knowledge/hitting/bat-speed.md):
 
-| | |
-|---|---|
-| split-half r | **+0.852** |
-| Spearman-Brown | **+0.920** |
+| filter and whiff set | n | split-half r | Spearman-Brown |
+|---|---|---|---|
+| `bat_speed` non-null, the three events above | 387 | **+0.850** | **+0.919** |
+| `description` in `SWING_EVENTS`, canonical whiffs | 389 | +0.856 | +0.922 |
+
+This note first printed +0.852 / +0.920, within 0.01 of both rows. The odd/even
+`pitch_number` split gives +0.869 on 371 batters tracked and +0.864 on 376 by
+description; whichever design, the claim is unchanged: high.
 
 That is high, and it is the reason contact rate is usable as a *positive
 control* when testing whether some other hitter property carries signal. In the
 velocity-gap work it was the control that proved the design had power while the
-gap itself came back at ~0.
+gap itself came back at ~0; the linked question prints +0.073 / +0.136 (SB)
+for that gap, without a per-half PA floor, so the "~0" is not reproduced
+here.
 
 ## What consumes it
 
 Nothing gates a tag on it directly. The project's bat-to-ball tags —
 `rarely strikes out` and `high-K` — gate on **strikeout rate**, which
-`hitter_traits.py` notes "correlates −0.88 with contact rate — this is a contact
-axis, not an approach one." The power–contact `spectrum` survives as a
-continuous 0–100 field but no longer produces tags; see "Spectrum was removed"
-in [Decisions](../../../docs/DECISIONS.md).
+`hitter_traits.py` notes "correlates −0.88 with contact rate — this is a
+contact axis, not an approach one" (the −0.88 is a code comment at
+`hitter_traits.py:112`, sample not recorded). The power–contact `spectrum`
+survives as a continuous 0–100 field but no longer produces tags; see
+"Spectrum was removed" in [Decisions](../../../docs/DECISIONS.md).
 
 So contact reaches the dashboard only through a proxy, and the proxy's
 justification is a measured correlation recorded in a code comment rather than
@@ -98,8 +114,11 @@ in [Decisions](../../../docs/DECISIONS.md).
   swing rates without saying so.
 - **It is an outcome, not an approach.** See
   [contact](../../knowledge/hitting/contact.md).
-- **Unconditioned it is worth nothing** — +0.002 against value across 387
-  hitters, +0.21/+0.23/+0.13 within bat-speed terciles.
+- **Unconditioned it is worth nothing.** **Measured** on
+  `statcast_2025.parquet`, 387 batters with 300+ tracked swings: +0.002
+  against run value per 100 swings, and +0.21/+0.23/+0.13 within slow, middle
+  and fast bat-speed terciles of 129 batters each. Filtering by `description`
+  instead gives +0.008 and +0.21/+0.20/+0.15 on 389 batters.
   [Conditioning](../../method/conditioning.md).
 
 ## Open questions

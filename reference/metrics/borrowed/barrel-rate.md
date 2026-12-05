@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-11-16
+updated: 2026-12-05
 tags:
   - metric/borrowed
   - metric/hitting
@@ -12,7 +12,8 @@ implemented_in:
 # Barrel rate
 
 Barrels per batted ball. The project's damage gate, and the one borrowed metric
-here that **is not computed from a rule** — it reads Statcast's own verdict.
+here that **is not computed from a rule** — it reads Statcast's own verdict. It
+operationalises [damage](../../knowledge/hitting/damage.md).
 
 ```python
 _BARREL_CODE = 6
@@ -33,7 +34,7 @@ has historically produced at least a .500 batting average and a 1.500 slugging.
 That is a *value* definition, so the geometry is a consequence, not the rule.
 
 **Measured** on `statcast_2025.parquet`, all 10,732 barrels among 124,357
-batted balls:
+batted balls (`bb_type` and `launch_speed` present):
 
 | | |
 |---|---|
@@ -45,8 +46,10 @@ batted balls:
 Both of Savant's floors clear with room to spare, which is the definition
 confirming itself in the data.
 
-The launch-angle window **opens as exit velocity rises** — about two degrees
-each way per mph:
+The launch-angle window **opens as exit velocity rises**. From the 96–97 mph
+bin to the 108–109 bin, 12 mph of bin shift, the lower bound falls 12° and the
+upper rises 17°: about 1.0° and 1.4° per mph. An earlier version of this note
+said about 2° per side per mph and was wrong. Observed bounds, 2-mph bins:
 
 | exit velocity | n | launch-angle window |
 |---|---|---|
@@ -61,9 +64,10 @@ each way per mph:
 | 112–113 | 313 | 10° to 43° |
 | 114–115 | 117 | 9° to 37° |
 
-At the floor the window is five degrees wide. Only past about 112 mph does it
-reach down to the 8°-ish angles that get quoted as though they applied
-everywhere.
+At the floor the window is five degrees wide. The lower edge is still 10° at
+112–113 mph (313 barrels), 9° at 114–115 (117), 7° at 116–117 (32) and 6° at
+118–119 (8). The 8°-ish angles that get quoted as though they applied
+everywhere appear only past about 112 mph, on a few dozen barrels.
 
 ## Why the flat rule fails
 
@@ -99,15 +103,34 @@ right. Hard-hit is five times as common and worth a quarter as much:
 | hard-hit, not a barrel | 40,319 | 0.442 |
 | every other batted ball | 73,300 | 0.208 |
 
+## What consumes it
+
+Barrel rate is half of a gate. `power bat` and `plus power` read the mean of the
+barrel and hard-hit percentiles: `POWER_BAT_CONTACT = 80.0` and
+`PLUS_POWER_CONTACT = 60.0` (`hitter_traits.py:74-75`, applied at `:246`). The
+code comment reports a correlation of 0.81 for the composite against 0.61 for
+ISO (300+ PA, 2022-25; sample as recorded there).
+
 ## Reliability
 
-**Measured**, odd-numbered batted balls against even, 2025:
+**Measured** on `statcast_2025.parquet`, batted balls with `bb_type` and
+`launch_speed` present, each batter's pitches alternated into two halves in
+the order thrown (game date, game, at-bat, pitch number), as in
+[bat speed](../../knowledge/hitting/bat-speed.md). Caps keep each half's first
+50 or 100 batted balls:
 
 | per half | split-half r | Spearman-Brown | n |
 |---|---|---|---|
-| 50+ BBE each | +0.766 | +0.868 | 384 |
-| capped at 50 | +0.444 | +0.615 | 389 |
-| capped at 100 | +0.664 | +0.798 | 273 |
+| 50+ BBE each | +0.702 | +0.825 | 389 |
+| capped at 50 | +0.449 | +0.619 | 389 |
+| capped at 100 | +0.675 | +0.806 | 273 |
+
+The capped rows match what this note first printed (+0.444, +0.664) to within
+0.011. The uncapped row does not: the note printed +0.766, and 2025 gives
++0.702. Split by odd/even `pitch_number` instead, the three rows are +0.719,
++0.557 and +0.684 — the design moves a rate this rare by up to 0.11 at 50 per
+half, which is why each note names its own; see
+[reliability](../../method/reliability.md).
 
 Barrel rate is a rate on a rare event — 8.6% — so it needs volume before it
 means anything. It is the least repeatable member of the damage family and far
@@ -118,18 +141,22 @@ behind the swing that produced it: see
 
 - **The barrel flag is not gated on `bb_type`, and hard-hit is.** In
   `_contact_quality_flags`, `_hard` carries `is_bb &` and `_barrel` does not.
-  Measured: **0** rows have `launch_speed_angle` set with `bb_type` null, so the
-  gate is redundant today and the numerator is clean. But 111,178 fouls *do*
-  carry `launch_speed`, which is why `_hard` needs its gate — so `_barrel` is
+  **Measured** on all 711,897 pitches of `statcast_2025.parquet`: **0** rows
+  have `launch_speed_angle` set with `bb_type` null, so the gate is redundant
+  today and the numerator is clean. But 111,178 rows outside the batted-ball
+  filter carry `launch_speed`: 111,171 are fouls and 7 are `hit_into_play`
+  without `bb_type`. That is why `_hard` needs its gate — so `_barrel` is
   correct only because Statcast withholds the code on fouls. It depends on
   someone else's behaviour rather than on this project's own filter.
-- **The 8.1% in the code comment is a 2023 figure.** 2025 measures **8.6%**.
-  The comment is a validation record, not a current rate, and reading it as the
-  league rate will be a couple of points low.
+- **The 8.1% in the code comment is a 2023 figure** (10,035 barrels over
+  123,874 batted balls, `pitch_aggregates.py:92-94`; no local 2023 file). 2025
+  measures **8.6%**, 10,732 of 124,357. The comment is a validation record,
+  not a current rate, and reading it as the league rate will be a couple of
+  points low.
 - **A percentile is not a rate.** Savant's leaderboard ships `barrel_percent`
   alongside percentile-ranked columns; the same confusion that made
-  `chase_percent` unusable applies. `_contact_quality_flags` says so in its own
-  docstring.
+  `chase_percent` unusable applies. `_contact_quality_flags` says so in its
+  own docstring.
 - **Never reimplement the wedge.** If the classification ever has to be
   computed locally, it is a lookup table over exit velocity, not a pair of
   thresholds.
@@ -140,9 +167,11 @@ behind the swing that produced it: see
   value-defined rule should drift as the run environment drifts.
 - `launch_speed_angle` is missing on some batted balls. How many, and are they
   missing at random with respect to damage?
-- Nothing in the project gates a tag on barrel rate. Should it, given that
-  [bat speed](../../knowledge/hitting/bat-speed.md) predicts it at +0.707 and is
-  measured far more reliably?
+- Should the power gate use bat speed rather than barrel rate? **Measured** on
+  `statcast_2025.parquet`, 476 batters with 150+ canonical swings and 50+
+  batted balls, mean [bat speed](../../knowledge/hitting/bat-speed.md) over
+  tracked swings predicts the barrel rate at +0.707 and is measured far more
+  reliably.
 
 ---
 

@@ -1,22 +1,35 @@
 ---
 type: index
-updated: 2026-11-17
+updated: 2026-12-05
 tags:
   - knowledge/pitching
 ---
 
 # Pitching
 
-**The largest gap in [knowledge](../README.md): 35 tags, one written.** Nearly
+**The largest gap in [knowledge](../README.md): 35 tags, nine with a written
+concept.** Nearly
 half the vocabulary rests on this domain — 8 attributes, 5 tools, 13 behaviors,
 9 results — and three of the six un-atomized subject essays are waiting to be
 broken into it.
+
+The handedness and velocity tags are the ones no cluster below names:
+`left-handed pitcher` and `right-handed pitcher` (attributes), and
+`elite velo`, `plus velo` and `soft tosser` (tools), which
+[velocity](velocity.md) explains. With them, the thirty-five are all named
+here.
 
 ## Written
 
 | | |
 |---|---|
 | [Velocity](velocity.md) | the most knowable quantity in the dataset, and worth 16% of whiff rate |
+| [Extension](extension.md) | as knowable as velocity, and worth only the perceived speed it buys |
+| [Release point](release-point.md) | slot, height and width: fixed per pitcher, shaping the pitch, not grading it |
+
+Velocity explains `elite velo`, `plus velo` and `soft tosser`; extension
+explains `deep extension` and `short extension`; release point explains
+`over-the-top`, `sidearm`, `submarine` and `wide release`.
 
 Velocity was taken first for the same reason
 [bat speed](../hitting/bat-speed.md) anchored hitting: it is the continuous
@@ -26,18 +39,10 @@ of the domain is read against.
 ## Not yet written
 
 **The pitch itself** — spin rate · spin efficiency · movement and break · the
-seam-shifted wake · release point and extension. Behind
-`high spin efficiency`, `ride four-seam`, and the six delivery-geometry
-attributes (`over-the-top`, `sidearm`, `submarine`, `wide release`,
-`deep extension`, `short extension`). Two existing essays cover much of this
-already and are the obvious source: *spin efficiency* and *pitch movement and
-break*.
-
-**Extension** deserves its own note before the others. It is measured at
-r = 0.997 — as stable as velocity — it moves effective speed by up to 2.3 mph,
-it contributes to whiffs independently of velocity at +0.154, and **no tag uses
-it except as a percentile cutoff for `deep extension`**. It is the largest
-measured-and-ignored quantity on this side of the ball.
+seam-shifted wake. Behind `high spin efficiency` and `ride four-seam`. Two
+existing essays cover much of this already and are the obvious source:
+[spin efficiency](../../spin-efficiency.md) and
+[pitch movement and break](../../pitch-movement-and-break.md).
 
 **The arsenal** — the pitch mix · pitch classification · the primary pitch ·
 arsenal depth. Behind `deep arsenal`, `two-pitch`, `cutter-primary`,
@@ -50,14 +55,16 @@ Behind `tunneler`, `patterned`, `steady mix`, `unpredictable`, `count-shifter`,
 **Getting outs** — missing bats · called strikes and CSW · command versus
 control · contact management. Behind `bat-misser`, `whiffs above velo`,
 `elite control`, `plus control`, `walk prone`, `ground-baller`,
-`fly-ball prone`, `pitch-to-contact`, `contact suppressor`. The *whiffs, swings
-and CSW* essay is the source for the first two.
+`fly-ball prone`, `pitch-to-contact`, `contact suppressor`. The
+[whiffs, swings and CSW](../../whiffs-swings-and-csw.md) essay is the source for
+the first two.
 
 ## The one thing already measured here
 
 The **pitcher-side zone** is not the hitter-side zone. `pitch_aggregates.py`
 defines `_in_zone` twice under one name, and only the pitcher path — the 0.833
-ft geometric box — carries the 99.8% validation against ABS challenge verdicts.
+ft geometric box, a constant fitted to 2,350 ABS challenge verdicts — carries
+the 99.8% validation against them.
 See [zone columns](../../measurement/zone-columns.md). Any note written here
 about the zone inherits that split and should say which side it means.
 

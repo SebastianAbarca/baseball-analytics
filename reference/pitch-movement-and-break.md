@@ -1,7 +1,7 @@
 ---
 type: reference
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - reference/pitching
   - reference/physics
@@ -72,6 +72,17 @@ the taxonomy:
 Only the third is genuinely about *lateness*, and it is a property of a **pair**
 of pitches, which is why it can never be a per-pitch tool.
 
+The pair is not chosen by frequency or release proximity. Every back-to-back
+pair is scored: the same pitcher, game and at-bat, both pitches with type and
+location, consecutive pitch numbers, and different pitch families
+(`baseball_construction/modules/tunneling.py:199`, `:216`, `:220`, `:241`). A
+pair with an untracked pitch between them is dropped, not bridged. Each pair
+counts once per occurrence, so frequent sequences weigh more. The score is mean
+plate separation over mean separation at the 23 ft tunnel point (`:301`,
+`:308`); it is shrunk and ranked across the league, and `tunneler` fires at the
+75th percentile or above (`:335`, `:374`;
+`baseball_construction/modules/pitcher_traits.py:374`, `:393`).
+
 ## Traps
 
 - **Any per-pitch "when does it break" metric is suspect.** The physics makes
@@ -88,9 +99,6 @@ of pitches, which is why it can never be a per-pitch tool.
 - Statcast fits constant acceleration *per pitch*, so quadratic break is partly
   baked into the data. Real mid-flight variation would need finer tracking to
   detect at all. Does any public dataset support testing this?
-- `tunneler` is a pairwise property. Is the pair chosen by sequence frequency,
-  by release proximity, or something else — and is that choice documented
-  anywhere outside the code?
 
 ## Sources
 

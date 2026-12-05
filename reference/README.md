@@ -1,7 +1,7 @@
 ---
 type: index
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - reference/index
 ---
@@ -54,9 +54,9 @@ gets quoted like a settled one.
 
 `knowledge/` splits by domain, and **[its own map](knowledge/README.md) is the
 place to start** — six domains, of which five partition the dashboard's 80-tag
-vocabulary exactly and one (environment) deliberately sits outside it. Only
-hitting has notes in it so far; each of the other five names what it will hold
-as plain text, because this repo is public and an unwritten note cannot be
+vocabulary exactly and one (environment) deliberately sits outside it. Hitting
+and pitching have notes in them; the other four name what they will hold as
+plain text, because this repo is public and an unwritten note cannot be
 linked.
 
 ### The first slice
@@ -67,7 +67,7 @@ One subject taken all the way down, as a test of whether the structure holds:
 |---|---|
 | [Contact](knowledge/hitting/contact.md) | what it trades against, and why it is worth more against good pitching |
 | [Contact rate](metrics/borrowed/contact-rate.md) | 1 − whiffs/swings, and the two incompatible conventions in this repo |
-| [Swing columns](measurement/swing-columns.md) | bat tracking, 46.4% coverage because that is the swing rate |
+| [Swing columns](measurement/swing-columns.md) | bat tracking, on 46.4% of pitches — 97.4% of swings, and the misses are not random |
 | [Conditioning](method/conditioning.md) | a metric worth +0.002 pooled and +0.21 conditioned |
 | [Does contact stabilize early?](questions/does-contact-stabilize-early.md) | the reliability curve nobody has run |
 
@@ -114,6 +114,20 @@ domain and this opens it:
 | [Whiffs above velocity](metrics/ours/whiffs-above-velocity.md) | the project conditioning correctly, on a confound too weak to matter |
 | [Velocity columns](measurement/velocity-columns.md) | two speeds, 200 rank places apart |
 | [Does more bat speed stop paying?](questions/does-more-bat-speed-stop-paying.md) | the basketball break-even question, which survivorship hides |
+
+### Extension and the release
+
+The second pitching slice, built on velocity's columns. It closes the gap the
+pitching map named first: extension, measured and almost entirely ignored.
+
+| | |
+|---|---|
+| [Extension](knowledge/pitching/extension.md) | as knowable as velocity; its whiffs are the perceived speed it buys |
+| [Release point](knowledge/pitching/release-point.md) | slot, height and width — fixed, shaping the fastball, not missing bats |
+| [Release extension](metrics/borrowed/release-extension.md) | an all-pitch mean, and two ungated percentile tags |
+| [Arm angle](metrics/borrowed/arm-angle.md) | slot tags in degrees, and a width gate beside them |
+| [Release columns](measurement/release-columns.md) | where the ball left the hand; Y is extension written backwards |
+| [Should velocity be the radar reading or the perceived one?](questions/radar-or-perceived-velocity.md) | +0.017 out of sample, with no error bar yet |
 
 ## Subject essays
 
@@ -169,9 +183,15 @@ Four conventions for the layered notes:
   all file extensions* is turned on — which it is not here. So an
   `implemented_in` edge points at nothing Obsidian holds, and draws as a
   placeholder node because `hideUnresolved` is `false` in
-  `.obsidian/graph.json`. `showAttachments` does not govern it. There are
-  currently **20** such placeholders against 34 real notes, so most of what
-  looks like structure in graph view is the code boundary.
+  `.obsidian/graph.json`. `showAttachments` does not govern it.
+
+  This used to say there were **20** such placeholders against 34 real notes,
+  and that most of what looks like structure in graph view is the code
+  boundary. Neither number was right even when written: counted on 5 December
+  2026, and the same at `7f4fdec`, frontmatter held **7** distinct `.py`
+  targets across 14 `implemented_in` edges, against 49 Markdown files; after
+  the extension slice it is the same 7 targets across 18 edges, against 55.
+  The code boundary is a small part of the graph, not most of it.
 - **No dead links.** This repo is public, so a link to a note that does not
   exist yet renders broken on GitHub. Name the missing concepts as plain text
   under a "not yet written" heading instead, and link them when they land.

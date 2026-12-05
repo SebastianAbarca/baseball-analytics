@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-11-16
+updated: 2026-12-05
 tags:
   - metric/borrowed
   - metric/hitting
@@ -22,11 +22,15 @@ forms, `squared_up_per_bat_contact` and `squared_up_per_swing`. **Blast rate**
 sits beside it and combines squaring up with a fast swing in a single column.
 
 **The rule behind it is not in the feed and is not quoted here.** After
-[barrel rate](barrel-rate.md) — where the version that circulates over-counts by
-2.3× — a definition reconstructed from memory is worth less than nothing. What
-follows is what the published numbers do, not what the classifier does.
+[barrel rate](barrel-rate.md) — where the version that circulates over-counts
+by 2.3× (**measured** on `statcast_2025.parquet`: 24,217 batted balls against
+10,732 coded 6, of 124,357 with `bb_type` and `launch_speed`) — a definition
+reconstructed from memory is worth less than nothing. What follows is what the
+published numbers do, not what the classifier does.
 
-League shape, 524 batters at 100+ swings, 2025:
+League shape, from the 2025 Savant bat-tracking leaderboard, 524 full-season
+batters with 100+ competitive swings (not measured on the local parquet; the
+half-season figures below use 335 batters in matched date windows):
 
 | | mean | p10 | p90 |
 |---|---|---|---|
@@ -66,6 +70,9 @@ alternatives.
 
 ## On its own it is worth nothing
 
+From the same 2025 leaderboard, full-season batters with 100+ competitive
+swings (524 by the section context; complete-pair n not verified):
+
 | against `batter_run_value` | r |
 |---|---|
 | bat speed | +0.237 |
@@ -73,8 +80,9 @@ alternatives.
 | **squared-up per contact** | **−0.010** |
 
 Holding bat speed fixed, squared-up rises only to **+0.106**. Out of sample —
-first half of 2025 predicting second-half run value — it is **−0.012**, against
-+0.228 for bat speed and +0.226 for blast rate.
+first half of 2025 predicting second-half run value, 335 batters with 100+
+competitive swings in each matched window (exact cutoff dates not recorded) —
+it is **−0.012**, against +0.228 for bat speed and +0.226 for blast rate.
 
 So the intuitive quantity, the one that sounds like the essence of hitting,
 carries no value signal by itself. **It matters only multiplied by bat speed,
@@ -90,7 +98,8 @@ is the *ordering*, since all three predictors face the same noisy target.
 
 `squared_up_per_bat_contact` conditions on having made contact.
 `squared_up_per_swing` does not, so it is partly a measure of whiff avoidance.
-That shows up in reliability, in the direction that is easy to get backwards:
+That shows up in reliability, in the direction that is easy to get backwards
+(same 335 batters and matched windows, from the leaderboard):
 
 | | test-retest | Spearman-Brown |
 |---|---|---|
@@ -108,31 +117,40 @@ question really is "given that he hit it, how well did he hit it."
 ## Traps
 
 - **Not in the pitch-level feed.** `pybaseball.statcast()` returns 119 columns
-  and none of them is this. It exists only as a season aggregate, so it cannot
-  be split odd/even like everything else in this vault, and it cannot be
-  computed per pitch, per count or per pitch type from what is cached locally.
-- **The bat speed on this leaderboard is not the parquet's bat speed.** It runs
-  about 2.25 mph higher because it covers competitive swings only — see the
-  [leaderboard note](../../measurement/bat-tracking-leaderboard.md). Mixing the
-  two sources in one table silently mixes two populations.
-- **Blast is a conjunction.** Squared-up *and* fast, so it is rarer than either
-  and inherits the noise of a rare binary — though it measures at +0.730, better
-  than squared-up per contact does.
+  and none of them is this (**measured** on `statcast_2025.parquet`, 711,897
+  pitches; the upstream schema beyond that snapshot is unverified). It exists
+  only as a season aggregate, so it cannot be split odd/even like everything
+  else in this vault, and it cannot be computed per pitch, per count or per
+  pitch type from what is cached locally.
+- **The bat speed on this leaderboard is not the parquet's bat speed.** It
+  runs about 2.25 mph higher (leaderboard against the mean over all tracked
+  parquet swings; 524 matched batters as reported) because it covers
+  competitive swings only — see the [leaderboard
+  note](../../measurement/bat-tracking-leaderboard.md). Mixing the two sources
+  in one table silently mixes two populations.
+- **Blast is a conjunction.** Squared-up *and* fast, so it is rarer than
+  either and inherits the noise of a rare binary — though blast per contact
+  measures at +0.730 on the same 335 batters, better than squared-up per
+  contact does.
 - **Nothing in the project reads any of this.** It is one `requests.get` away,
   using a pattern the codebase already contains three times.
 
 ## Open questions
 
-- What is the threshold? Reconstructing it would let the metric be computed per
-  pitch from `bat_speed`, `release_speed` and `launch_speed`, which would unlock
-  per-count and per-pitch-type versions and an odd/even reliability figure.
+- What is the threshold? Reconstructing it would let the metric be computed
+  per pitch from `bat_speed`, `release_speed` and `launch_speed`, which would
+  unlock per-count and per-pitch-type versions and an odd/even reliability
+  figure.
 - Does squaring up decline with bat speed *within* a hitter, as it does across
-  them? That is the question that decides whether a hitter can choose a point on
-  this leg of the frontier or is simply born on one.
-- `miss_distance` is in the pitch-level feed and is a continuous measure of the
-  same barrel control that squared-up measures on contact. Does it agree?
+  them? That is the question that decides whether a hitter can choose a point
+  on this leg of the frontier or is simply born on one.
+- `miss_distance` ([contact-point
+  columns](../../measurement/contact-point-columns.md)) is in the pitch-level
+  feed and is a continuous measure of the same barrel control that squared-up
+  measures on contact. Does it agree?
 - Does blast rate add anything over bat speed alone, given they correlate
-  **+0.624** and predict next-window value at +0.226 against +0.228?
+  **+0.624** (leaderboard; window and blast denominator not specified) and
+  predict next-window value at +0.226 against +0.228?
 
 ---
 

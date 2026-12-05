@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-17
+updated: 2026-12-05
 tags:
   - knowledge/environment
 ---
@@ -18,7 +18,8 @@ them.
 ## Not yet written
 
 **The strike zone** — the rulebook zone · the called zone · the ABS zone · the
-2026 redefinition. The existing *the strike zone* essay is the source.
+2026 redefinition. The existing [strike zone](../../the-strike-zone.md) essay is
+the source.
 [Zone columns](../../measurement/zone-columns.md) carries the live question:
 whether the 2026 `sz_top` change moves Statcast's `zone` field as well as the
 geometric path, because if it moves only one, **the series break differs by

@@ -1,7 +1,7 @@
 ---
 type: reference
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - reference/pitching
   - reference/physics
@@ -56,15 +56,26 @@ ranking was fine, the thing being ranked was not.
   active-spin leaderboard. Measured, not inferred.
 - **Before 2020 — a physics estimate.** Magnus acceleration from the
   9-parameter fit with gravity and drag removed, air density from park
-  elevation, and the Sawicki lift curve inverted. It ranks like Savant's
+  elevation, and the Sawicki lift curve inverted. Elevation comes from
+  `home_team`: a neutral-site game takes the listed home team's elevation, and
+  an unknown code, a missing code or an absent column takes 300 ft
+  (`baseball_construction/modules/spin_efficiency.py:98-108`, `:201-205`). It
+  ranks like Savant's
   measurement (FF 0.92, CU 0.93, SL 0.83) and level with Savant's own
   movement-inferred numbers. One level factor per pitch type, fitted on
   2020–2025 and stable within ±5% by season, puts it on Savant's scale.
 - **Percentiles within pitch type, always.** A pitcher's figure is the
   pitch-weighted mean of his within-type percentiles, re-ranked across
   pitchers. Pooling across types ranks arsenal composition instead of skill.
-- **Guarded.** V13 holds the physics estimate to per-type Spearman floors and a
-  ±15% level band against Savant, so it cannot drift silently again.
+- **Guarded, but only by hand.** V13 holds the physics estimate to eight
+  per-type Spearman floors and requires each type's median physics-to-Savant
+  ratio to sit within 0.85–1.15 on 2025 data
+  (`baseball_construction/modules/validation.py:959-962`, `:983-1006`). It runs
+  only when someone invokes the full suite without `--offline`. CI uses
+  `--offline`, which skips it (`.github/workflows/checks.yml:44-46`,
+  `validation.py:53-56`, `:2397-2404`), and neither `refresh.py` nor
+  `nightly.py` calls the suite. Drift is caught when someone remembers to run
+  it.
 
 ## Traps
 
@@ -79,10 +90,8 @@ ranking was fine, the thing being ranked was not.
 
 ## Open questions
 
-- Is the ±15% level band and the per-type Spearman floor checked on every
-  build, or only when spin code changes?
-- Pre-2020 seasons depend on park elevation for air density — how is a neutral
-  or unknown park handled?
+- Should a neutral-site game (an international series, say) take its real
+  venue's elevation rather than the listed home team's?
 - Is there a defensible way to separate seam-shifted wake from spin at all, or
   is 0.6–0.65 simply the honest ceiling for off-speed pitches?
 

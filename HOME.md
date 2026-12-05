@@ -1,7 +1,7 @@
 ---
 type: index
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - vault/home
 ---
@@ -28,9 +28,12 @@ Canonical, committed, public. These describe the system as it actually is.
 
 Reviews — dated snapshots, not living documents:
 
-- [Review — 12 October 2026](docs/reviews/REVIEW-2026-10-12.md) — the first full implementation and conceptual pass
-- [Review — 14 October 2026](docs/reviews/REVIEW-2026-10-14.md) — follow-up, with closure against the above
-- [Conceptual review — 14 October 2026](docs/reviews/CONCEPTUAL-REVIEW-2026-10-14.md) — mathematics, evidence, and baseball meaning
+- [Review — 12 October 2026](docs/reviews/REVIEW-2026-10-12.md) — the first
+  full implementation and conceptual pass
+- [Review — 14 October 2026](docs/reviews/REVIEW-2026-10-14.md) — follow-up,
+  with closure against the above
+- [Conceptual review — 14 October 2026](docs/reviews/CONCEPTUAL-REVIEW-2026-10-14.md)
+  — mathematics, evidence, and baseball meaning
 
 ## 2. Baseball reference — what the concepts mean
 

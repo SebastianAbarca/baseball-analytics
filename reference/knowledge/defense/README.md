@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-17
+updated: 2026-12-05
 tags:
   - knowledge/defense
 ---
@@ -14,13 +14,15 @@ first thing a note here should address.
 
 ## Not yet written
 
-**Catching** — framing · blocking · the throw and pop time. Behind
-`elite framer`, `poor framer`, `good blocker`, `bad blocker`, `cannon arm`,
-`quick pop`, `controls runners`. Seven of the ten tags are catcher tags, so
-this domain is mostly about one position. `compute_catcher_framing` and
-`load_catcher_poptime` are implemented, and framing carries the highest
-stabilization threshold in the whole project at **1000** — more than three
-times any other metric.
+**Catching** — framing · blocking · the throw and pop time. Behind `elite
+framer`, `poor framer`, `good blocker`, `bad blocker`, `cannon arm`, `quick
+pop`. Six of the ten tags are catcher tags, so this domain is mostly about one
+position. A seventh, `controls runners`, is the other half of the same contest
+and belongs here for that reason, but it is a **pitcher** tag —
+`compute_runner_control` ranks pitchers, not catchers.
+`compute_catcher_framing` and `load_catcher_poptime` are implemented, and
+framing carries the highest stabilization threshold in the whole project at
+**1000** — more than three times any other metric.
 
 **Fielding everywhere else** — range · positioning and alignment · the error
 and what it hides. Behind `elite defender`, `plus defender`,

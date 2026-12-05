@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-17
+updated: 2026-12-05
 tags:
   - knowledge
 ---
@@ -44,8 +44,8 @@ justified by the code and the questions rather than by the vocabulary.
 
 ## Folders are domains, not kinds
 
-The project already classifies every tag on a second axis, in `team_portrait.py`,
-ordered least controllable to most:
+The project already classifies every tag on a second axis, in
+`team_portrait.py`, ordered least controllable to most:
 
 | kind | n | what it is |
 |---|---|---|
@@ -76,14 +76,23 @@ a folder and it is not frontmatter.
 
 ## Coverage, and the honest version of it
 
-Ten of the 18 hitting tags have a written concept behind them. Across the whole
-vocabulary that is **10 of 80**.
+Eight of the 18 hitting tags have a written concept behind them and two more
+have one partly — [the hitting map](hitting/README.md) lists all eighteen.
+Pitching adds nine: [velocity](pitching/velocity.md) is what `elite velo`,
+`plus velo` and `soft tosser` read, [extension](pitching/extension.md) the two
+extension tags, and [release point](pitching/release-point.md) the four slot
+and width tags. Across the whole vocabulary that is **17 of 80**, or 19
+counting the partial two.
+
+This used to say 10 of 80, a hand count with no mapping behind it. The mapping
+is now written down, which is the only way the number can be checked.
 
 Two caveats on that number, because it will be quoted:
 
 - **The tag-to-note mapping is a judgement, not a check.** Nothing in the repo
   verifies that [swing decisions](hitting/swing-decisions.md) is what explains
-  `zone hunter`. It is maintained by hand here and it will rot.
+  `zone hunter`. It was read from the gates once, it is maintained by hand, and
+  it will rot.
 - **Coverage is not the goal.** A tag is a claim the dashboard makes; a
   knowledge note is a thing worth understanding. They overlap heavily and they
   are not the same set — nothing in the vocabulary corresponds to

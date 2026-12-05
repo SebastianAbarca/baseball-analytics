@@ -1,7 +1,7 @@
 ---
 type: reference
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - reference/methodology
   - reference/pitching
@@ -48,12 +48,24 @@ Three names, two rates, two definitions, across three modules:
   `whiff_pct` — the name the other module used for the **per-swing** rate
 - `team_portrait` then renamed that to `SwStr_pct`
 
-Now `pitch_aggregates.WHIFF_EVENTS / SWING_EVENTS / CSW_EVENTS` are the only
-definitions in the system, and the names above are the only names.
+Now `pitch_aggregates.WHIFF_EVENTS / SWING_EVENTS / CSW_EVENTS` are the
+shared definitions, and the names above are the only names. They are not quite
+the only definitions: `talent.py` keeps private `_SWING` and `_WHIFF` sets, and
+its `_WHIFF` omits `foul_tip`, so the talent path alone counts a foul tip as
+contact (open in [TODO](../docs/TODO.md) § 1). That is the second
+[contact rate](metrics/borrowed/contact-rate.md) in the system.
+
+Bunts follow the same sets. `foul_bunt` is in `SWING_EVENTS` only: a swing,
+counted as contact like any foul. `missed_bunt` and `bunt_foul_tip` are in all
+three sets, like `foul_tip`
+(`baseball_construction/modules/pitch_aggregates.py:47-60`).
 
 One deliberate exception: the out-pitch whiff floors stay on the **per-pitch**
 scale they were originally fitted on, so the gate did not move when the
-definitions were unified.
+definitions were unified. The comment above the floor table says so, and the
+gate repeats it at the read, `out.get("swstr_pct")` with the note "per pitch:
+the floors' scale"
+(`baseball_construction/modules/pitcher_traits.py:435-442`, `:484-487`).
 
 ## Where the bars actually sit
 
@@ -63,8 +75,9 @@ pitch is chosen by `argmax(whiff_pct × usage_pct)` over his non-fastballs, so
 pitcher-seasons** (8,029 of 9,738) and answered "which of his pitches is least
 bad?" — Chris Bassitt's fired at 10% whiffs.
 
-The gate is now the 80th percentile of whiffs per pitch **for that pitch type**,
-among every pitcher-season with 100+ of that pitch, 2015–2026
+The gate is now the 80th percentile of whiffs per pitch (see
+[whiffs above velocity](metrics/ours/whiffs-above-velocity.md)) **for that
+pitch type**, among every pitcher-season with 100+ of that pitch, 2015–2026
 (`OUT_PITCH_WHIFF_FLOOR`). The bars differ more than you would guess:
 
 | curveball | ... | splitter |
@@ -89,9 +102,9 @@ Result: **20%** of pitcher-seasons (1,915), and no other tag moved.
 
 ## Open questions
 
-- Is a foul *bunt* attempt handled the same way as a foul tip?
-- The out-pitch floors remain on the per-pitch scale for continuity. Is that
-  noted where the constant is defined, so a future reader does not "fix" it?
+- The out-pitch floors remain on the per-pitch scale for continuity. Should
+  they move to the per-swing scale now that the definitions are unified, and
+  would the gate's 20% share survive the move?
 
 ## Sources
 

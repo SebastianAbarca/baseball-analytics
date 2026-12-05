@@ -1,7 +1,7 @@
 ---
 type: method
 confidence: measured
-updated: 2026-11-17
+updated: 2026-12-05
 tags:
   - method/measurement
 implemented_in:
@@ -28,16 +28,29 @@ reliability reaches **0.5** — the classical definition of a stabilization poin
 — and once it is known for a metric, the reliability at every other sample size
 follows without running another split.
 
-**Measured** on `statcast_2025.parquet`, solving for `k` at three sample sizes:
+**Measured** on `statcast_2025.parquet`, solving for `k` at 25, 50 and 150
+observations per half. Each half is capped at that number, and the halves
+alternate within each player in thrown order (game date, game, at-bat, pitch).
+Players per column are in the second column:
 
-| quantity | k at n=25 | k at n=50 | k at n=150 |
-|---|---|---|---|
-| pitcher fastball velocity | 0.1 | 0.1 | **0.1** |
-| pitcher release extension | 0.1 | 0.1 | 0.1 |
-| mean intercept depth | 10.6 | 10.2 | **10.6** |
-| mean bat speed | 6.9 | 8.0 | 9.7 |
-| hitter whiff rate | 31.3 | 44.5 | **59.2** |
-| pitcher swinging-strike rate | 196.8 | 164.0 | **193.6** |
+| quantity | players at 25 / 50 / 150 | k at n=25 | k at n=50 | k at n=150 |
+|---|---|---|---|---|
+| pitcher fastball velocity (FF, SI, FT) | 709 / 620 / 400 pitchers | 0.1 | 0.1 | **0.1** |
+| pitcher release extension, all pitches | 782 / 726 / 572 pitchers | 0.1 | 0.1 | 0.1 |
+| mean intercept depth | 582 / 525 / 387 batters | 10.6 | 10.2 | **10.6** |
+| mean bat speed | 582 / 525 / 387 batters | 6.9 | 8.0 | 9.7 |
+| hitter whiff rate | 582 / 525 / 387 batters | 31.3 | 44.5 | **59.2** |
+| pitcher swinging-strike rate, all pitches | 782 / 726 / 572 pitchers | 196.8 | 164.0 | **193.6** |
+
+Hitter rows use swings with both intercept coordinates populated (see
+[contact-point columns](../measurement/contact-point-columns.md)); bat speed
+uses swings with a non-null bat speed. Fastball velocity at k≈0.1 is the
+[velocity](../knowledge/pitching/velocity.md) result; fastballs alone give
+extension k of 0.07 at each size. Re-run in thrown order for this edit, the
+hitter rows come out at 10.7 / 10.3 / 10.2 for depth, 6.9 / 8.1 / 9.5 for bat
+speed and 31.6 / 44.8 / 58.5 for whiff rate — within a few percent of the
+printed figures, which are kept — and the swinging-strike row reproduces
+exactly.
 
 **For a continuous measurement `k` is a constant and the model simply works.**
 Intercept depth lands on 10.5 from every direction; pitcher velocity on 0.1.
@@ -79,18 +92,25 @@ holds causal depth fixed and varies only the type. Intercept position and whiff
 rate are both properties of the same swing, recorded by the same system, at the
 same point in the causal chain — one is continuous, one is binary:
 
+**Measured** on `statcast_2025.parquet`, swings with both intercepts, capped
+per half, alternating in thrown order — 582 batters at 25, 525 at 50, 387 at
+150:
+
 | observations per half | mean intercept depth | whiff rate |
 |---|---|---|
 | 25 | **+0.703** | +0.444 |
 | 50 | **+0.830** | +0.529 |
 | 150 | **+0.934** | +0.717 |
 
+(Thrown-order re-runs: +0.701 / +0.442, +0.829 / +0.528, +0.936 / +0.720.)
+
 At equal `n`, on identical swings, the continuous measure wins everywhere. The
 exchange rate is not constant — it widens along the curve, from about **3×** at
 the low end to **5.6×** at the high: whiff rate needs 150 swings to reach the
 +0.717 that intercept depth reaches in **27**. Measurement type is doing real
-work on its own, and the per-swing variance ratios say why: 3.871 / 11.057 for
-intercept depth against 0.102 / 0.436 for the whiff binary.
+work on its own, and the between- and within-hitter spreads say why:
+3.871 / 11.057 for intercept depth (672 batters between, 668 within) against
+0.102 / 0.436 for the whiff binary (672 and 669), all canonical swings.
 
 So **both mechanisms are real.** The first table's ordering was right and its
 explanation was half an explanation.
@@ -108,7 +128,8 @@ explanation was half an explanation.
   `√(r_xx · r_yy)`. A target measured at r = 0.12 —
   [`batter_run_value`](../measurement/bat-tracking-leaderboard.md) — caps every
   correlation against it near 0.3 regardless of how good the predictor is, so
-  such figures are floors, not estimates.
+  such figures are floors, not estimates. The 0.12 is from Savant date halves
+  (335 batters, 100+ competitive swings each), a source not stored locally.
 
 ## What the project does with this
 
@@ -117,20 +138,23 @@ declares the metric its claim rests on, `STABILIZATION` supplies that metric's
 sample, and a tag fires only above `RELIABILITY_FLOOR` (0.5) of it. One knob
 instead of ninety cutoffs. The floor itself was calibrated against outcomes —
 20.4% of hitter tags once fired on fewer than 50 plate appearances, and the
-median carrier of `free swinger` had **nine**.
+median carrier of `free swinger` had **nine** — from a pre-gate sample of 360
+portraits recorded in a comment at `reliability.py:7–10`, not stored locally.
 
 Two gaps, both now actionable:
 
 - **The table's numbers are published, not measured here.** `K_pct` 60,
   `Contact_pct` 150, `OSwing_pct` 100, `Barrel_pct` 300 — mostly in plate
-  appearances, from sources the module does not name. Different sources use
+  appearances, from sources the module does not name (their samples are not
+  recorded). Different sources use
   different designs and different definitions of "stabilized", so the entries
   are not comparable to each other. Measuring `k` in-house under one stated
   design would make them comparable for the first time.
 - **One entry can now be checked, and it is optimistic.** `SwStr_pct` is
   assigned a stabilization sample of **150**. Measured here, 150 observations
-  per half gives r = **0.437** — below the 0.5 that defines a stabilization
-  point, with `k ≈ 190`. The table does not state its unit, so 150 pitches and
+  per half gives r = **0.437** on 572 pitchers (all pitches, capped, thrown
+  order) — below the 0.5 that defines a stabilization point, with `k ≈ 190`.
+  The table does not state its unit, so 150 pitches and
   150 plate appearances cannot be distinguished from the code, and that
   ambiguity is most of why the check is not conclusive.
 - **No bat-tracking metric is in the table.** `reliability()` returns 0.0 for an
@@ -149,14 +173,29 @@ Two gaps, both now actionable:
   metrics, the corrected one is the one to quote about a season.
 - **Interleaved and date splits are not the same design.** Odd/even measures
   sampling noise; a first-half/second-half split also admits real change. Bat
-  speed splits at +0.974 interleaved and +0.965 by date, so the difference is
-  about 0.009 and the designs can be mixed here — but that was checked, not
-  assumed, and it will not hold for a quantity players actually change.
-- **A reliable measure of something irrelevant is still irrelevant.** Reliability
-  bounds usefulness; it does not supply it. The test is out-of-sample
-  prediction — see [bat speed](../knowledge/hitting/bat-speed.md), where the
-  upstream measure wins, and [squared-up rate](../metrics/borrowed/squared-up-rate.md),
-  where a reliable-enough measure predicts nothing at all.
+  speed splits at +0.974 interleaved (387 batters with 150+ swings per half;
+  +0.970 on re-run) and +0.965 by date (335 batters, 100+ competitive swings per
+  half, from Savant leaderboards not stored locally), so the difference is about
+  0.009 and the designs can be mixed here — but that was checked, not assumed,
+  and it will not hold for a quantity players actually change.
+- **The split design is part of the number.** The vault uses two stated
+  designs, and each note names its own: the bat-tracking, damage and velocity
+  notes alternate within each player in thrown order, and the plate-discipline
+  notes split odd against even `pitch_number` within the plate appearance. They
+  do not give the same r. On 2025, alternating in stored row order instead of
+  thrown order raises pitcher all-pitch swinging-strike r at 150 per half from
+  +0.437 to +0.504 (572 pitchers), and moves hitter tables by up to about 0.06
+  (bat speed at 25 swings, +0.784 against +0.725 in stored order). Thrown order
+  is preferred where a note has a choice: it does not depend on how the file
+  happens to be sorted, and each half spans the season. Never compare an r
+  across designs without saying which.
+- **A reliable measure of something irrelevant is still irrelevant.**
+  Reliability bounds usefulness; it does not supply it. The test is
+  out-of-sample prediction — see
+  [bat speed](../knowledge/hitting/bat-speed.md), where the
+  upstream measure wins, and
+  [squared-up rate](../metrics/borrowed/squared-up-rate.md), where a
+  reliable-enough measure predicts nothing at all.
 
 ## Open questions
 
@@ -166,7 +205,8 @@ Two gaps, both now actionable:
 - Why does `k` grow with `n` for binary rates? Heterogeneous per-player rates
   and the sample filter are both candidates and they are separable.
 - The published entries are in plate appearances and these measurements are in
-  swings. At about 1.8 swings per plate appearance the two can be converted, but
+  swings. At about 1.85 swings per plate appearance (338,883 canonical swings
+  over 183,092 completed plate appearances, 2025) the two can be converted, but
   no entry in the table states its unit, so the conversion is a guess.
 
 ---

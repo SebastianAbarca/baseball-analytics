@@ -1,7 +1,7 @@
 ---
 type: knowledge
 confidence: measured
-updated: 2026-11-16
+updated: 2026-12-05
 tags:
   - knowledge/hitting
 depends_on:
@@ -22,7 +22,8 @@ than a low-swing-rate tag.
 
 Zone-swing rate and chase rate both mostly measure aggression. The difference
 between them measures judgment. **Measured** on `statcast_2025.parquet`, 484
-batters with 150+ pitches on each side of the zone:
+batters with 150+ pitches on each side of Statcast zone 1-9, using canonical
+swing events and excluding null `zone` from every rate:
 
 | | vs first-pitch swing% | vs overall swing% |
 |---|---|---|
@@ -41,11 +42,13 @@ alone carries the driver.**
 
 ## It is independent of bat-to-ball
 
-Chase rate and strikeout rate correlate **+0.02** (`hitter_traits.py`), so
-approach and contact are genuinely separate axes. That is unusual and worth
-keeping in mind — the contact axis has to be gated through strikeout rate
-precisely because those two correlate −0.88. Here there is no proxy problem,
-because there is nothing to proxy.
+Chase rate and strikeout rate correlate **+0.02** (a code comment at
+`hitter_traits.py:103`; season and sample not recorded), so approach and
+contact are genuinely separate axes. That is unusual and worth keeping in
+mind — the contact axis has to be gated through strikeout rate precisely
+because those two correlate −0.88 (a code comment at `hitter_traits.py:112`,
+sample not recorded). Here there is no proxy problem, because there is
+nothing to proxy.
 
 A consequence for reading a player: `patient` and `rarely strikes out` carry
 independent information, while `high-K` and a low contact rate are close to the
@@ -53,8 +56,12 @@ same claim twice.
 
 ## What the gap costs
 
-Differencing two rates compounds the noise in both. **Measured**, 2025,
-odd-numbered pitches against even, 150+ per half:
+Differencing two rates compounds the noise in both. **Measured** on
+`statcast_2025.parquet`, odd against even `pitch_number` within each plate
+appearance, canonical swing and whiff events, null `zone` excluded. Contact:
+376 batters with 150+ swings per half. Chase: 368 with 150+ out-of-zone
+pitches per half. Zone swing: 364 with 150+ in-zone pitches per half.
+Discrimination: 358 with 150+ on each side per half:
 
 | | split-half r | Spearman-Brown |
 |---|---|---|
@@ -64,6 +71,9 @@ odd-numbered pitches against even, 150+ per half:
 | discrimination | **+0.564** | **+0.722** |
 
 So the axis `zone hunter` gates on is the least repeatable of the four. The
+gate reads the within-season percentile of the **talent** difference
+(`talent.py:307-331`, stored as `SwingDiscrim_pct`) when it exists, and falls
+back to the raw-rate difference (`hitter_traits.py:228-233`, `:325-330`). The
 project bought independence from aggression and paid for it in reliability, and
 nothing in the docs states the second half of that trade.
 
@@ -82,8 +92,9 @@ nothing in the docs states the second half of that trade.
 ## Open questions
 
 - Is discrimination separable by pitch type? Judgment against breaking balls is
-  plausibly a different skill from judgment against fastballs, and nothing here
-  tests that.
+  plausibly a different skill from judgment against fastballs. Nothing tests
+  that, and no code computes it: both paths pool all pitches
+  (`pitch_aggregates.py:219-245`, `talent.py:92-111`). Should one exist?
 - Does discrimination predict anything beyond its components — walk rate,
   wOBA, or next-season performance?
 - Is there a count-state version? Swing decisions in 0-2 and 3-0 are different

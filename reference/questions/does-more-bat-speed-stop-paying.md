@@ -1,7 +1,7 @@
 ---
 type: question
 confidence: measured
-updated: 2026-11-16
+updated: 2026-12-05
 depends_on:
   - "[[reference/knowledge/hitting/swing-frontier]]"
 tags:
@@ -16,10 +16,26 @@ rather than optimised. [The swing frontier](../knowledge/hitting/swing-frontier.
 has the same structure — speed buys damage and costs contact — so it should have
 the same kind of limit. Where is it?
 
+## The stack beneath it
+
+| layer | note |
+|---|---|
+| knowledge | [the swing frontier](../knowledge/hitting/swing-frontier.md), [bat speed](../knowledge/hitting/bat-speed.md), [contact](../knowledge/hitting/contact.md), [damage](../knowledge/hitting/damage.md) |
+| metric | [barrel rate](../metrics/borrowed/barrel-rate.md), [contact rate](../metrics/borrowed/contact-rate.md) |
+| measurement | [swing columns](../measurement/swing-columns.md) |
+| method | [conditioning](../method/conditioning.md) |
+
+No code sits on top of it yet. No module under `baseball_construction/` reads
+`bat_speed` at all, so no tag rests on the answer; it would matter the day a
+bat-speed tag is proposed, because a tag that rewards speed without limit is
+the overtuned strategy this question is about.
+
 ## What is measured
 
-Through the top of the league, **it has not arrived yet.** By bat-speed decile,
-2025, 476 batters:
+Through the top of the league, **it has not arrived yet.** **Measured** on
+`statcast_2025.parquet`, by decile of mean tracked bat speed, 476 batters with
+150+ swings and 50+ classified batted balls (47–48 per decile, unweighted
+batter means):
 
 | decile | bat speed | contact | barrel | xwOBAcon |
 |---|---|---|---|---|
@@ -34,7 +50,8 @@ else. Nothing in this sample looks like a break-even.
 ## The honest denominator does not change the answer
 
 The objection to the table above was that xwOBAcon cannot see the strikeouts, so
-it was recomputed **per plate appearance** on 458 batters —
+it was recomputed **per plate appearance** on 458 batters (the same filter
+plus 100+ plate appearances; 46 per decile) —
 [the swing frontier](../knowledge/hitting/swing-frontier.md) carries the method.
 The cost of bat speed is now visible and it is large: strikeout rate runs
 **15.8% in the slowest decile to 25.9% in the fastest.** It is still not enough.
@@ -46,8 +63,10 @@ The cost of bat speed is now visible and it is large: strikeout rate runs
 | 10 | 74.3 | **25.9%** | **.349** |
 
 The last step is **+0.016**, one of the largest gains on the curve, against a
-league value of .320. Ten points of strikeouts bought .055 of xwOBA and the
-trade was still worth making at every rung.
+league value of .316 (all 2025 plate appearances; this note first printed .320,
+which did not reproduce). Ten points of strikeouts bought .058 of xwOBA from
+the first decile to the last (first printed as .055), and the trade was still
+worth making at every rung.
 
 Part of why: **walk rate rises with bat speed as well**, 7.4% to 9.5%. The
 threat of damage is itself worth something, so the cost of selling out is not
@@ -61,14 +80,13 @@ nothing:
 | bat speed | batters | xwOBA/PA | K% |
 |---|---|---|---|
 | 73 | 22 | .339 | 25.5% |
-| 74 | 13 | **.373** | 25.9% |
+| 74 | 13 | **.372** | 25.9% |
 | 75 | 5 | .366 | 23.5% |
 | 76 | 5 | **.306** | 28.8% |
 
-The drop at 76 mph is **five hitters**. So is the plateau at 75. This is the
-same shape as the earlier 39-hitter flattening above 73 mph and it deserves the
-same treatment: a hint, not a result. It is recorded here so that it is not
-rediscovered as news.
+The drop at 76 mph is **five hitters**. So is the plateau at 75. It deserves
+the treatment any five-hitter cell does: a hint, not a result. It is recorded
+here so that it is not rediscovered as news.
 
 ## Why that answer should not be believed
 
@@ -78,12 +96,15 @@ who swung at 78 mph and could not make enough contact to stay was optioned or
 released, and is not in it. The cutoff, if it exists, is defined by the people
 the filter removes.
 
-An earlier run at the 300+ swing threshold found value per 100 swings flattening
-above about 73 mph — and it rested on 39 hitters, which is a hint and not a
-result. That flattening is the only trace of a limit found so far, and the
-tighter the playing-time filter, the harder survivorship bites.
+An earlier run at the 300+ swing threshold reported value per 100 swings
+flattening above about 73 mph, on 39 hitters per decile. **It did not
+reproduce**: on 2025 the last decile still rises, −1.61 to −1.49 (see
+[contact](../knowledge/hitting/contact.md)), and the original aggregation was
+not recorded. So the one-mph bands above are the only trace of a limit left,
+and the tighter the playing-time filter, the harder survivorship bites.
 
-**It is also cross-sectional.** Stanton swinging at 79.0 mph tells us about
+**It is also cross-sectional.** Stanton swinging at 79.0 mph (495 tracked
+swings) tells us about
 Stanton, not about what happens if a 70 mph hitter adds nine.
 
 **The conditioning objection is now closed.** It used to be the first thing to

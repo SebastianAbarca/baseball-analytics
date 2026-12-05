@@ -1,7 +1,7 @@
 ---
 type: reference
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - reference/methodology
   - reference/data-quality
@@ -45,6 +45,19 @@ that is obvious once seen and invisible in aggregate.
 The standing rule from that episode: **derive rates from Statcast, and treat
 any Savant column named like a rate as suspect until checked.**
 
+There is no allow-list of columns confirmed as rates. Ingest keeps deny-lists
+of known rank columns instead, used to drop the ranks and promote raw-Statcast
+replacements (`baseball_construction/modules/ingest.py:546-560`):
+
+- `_SAVANT_PERCENTILE_BATTING`: `exit_velocity`, `hard_hit_percent`,
+  `brl_percent`, `whiff_percent`, `chase_percent`, `xwoba`, `xba`
+- `_SAVANT_PERCENTILE_PITCHING`: `hard_hit_percent`, `brl_percent`,
+  `whiff_percent`, `fb_velocity`, `xwoba`
+
+Ingest also treats `k_percent` and `bb_percent` as ranks, and drops the
+percentile feed's hitter `sprint_speed` in favour of the separate ft/s
+leaderboard (`ingest.py:558-560`, `:471-484`, `:689-691`, `:761-763`).
+
 ## Traps
 
 - **Direction is per metric, not global.** A 5th-percentile chase rate is
@@ -64,8 +77,8 @@ any Savant column named like a rate as suspect until checked.**
 
 - Is there a cheap invariant worth asserting at ingest — flagging any column
   whose median lands in, say, 45–55 and whose range is 1–100?
-- Which Savant columns have been positively confirmed as rates, and is that
-  list written down anywhere other than in the code?
+- Should the ingest deny-list be mirrored in `reference/`? It is the only
+  record of which Savant columns are ranks.
 
 ## Sources
 

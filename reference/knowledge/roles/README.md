@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-17
+updated: 2026-12-05
 tags:
   - knowledge/roles
 ---
@@ -36,10 +36,11 @@ attributes live. `compute_platoon_optimization` is implemented.
 `super-utility`, which is gated on a count of positions rather than a rate and
 is therefore deliberately ungated in `reliability.py`.
 
-**Service time and control.** The existing *service time* essay belongs here
-when it is atomized — it is the rule that shapes every deployment decision a
-club makes, and it is the only subject in this vault that is about the
-business of the sport rather than the playing of it.
+**Service time and control.** The existing [service
+time](../../service-time.md) essay belongs here when it is atomized — it is the
+rule that shapes every deployment decision a club makes, and it is the only
+subject in this vault that is about the business of the sport rather than the
+playing of it.
 
 ## A deployment tag is evidence about the club, not the player
 

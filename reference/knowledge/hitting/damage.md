@@ -1,7 +1,7 @@
 ---
 type: knowledge
 confidence: measured
-updated: 2026-11-16
+updated: 2026-12-05
 tags:
   - knowledge/hitting
 depends_on:
@@ -20,18 +20,27 @@ the bottom of this note.
 
 ## The three measures, and what each is worth
 
-**Measured** on `statcast_2025.parquet`, 124,357 batted balls:
+**Measured** on `statcast_2025.parquet`, 124,357 batted balls with exit
+velocity, in mutually exclusive groups (code 6 first, then the rest of the
+≥ 95 mph balls, then everything else). Mean xwOBA uses the non-null estimates:
 
-| | definition | share of BBE | xwOBA |
-|---|---|---|---|
-| [barrel](../../metrics/borrowed/barrel-rate.md) | Statcast code 6 | 8.6% | **1.181** |
-| hard-hit | exit velocity ≥ 95 mph | 41.1% | 0.442 |
-| everything else | — | 50.3% | 0.208 |
+| group | definition | share of BBE | BBE | xwOBA |
+|---|---|---|---|---|
+| [barrel](../../metrics/borrowed/barrel-rate.md) | Statcast code 6 | 8.6% | 10,732 | **1.181** |
+| hard-hit, not a barrel | exit velocity ≥ 95 mph, [defined in barrel rate](../../metrics/borrowed/barrel-rate.md) | 32.4% | 40,319 | 0.442 |
+| everything else | — | 58.9% | 73,306 | 0.208 |
 
-A barrel is worth **2.7 times** a hard-hit ball that is not a barrel, and a
-hard-hit ball just over twice an ordinary one. The gap between the top two rows
-is why barrel rate rather than hard-hit rate is the damage gate: hard-hit is
-common enough to be half-descriptive of anyone.
+An earlier version of this note printed hard-hit at 41.1% and everything else
+at 50.3%, as though the three rows partitioned batted balls. They did not: 41.1%
+is the *inclusive* hard-hit rate and contains the barrels. The xwOBA column was
+already per exclusive group; only the shares change. The 72,751 non-null
+estimates behind the last row are 555 fewer than its balls.
+
+A barrel is worth **2.7 times** a hard-hit ball that is not a barrel
+(1.181 / .442), and a hard-hit ball just over twice an ordinary one. The gap
+between the top two rows is why barrel rate rather than hard-hit rate is the
+damage gate: hard-hit is common enough, 41.1% of batted balls counting the
+barrels, to be half-descriptive of anyone.
 
 Note that hard-hit's 95 mph and the barrel's 97.5 mph floor are close but the
 metrics are not — the barrel also requires the angle, and that is nearly all of
@@ -39,17 +48,29 @@ the difference in value.
 
 ## Damage is the least repeatable thing about a hitter
 
-**Measured**, odd-numbered batted balls against even, 50+ per half:
+**Measured** on `statcast_2025.parquet`, 389 batters with 50+ batted balls per
+half (the xwOBAcon row requires a non-null estimate on each counted ball);
+xwOBA per plate appearance, 215 batters with 200+ PA endings per half, standard
+wOBA denominator in each half. Split halves are chronological (sorted by
+`game_date`, `game_pk`, `at_bat_number`, `pitch_number`, then alternated; see
+[reliability](../../method/reliability.md)), except that the
+xwOBA per plate appearance row was not in that check:
 
 | | split-half r | Spearman-Brown |
 |---|---|---|
-| exit velocity | +0.794 | +0.885 |
-| barrel rate | +0.766 | +0.868 |
-| xwOBA on contact | **+0.675** | +0.806 |
+| exit velocity | +0.780 | +0.876 |
+| barrel rate | +0.702 | +0.825 |
+| xwOBA on contact | **+0.630** | +0.773 |
 | xwOBA per plate appearance | **+0.611** | +0.759 |
 
+The earlier exit velocity, barrel rate and xwOBA on contact figures (+0.794,
++0.766, +0.675) did not reproduce on 2025 and are replaced; the ordering — the
+argument — is unchanged. The xwOBA per plate appearance figure is as first
+printed; an odd/even stored-row-order recomputation gave +0.615.
+
 The chain is monotone from input to outcome — bat speed +0.974, contact rate
-+0.857, barrel rate +0.766, xwOBAcon +0.675, xwOBA/PA +0.611. **The further
++0.857, barrel rate +0.702, xwOBAcon +0.630, xwOBA/PA +0.611 (the first two
+from [bat speed](bat-speed.md), on 387 and 389 batters). **The further
 downstream a quantity sits, the less of it is the hitter.**
 
 Compare [bat speed](bat-speed.md) at +0.974. The tool is far better measured
@@ -64,8 +85,8 @@ inherit that noise.
 ## The conditioning trap, which is the real content of this note
 
 **xwOBA on contact cannot price the contact-for-damage trade, because it is
-conditioned on contact.** Measured, 476 batters split at the medians of bat
-speed and contact rate:
+conditioned on contact.** **Measured**, 476 batters with 150+ swings and 50+
+batted balls, split at the medians of bat speed and contact rate:
 
 | | n | xwOBAcon | barrel rate |
 |---|---|---|---|
@@ -84,8 +105,9 @@ So damage per batted ball flatters whoever swings hardest, by construction. Any
 comparison across hitters of different contact rates has to use a denominator
 that keeps the failures in it.
 
-**Done, and the ordering reverses.** Same 2025 data on 458 batters, xwOBA over
-the wOBA denominator:
+**Done, and the ordering reverses.** Same 2025 data on 458 batters (150+
+swings, 50+ batted balls, 100+ PA in the wOBA denominator), xwOBA over the wOBA
+denominator:
 
 | | xwOBAcon | xwOBA/PA | K% |
 |---|---|---|---|
@@ -110,12 +132,17 @@ should swing that way.
 - **Three denominators, one word.** "Damage" per batted ball, per swing and per
   plate appearance give different orderings of the same hitters. Always say
   which.
-- **Fouls carry an exit velocity.** 111,178 of them in 2025, weakly hit by
-  nature. `bb_type` is the gate that keeps them out, and omitting it drags
-  average exit velocity about 6 mph and roughly halves hard-hit rate.
-- **A barrel is a value definition, not a geometry.** See
-  [barrel rate](../../metrics/borrowed/barrel-rate.md) for the measured wedge
-  and why the flat "95 mph, 8–32°" rule over-counts by 2.3×.
+- **Fouls carry an exit velocity.** **Measured** on `statcast_2025.parquet`:
+  111,178 exit-velocity rows in 2025 fall outside the batted-ball gate, 111,171
+  of them fouls, weakly hit by nature. `bb_type` is the gate that keeps them
+  out. Using all 235,535 pitches with exit velocity in place of the 124,357
+  batted balls drags mean exit velocity from 88.80 to 83.09 mph (about 6) and
+  halves barrel rate, 8.63% to 4.56%. Hard-hit rate falls from 41.05% to 25.49%
+  — by about two-fifths, not by half.
+- **A barrel is a value definition, not a geometry.** See [barrel
+  rate](../../metrics/borrowed/barrel-rate.md) for the measured wedge and why
+  the flat "95 mph, 8–32°" rule over-counts by 2.3× (24,217 balls against the
+  10,732 barrels).
 - **xwOBAcon is an estimate from speed and angle only.** It knows nothing about
   where the ball was hit or who was standing there, which is a feature for
   measuring the hitter and a defect for measuring the outcome.
@@ -126,8 +153,8 @@ should swing that way.
   `compute_batter_spray_stats` exists in `pitch_aggregates.py` and is not
   connected to any of this.
 - [Attack angle](attack-angle.md) predicts barrel rate at +0.472 after bat speed
-  is held constant. Is damage better modelled as speed × geometry than as either
-  one alone?
+  is held constant (476 batters, 150+ swings and 50+ batted balls). Is damage
+  better modelled as speed × geometry than as either one alone?
 
 ## Concepts this should link to, not yet written
 

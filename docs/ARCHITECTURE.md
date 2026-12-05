@@ -1,7 +1,7 @@
 ---
 type: architecture
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - project/architecture
 ---
@@ -116,15 +116,15 @@ pre-repair units, and were served as valid cache hits.
 
 ```mermaid
 flowchart TD
-    P1["_pool_digest(season)<br/>sha256 of the files that season reads<br/>fg roots + cross-team rows of its era pool<br/>its six league caches"]
+    P1["_pool_digest(season)<br/>sha256 of the allow-listed files that season reads<br/>fg roots + cross-team rows of its era pool<br/>its six league caches"]
     P3["_db_digest(season)<br/>player_batting / player_pitching rows<br/>for the season and the one before"]
-    P4["_code_digest(feature code)<br/>every modules/*.py but the tag modules<br/>+ build_league_identity.py"]
+    P4["_code_digest(feature code)<br/>every modules/*.py but the tag modules<br/>and validation.py<br/>+ build_league_identity.py"]
     DF["<b>data_fingerprint(season)</b><br/>stored on the portrait"]
-    P2["_gate_digest()<br/>every UPPERCASE constant in<br/>hitter_traits · pitcher_traits<br/>pitch_aggregates · reliability<br/>plus TAG_KIND · TAG_POPULATION"]
+    P2["_gate_digest()<br/>every public UPPERCASE constant of a<br/>plain type in hitter_traits ·<br/>pitcher_traits · pitch_aggregates<br/>· reliability, plus TAG_KIND ·<br/>TAG_POPULATION and six more<br/>from team_portrait"]
     P5["_code_digest(tag code)<br/>hitter_traits · pitcher_traits · reliability"]
     FP["<b>build_fingerprint(season)</b><br/>sha256(data + gates + tag code) first 16"]
     Q{"portrait_is_current()"}
-    SERVE["serve it"]
+    SERVE["current for builders<br/>and publish"]
     BUILD["rebuild it"]
 
     P1 --> DF
@@ -142,52 +142,82 @@ flowchart TD
 build-time data and exist only on the machine that builds portraits, so only
 that machine can compute `build_fingerprint()`. Portraits therefore also carry
 `gate_fingerprint`, the gate digest alone, which any machine with the code can
-compute. The builders (`refresh.py`, `build_league_identity.py`,
-`rederive_traits.py`) and `publish.py` check the full fingerprint, and publish
-refuses any portrait that fails it. The dashboard checks only the gate half: it
-reads a published row only when `schema_version` and `gate_fingerprint` match
-the code it is running, so tag logic deployed over older portraits shows "being
-replaced" rather than old tags under new rules.
+compute. The builders (`refresh.py`, `build_league_identity.py`) and
+`publish.py` check the full fingerprint; `rederive_traits.py` compares only
+`data_fingerprint` and writes new build and gate stamps
+(`rederive_traits.py:197-199`). Publish's preflight refuses everything and
+exits 1 when an expected portrait fails it. A portrait refused after preflight
+is skipped alone, and the selected League and Scout branches still run before
+the exit 1 (`publish.py:112-118`, `:421-472`, `:508-514`). The dashboard checks
+only the gate half: it reads a published row only when `schema_version` and
+`gate_fingerprint` match the code it is running, so a gate constant changed
+over older portraits shows "being replaced" rather than old tags under new
+rules. An edit to a function body moves the build fingerprint and leaves that
+check unchanged.
 
 **The database and the code are inputs too.** Until October 2026 only files
 were hashed. A seed rewrote the season totals portraits read, and a code change
 (paging past the API's 1,000-row cap) changed what they read; both times every
-portrait still matched, and a plain rebuild built nothing. Code is hashed as
-tokens with comments and docstrings dropped, so rewording a comment moves
-nothing. It sits in `build_fingerprint` only, not in `gate_fingerprint`, so the
+portrait still matched, and a plain rebuild built nothing. Code in the listed
+files is hashed as tokens with comments and docstrings dropped, so rewording a
+comment moves nothing; other scripts and external packages are outside it. It
+sits in `build_fingerprint` only, not in `gate_fingerprint`, so the
 dashboard's check does not depend on its Python version matching the builder's.
 
-**Feature and tag halves, for re-derives.** `data_fingerprint` covers what the
-gate inputs were computed from. `rederive_traits.py` replays tags only on a
+**Feature and tag halves, for re-derives.** `data_fingerprint` covers the
+tracked inputs the gate inputs were computed from. It does not cover the
+mechanics and sequencing feature builders in `pitcher_traits.py`, so a change
+confined to them can pass the replay guard while the league cache bytes stay
+fixed (`team_portrait.py:2566`, `pitcher_traits.py:78-126`).
+`rederive_traits.py` replays tags only on a
 portrait whose stored `data_fingerprint` matches today's — a tag-code or
 threshold change — and refuses the rest, which need
 `refresh.py --stages portraits --force-portraits`. It used to re-stamp any
-portrait current, making stale features look fresh. A portrait with no
-fingerprint is not current.
+portrait current, making stale features look fresh. A portrait with no build
+fingerprint is not current to the local build; replay requires a
+`data_fingerprint` and serving requires a `gate_fingerprint` instead.
 
 **Three earlier gaps, all now closed.** `tunnel_league_*.parquet` and
 `spin_league_*.parquet` live in `modules/processed`, outside the glob, so
-tunnelling and spin changes could not move the fingerprint. And `pitch_aggregates` was absent from the gate digest despite
-owning the strike-zone geometry behind zone%, chase%, CSW% and framing — so a
-zone constant could change tag output invisibly.
+tunnelling and spin changes could not move the fingerprint. And
+`pitch_aggregates` was absent from the gate digest despite owning the
+strike-zone geometry behind zone%, chase%, CSW% and framing — so a zone
+constant could change tag output invisibly.
+
+**What it still does not see.** A matching stamp does not prove the inputs are
+current. Raw current-season Statcast feeds the portrait directly, spray metrics
+included, and neither the frame nor the file is hashed
+(`team_portrait.py:3341-3350`, `:3383-3395`). Catcher pop time, blocking and
+pitcher tempo are read straight from their files (`team_portrait.py:3919-3922`),
+as are BRef WAR, fielding OAA, defensive runs and the Savant active-spin
+snapshot (`team_portrait.py:3324-3335`, `:3613-3616`). The projection prior and
+era history caches are preferred over the hashed database rows, and their bytes
+are not hashed (`team_portrait.py:1891-1899`, `:2052-2060`). The dashboard
+checks only the gate stamp and the schema (`dashboard/store.py:141`), never the
+build stamp, and a row without a build stamp is still served. Both gaps are
+tracked in [TODO](TODO.md) § 1 and § 2.
 
 **Per season, so a night of games re-ranks one season.** The fingerprint used
 to hash every pool file of every season, so topping up 2026 marked all 360
-portraits stale — 2015 included. Now each season hashes only what its portraits
-read: the `fg_batting`/`fg_pitching` roots of the seasons in its era pool, and
-its own six league caches — tunnel, pitch mix, spin, plate discipline,
+portraits stale — 2015 included. Now each season hashes only its own inputs and
+its era pool's: the `fg_batting`/`fg_pitching` roots of the seasons in its era
+pool, and its own six league caches — tunnel, pitch mix, spin, plate discipline,
 mechanics, sequencing. Tunnel and spin had stages of their own; pitch mix,
 plate discipline, mechanics and sequencing had none and were not hashed, and
 2026's sat 92.8 days behind the raw file while every portrait read as
 current. One `league` stage now rebuilds all six (spin also on a method
 change). The cross-team rows behind the team construction percentiles are
-hashed per era-pool season, like the fg roots.
+hashed per era-pool season, like the fg roots. The talent and service inputs
+are hashed too, and the list is still not the whole inventory: "What it
+still does not see", above, names what is left out.
 
 The era pool is the part that genuinely spans seasons — display percentiles
 and some pitcher gates rank against the whole Statcast era. It is defined as
 **every finished season plus the portrait's own** (`ingest.era_pool_seasons`).
 Finished seasons share one pool that does not move while the next season is
-played, so in season only the current season goes stale. When a season ends it
+played, so an in-season top-up marks only the current season stale; a change
+to the shared finished-season roots or to hashed code can still stale finished
+seasons before the finalize. When a season ends it
 joins every pool, and everything re-ranks once: the yearly finalize.
 
 It used to be whatever `query_seeded_seasons()` returned, which read
@@ -196,7 +226,9 @@ it was replaced, so 2026 portraits had been ranked against a different era
 than every other season.
 
 The derived history and prior pools are not hashed. History is a pure function
-of the `fg` roots, prior comes from a finished season's database rows, and both
+of the `fg` roots, prior comes from a finished season's database rows, but that
+does not make the current roots or rows identify the values a build used: the
+loaders prefer existing derived files (`ingest.py:879-900`, `:914-918`). Both
 are written lazily during a build — hashing them is what used to move the
 fingerprint under a running rebuild and force a second pass.
 
@@ -204,8 +236,8 @@ fingerprint under a running rebuild and force a second pass.
 
 ## The refresh pipeline
 
-One command, stages in dependency order. One is opt-in because it is slow and
-network-bound.
+One command, stages in dependency order. Two are opt-in: `sources` because it
+is slow and network-bound, `seed` because it writes production.
 
 ```mermaid
 flowchart LR
