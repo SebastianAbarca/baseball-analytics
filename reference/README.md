@@ -4,6 +4,9 @@ status: living
 updated: 2026-12-05
 tags:
   - reference/index
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Baseball reference
@@ -187,15 +190,13 @@ and the project's two least-documented metrics.
 
 These predate the layer split. Each covers several concepts at once — the
 strike zone alone carries ABS, the ball-radius buffer and the `sz_top`
-redefinition — which means nothing can link to one of
-them individually. They are correct and they will be broken into atoms as each
-subject gets worked on.
+redefinition — so nothing can link to one of them individually. They are
+correct, and each will be broken into atoms as its subject gets worked on.
 
-*Plate discipline* has been: it is now the five notes under **Swing decisions**
-above, and the essay is gone. So have *spin efficiency*, now the five notes
-under **Spin**; *pitch movement and break*, now the five under
-**Movement and tunnelling**; and *whiffs, swings and CSW*, now the six under
-**Missing bats**.
+Four essays have already been broken up, and are gone. *Plate discipline* is
+now the five notes under **Swing decisions**; *spin efficiency*, the five under
+**Spin**; *pitch movement and break*, the five under **Movement and
+tunnelling**; and *whiffs, swings and CSW*, the six under **Missing bats**.
 
 | | |
 |---|---|

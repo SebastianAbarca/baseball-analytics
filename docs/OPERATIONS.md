@@ -149,8 +149,8 @@ publish, and the run exits 1 at the end. Every artefact follows `--seasons`:
 Scout runs whole (and deletes published rows its input lacks) only when the
 scope is every season. `refresh.py` publishes the same way, and skips publish
 entirely when its portrait stage failed. After
-`rederive_traits.py`, run it too: a re-derive changes portraits on disk, and
-nobody sees them until they are published.
+`rederive_traits.py`, publish as well: a re-derive changes portraits on disk,
+and nobody sees them until they are published.
 
 The schema lives in `baseball_construction/schema_serving.sql`, applied by hand
 in the Supabase SQL editor and safe to re-run.
@@ -295,8 +295,8 @@ data:
    `data/era/`, `TAGS.md`, `dashboard/tag_reference.json` and
    `dashboard/strike_zones.json`.
 
-Check SEASON_DATES' end date against MLB's schedule or Statcast's
-`game_type` (`R` regular, `F` wild card, `D` division series) first. The
+Before the first step, check SEASON_DATES' end date against MLB's schedule
+or Statcast's `game_type` (`R` regular, `F` wild card, `D` division series). The
 projected date ran a week into the postseason for 2026; 2024's ran a day
 short and lost a doubleheader. Step 1's `statcast` stage logs
 `INCOMPLETE vs MLB's schedule` if any completed game is still missing — do
@@ -320,7 +320,6 @@ collects that night's games.
 | `freeze_era.py` | at finalize: copy finished seasons' roots into `data/era/` for the nightly job; `--check` to verify |
 | `publish.py` | write to the serving tables; `--dry-run`, `--only portraits\|league\|scout`, `--seasons`, `--force` to ignore content hashes. ~5 min for everything, seconds when little changed |
 | `battery_base.py` | diagnostic: pitcher/catcher separability |
-
 
 ---
 

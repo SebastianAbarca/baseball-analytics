@@ -81,9 +81,9 @@ Not from the reviews — found by reading the code and the CI on 15 November 202
 | The spin guard V13 never runs automatically: CI runs the suite `--offline`, which skips it, and no rebuild calls the suite | **OPEN** — `checks.yml:44-46`, `validation.py:53-56`, `:2397-2404`; `refresh.py` and `nightly.py` never invoke it |
 | The local `statcast_2025.parquet` lacks both 2025 Tokyo Series games | **OPEN** — the bound is now March 18 (`ingest.py:72`), but a corrected bound does not refill an existing cache; the file starts March 27 and holds 2,428 games. Every 2025 measurement in `reference/` is on this file |
 
-Not a code defect, and nothing in the repository fixes it. GitHub Actions
-refuses the job outright: *"The job was not started because your account is
-locked due to a billing issue."*
+The first row is not a code defect, and nothing in the repository fixes it.
+GitHub Actions refuses the job outright: *"The job was not started because your
+account is locked due to a billing issue."* As found:
 
 | PR | `validation` |
 |---|---|
@@ -97,7 +97,7 @@ locked due to a billing issue."*
 commits. So the last two changes to land, schema 29 among them, went in without
 the validation suite running on them at all.
 
-It went unnoticed because a never-started job reports as an ordinary check
+The lock went unnoticed because a never-started job reports as an ordinary check
 failure. Red either way, 2 seconds either way; the only difference is in the run
 annotation, which nobody reads on a check they expect to be red.
 
@@ -112,7 +112,7 @@ nobody looks*.
 Clear the billing lock, then re-run the checks on #60 and #61 before merging
 either. Until then, treat every merge since #57 as unvalidated by CI.
 
-The whiff-set row is worse than it looks, for the same reason.
+The whiff-set row is worse than it looks, because the guard cannot see it.
 `pitch_aggregates` now states that it holds *THE* pitch-outcome definitions,
 validated against Savant's arsenal whiff% to within 0.04 points on 1,228
 pitcher × pitch-type rows, and `validation.py` enforces that `foul_tip` is a
@@ -126,11 +126,12 @@ contact rates and the two `_in_zone` definitions inside `pitch_aggregates`
 itself ([zone columns](../reference/measurement/zone-columns.md)). The shape is
 the same every time: a module keeping its own copy of a shared definition.
 
-`stage_tags` (`refresh.py:674`) is annotated `-> None` and calls
-`tag_reference.build(False)` without capturing it (`:686`). The runner
-accumulates failures from its siblings — `failures += stage_portraits(...)` at
-`:781`, `failures += stage_publish(...)` at `:792` — but calls
-`stage_tags(args.dry_run)` bare at `:784`. The stage cannot fail, by signature.
+The `tags` row, in code: `stage_tags` (`refresh.py:674`) is annotated
+`-> None` and calls `tag_reference.build(False)` without capturing it (`:686`).
+The runner accumulates failures from its siblings —
+`failures += stage_portraits(...)` at `:781`, `failures += stage_publish(...)`
+at `:792` — but calls `stage_tags(args.dry_run)` bare at `:784`. The stage
+cannot fail, by signature.
 
 With the empty-scan guard in place this is a silent **no-op** rather than silent
 corruption, which is the improvement. But a refresh that regenerated nothing

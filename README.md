@@ -32,8 +32,9 @@ Juan Soto · NYY 2024
 ```
 
 Eighty tags exist, and every one carries its evidence — incidence counts per
-tag live in [TAGS.md](baseball_construction/TAGS.md). A league-average player carries none — that is the point.
-There are no boxes and nobody is assigned an archetype.
+tag live in [TAGS.md](baseball_construction/TAGS.md). A league-average player
+carries none — that is the point. There are no boxes and nobody is assigned an
+archetype.
 
 ---
 

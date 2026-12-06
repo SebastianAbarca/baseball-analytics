@@ -338,7 +338,6 @@ seasons' copies are committed in `data/era/` (7 MB), refreshed at finalize by
 `freeze_era.py`. The runner ranks against exactly the pool this machine does,
 and the fingerprints agree.
 
-
 ### "Season" means the regular season, for every input
 
 Statcast was filtered to `game_type == "R"` only when a season was first
@@ -667,7 +666,6 @@ playing years, nickname groups and typo tolerance, then same-named players are
 separated by whether their totals chain (a total never falls, and grows at
 most a season's worth). Lists and ledger agree within 10 days for 96–99% of
 players in every season compared.
-
 
 ---
 

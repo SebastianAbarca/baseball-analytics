@@ -32,8 +32,8 @@ Juan Soto · NYY 2024
 ```
 
 Eighty tags exist, and **every single firing carries an evidence string.**
-A league-average player carries none — that is the point. There are no boxes and nobody is assigned an
-archetype.
+A league-average player carries none — that is the point. There are no boxes
+and nobody is assigned an archetype.
 
 ---
 

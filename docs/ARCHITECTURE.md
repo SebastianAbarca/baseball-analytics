@@ -62,10 +62,11 @@ ranks players against pools cached on disk that keep whatever units they were
 built with.
 
 **The layer that is not ours.** `pybaseball` keeps its own HTTP cache, enabled
-globally. Deleting our CSV and calling the puller again only reaches layer two
-— pybaseball answers from its own store and writes back identical numbers. A
-`sources` refresh once reported "6 refreshed, 0 failed" while changing nothing.
-`refresh.py` now disables that cache for the duration of the stage.
+globally. Deleting our CSV and calling the puller again reaches only the layer
+above it — pybaseball answers from its own store and writes back identical
+numbers. A `sources` refresh once reported "6 refreshed, 0 failed" while
+changing nothing. `refresh.py` now disables that cache for the duration of the
+stage.
 
 ---
 
@@ -160,8 +161,8 @@ were hashed. A seed rewrote the season totals portraits read, and a code change
 (paging past the API's 1,000-row cap) changed what they read; both times every
 portrait still matched, and a plain rebuild built nothing. Code in the listed
 files is hashed as tokens with comments and docstrings dropped, so rewording a
-comment moves nothing; other scripts and external packages are outside it. It
-sits in `build_fingerprint` only, not in `gate_fingerprint`, so the
+comment moves nothing; other scripts and external packages are outside it. The
+code digest sits in `build_fingerprint` only, not in `gate_fingerprint`, so the
 dashboard's check does not depend on its Python version matching the builder's.
 
 **Feature and tag halves, for re-derives.** `data_fingerprint` covers the
@@ -169,17 +170,17 @@ tracked inputs the gate inputs were computed from. It does not cover the
 mechanics and sequencing feature builders in `pitcher_traits.py`, so a change
 confined to them can pass the replay guard while the league cache bytes stay
 fixed (`team_portrait.py:2566`, `pitcher_traits.py:78-126`).
-`rederive_traits.py` replays tags only on a
-portrait whose stored `data_fingerprint` matches today's — a tag-code or
-threshold change — and refuses the rest, which need
+`rederive_traits.py` replays tags only on a portrait whose stored
+`data_fingerprint` matches today's — a tag-code or threshold change — and
+refuses the rest, which need
 `refresh.py --stages portraits --force-portraits`. It used to re-stamp any
 portrait current, making stale features look fresh. A portrait with no build
 fingerprint is not current to the local build; replay requires a
 `data_fingerprint` and serving requires a `gate_fingerprint` instead.
 
 **Three earlier gaps, all now closed.** `tunnel_league_*.parquet` and
-`spin_league_*.parquet` live in `modules/processed`, outside the glob, so
-tunnelling and spin changes could not move the fingerprint. And
+`spin_league_*.parquet` live in `modules/processed`, outside the fingerprint's
+file glob, so tunnelling and spin changes could not move the fingerprint. And
 `pitch_aggregates` was absent from the gate digest despite owning the
 strike-zone geometry behind zone%, chase%, CSW% and framing — so a zone
 constant could change tag output invisibly.
@@ -194,7 +195,7 @@ snapshot (`team_portrait.py:3324-3335`, `:3613-3616`). The projection prior and
 era history caches are preferred over the hashed database rows, and their bytes
 are not hashed (`team_portrait.py:1891-1899`, `:2052-2060`). The dashboard
 checks only the gate stamp and the schema (`dashboard/store.py:141`), never the
-build stamp, and a row without a build stamp is still served. Both gaps are
+build stamp, and a row without a build stamp is still served. These gaps are
 tracked in [TODO](TODO.md) § 1 and § 2.
 
 **Per season, so a night of games re-ranks one season.** The fingerprint used
@@ -217,8 +218,8 @@ and some pitcher gates rank against the whole Statcast era. It is defined as
 Finished seasons share one pool that does not move while the next season is
 played, so an in-season top-up marks only the current season stale; a change
 to the shared finished-season roots or to hashed code can still stale finished
-seasons before the finalize. When a season ends it
-joins every pool, and everything re-ranks once: the yearly finalize.
+seasons before the finalize. When a season ends it joins every pool, and
+everything re-ranks once: the yearly finalize.
 
 It used to be whatever `query_seeded_seasons()` returned, which read
 `player_batting` through the API's 1,000-row cap — 2015–2025 without 2026 when
@@ -297,7 +298,7 @@ the same tunnel as the fastball. A *result* is what came of it: whiffs, walks,
 weak contact. A *deployment* is the club's decision about him rather than his
 about himself.
 
-It earns its keep when you read a roster. Three pitchers can all carry
+The ordering earns its keep when you read a roster. Three pitchers can all carry
 `bat-misser` — a result — while one gets there on `elite velo` (a tool), one on
 `tunneler` (a behavior), and one on nothing you can name, which is itself the
 interesting case.
@@ -419,6 +420,8 @@ with the anon key every two days and fails loudly if it cannot.
 
 ## Module map
 
+Which file owns which concern:
+
 | module | what it owns |
 |---|---|
 | `ingest.py` | every external pull, the season-date table, reliability weighting |
@@ -440,7 +443,6 @@ Their archetype labels are retired, but both are still on the portrait path:
 `build_bullpen_profile` for each starter's profile and the bullpen collective,
 and `hitter_traits` imports helpers from `hitter_archetypes` (the speed tier
 among them). A change to either can move tags.
-
 
 ---
 
