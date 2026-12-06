@@ -17,8 +17,8 @@ vault is of the content. `ready-for-human` means a machine editorial
 pass is finished and a person should now read the note. It is not an
 approval.
 
-**63 notes. 0 marked `ready-for-human`.**
-Layered notes by confidence: measured 46.
+**68 notes. 0 marked `ready-for-human`.**
+Layered notes by confidence: hunch 1, measured 50.
 
 Not covered: the repo and code READMEs, the generated `TAGS.md` and
 the dated reviews, which carry no frontmatter by design.
@@ -29,19 +29,19 @@ the dated reviews, which carry no frontmatter by design.
 | [docs/ARCHITECTURE.md](ARCHITECTURE.md) | architecture | — | — | 2026-12-05 | 453 |
 | [docs/DECISIONS.md](DECISIONS.md) | decisions | — | — | 2026-12-05 | 706 |
 | [docs/OPERATIONS.md](OPERATIONS.md) | runbook | — | — | 2026-12-05 | 331 |
-| [docs/REVIEW-STATUS.md](REVIEW-STATUS.md) | index | — | — | 2026-12-06 | 90 |
-| [docs/TODO.md](TODO.md) | todo | — | — | 2026-12-05 | 436 |
-| [reference/README.md](../reference/README.md) | index | — | — | 2026-12-05 | 250 |
+| [docs/REVIEW-STATUS.md](REVIEW-STATUS.md) | index | — | — | 2026-12-06 | 95 |
+| [docs/TODO.md](TODO.md) | todo | — | — | 2026-12-05 | 443 |
+| [reference/README.md](../reference/README.md) | index | — | — | 2026-12-05 | 263 |
 | [reference/knowledge/README.md](../reference/knowledge/README.md) | index | — | — | 2026-12-05 | 110 |
 | [reference/knowledge/baserunning/README.md](../reference/knowledge/baserunning/README.md) | index | — | — | 2026-11-17 | 59 |
-| [reference/knowledge/defense/README.md](../reference/knowledge/defense/README.md) | index | — | — | 2026-12-05 | 52 |
+| [reference/knowledge/defense/README.md](../reference/knowledge/defense/README.md) | index | — | — | 2026-12-05 | 54 |
 | [reference/knowledge/environment/README.md](../reference/knowledge/environment/README.md) | index | — | — | 2026-12-05 | 59 |
 | [reference/knowledge/hitting/README.md](../reference/knowledge/hitting/README.md) | index | — | — | 2026-12-05 | 86 |
 | [reference/knowledge/hitting/attack-angle.md](../reference/knowledge/hitting/attack-angle.md) | knowledge | measured | — | 2026-12-05 | 129 |
 | [reference/knowledge/hitting/bat-speed.md](../reference/knowledge/hitting/bat-speed.md) | knowledge | measured | — | 2026-12-05 | 207 |
 | [reference/knowledge/hitting/contact.md](../reference/knowledge/hitting/contact.md) | knowledge | measured | — | 2026-12-05 | 150 |
 | [reference/knowledge/hitting/damage.md](../reference/knowledge/hitting/damage.md) | knowledge | measured | — | 2026-12-05 | 165 |
-| [reference/knowledge/hitting/swing-decisions.md](../reference/knowledge/hitting/swing-decisions.md) | knowledge | measured | — | 2026-12-05 | 109 |
+| [reference/knowledge/hitting/swing-decisions.md](../reference/knowledge/hitting/swing-decisions.md) | knowledge | measured | — | 2026-12-05 | 110 |
 | [reference/knowledge/hitting/swing-frontier.md](../reference/knowledge/hitting/swing-frontier.md) | knowledge | measured | — | 2026-12-05 | 250 |
 | [reference/knowledge/pitching/README.md](../reference/knowledge/pitching/README.md) | index | — | — | 2026-12-05 | 85 |
 | [reference/knowledge/pitching/extension.md](../reference/knowledge/pitching/extension.md) | knowledge | measured | — | 2026-12-05 | 197 |
@@ -62,9 +62,10 @@ the dated reviews, which carry no frontmatter by design.
 | [reference/measurement/swing-columns.md](../reference/measurement/swing-columns.md) | measurement | measured | — | 2026-12-05 | 173 |
 | [reference/measurement/velocity-columns.md](../reference/measurement/velocity-columns.md) | measurement | measured | — | 2026-12-05 | 137 |
 | [reference/measurement/zone-columns.md](../reference/measurement/zone-columns.md) | measurement | measured | — | 2026-12-05 | 113 |
-| [reference/method/conditioning.md](../reference/method/conditioning.md) | method | measured | — | 2026-12-05 | 223 |
+| [reference/method/conditioning.md](../reference/method/conditioning.md) | method | measured | — | 2026-12-05 | 224 |
 | [reference/method/denominator-choice.md](../reference/method/denominator-choice.md) | method | measured | — | 2026-12-05 | 91 |
 | [reference/method/reliability.md](../reference/method/reliability.md) | method | measured | — | 2026-12-05 | 214 |
+| [reference/method/survivorship.md](../reference/method/survivorship.md) | method | measured | — | 2026-12-05 | 75 |
 | [reference/method/what-is-it-really-measuring.md](../reference/method/what-is-it-really-measuring.md) | method | measured | — | 2026-12-05 | 91 |
 | [reference/metrics/borrowed/arm-angle.md](../reference/metrics/borrowed/arm-angle.md) | metric | measured | — | 2026-12-05 | 247 |
 | [reference/metrics/borrowed/barrel-rate.md](../reference/metrics/borrowed/barrel-rate.md) | metric | measured | — | 2026-12-05 | 178 |
@@ -77,14 +78,18 @@ the dated reviews, which carry no frontmatter by design.
 | [reference/metrics/borrowed/swinging-strike-rate.md](../reference/metrics/borrowed/swinging-strike-rate.md) | metric | measured | — | 2026-12-05 | 148 |
 | [reference/metrics/borrowed/whiff-rate.md](../reference/metrics/borrowed/whiff-rate.md) | metric | measured | — | 2026-12-05 | 159 |
 | [reference/metrics/borrowed/zone-swing-rate.md](../reference/metrics/borrowed/zone-swing-rate.md) | metric | measured | — | 2026-12-05 | 105 |
-| [reference/metrics/ours/discrimination.md](../reference/metrics/ours/discrimination.md) | metric | measured | — | 2026-12-05 | 146 |
+| [reference/metrics/ours/discrimination.md](../reference/metrics/ours/discrimination.md) | metric | measured | — | 2026-12-05 | 148 |
+| [reference/metrics/ours/framing.md](../reference/metrics/ours/framing.md) | metric | measured | — | 2026-12-05 | 142 |
 | [reference/metrics/ours/spin-efficiency-percentile.md](../reference/metrics/ours/spin-efficiency-percentile.md) | metric | measured | — | 2026-12-05 | 157 |
+| [reference/metrics/ours/talent-estimate.md](../reference/metrics/ours/talent-estimate.md) | metric | measured | — | 2026-12-05 | 150 |
 | [reference/metrics/ours/tunnel-score.md](../reference/metrics/ours/tunnel-score.md) | metric | measured | — | 2026-12-05 | 169 |
 | [reference/metrics/ours/whiffs-above-velocity.md](../reference/metrics/ours/whiffs-above-velocity.md) | metric | measured | — | 2026-12-05 | 159 |
 | [reference/percentiles-vs-ranks.md](../reference/percentiles-vs-ranks.md) | reference | — | — | 2026-12-05 | 89 |
 | [reference/questions/can-seam-shifted-wake-be-separated.md](../reference/questions/can-seam-shifted-wake-be-separated.md) | question | measured | — | 2026-12-05 | 128 |
 | [reference/questions/does-contact-stabilize-early.md](../reference/questions/does-contact-stabilize-early.md) | question | measured | — | 2026-12-05 | 252 |
-| [reference/questions/does-more-bat-speed-stop-paying.md](../reference/questions/does-more-bat-speed-stop-paying.md) | question | measured | — | 2026-12-05 | 138 |
+| [reference/questions/does-discrimination-predict-anything.md](../reference/questions/does-discrimination-predict-anything.md) | question | measured | — | 2026-12-05 | 111 |
+| [reference/questions/does-more-bat-speed-stop-paying.md](../reference/questions/does-more-bat-speed-stop-paying.md) | question | measured | — | 2026-12-05 | 140 |
+| [reference/questions/does-talent-need-an-age-curve.md](../reference/questions/does-talent-need-an-age-curve.md) | question | hunch | — | 2026-12-05 | 104 |
 | [reference/questions/radar-or-perceived-velocity.md](../reference/questions/radar-or-perceived-velocity.md) | question | measured | — | 2026-12-05 | 110 |
 | [reference/service-time.md](../reference/service-time.md) | reference | — | — | 2026-12-05 | 108 |
 | [reference/the-strike-zone.md](../reference/the-strike-zone.md) | reference | — | — | 2026-12-05 | 109 |
