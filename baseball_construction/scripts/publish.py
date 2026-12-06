@@ -106,18 +106,20 @@ def publish_portraits(root: Path, seasons: set[int], client, dry: bool, force: b
     sent = same = refused = 0
     # Check the selected files before the first portrait write; inputs can
     # change after preflight, and a refusal must stop the whole publish.
+    validated = []
     for f in files:
-        p = json.loads(f.read_text())
+        text = f.read_text()
+        p = json.loads(text)
         file_team, file_season = f.stem.rsplit("_", 1)
         if (p.get("team") != file_team or p.get("season") != int(file_season)
                 or not tp.portrait_is_current(p)):
             log.error("  ✗ %s: portrait changed or is not current", f.name)
             refused += 1
+        else:
+            validated.append((f, text, p))
     if refused:
         return refused
-    for f in files:
-        text = f.read_text()
-        p = json.loads(text)
+    for f, text, p in validated:
         team, season = p["team"], int(p["season"])
         if not tp.portrait_is_current(p):
             log.error("  ✗ %s %s is not current (schema %s, fingerprint %s; this "
@@ -178,11 +180,13 @@ def publish_league(root: Path, seasons: set[int], client, dry: bool, force: bool
                      sorted((root / "data/processed/portraits").glob(f"*_{season}.json"))]
         tunnel = charts.compute_tunnel_league_average(portraits) if portraits else None
 
-        missing = [n for n, v in (("identity", identity), ("pitch_mix", pitch_mix),
-                                  ("tunnel_average", tunnel)) if not v]
+        missing = [n for n, v in (("identity", identity), ("pitch_mix", pitch_mix)) if not v]
         if missing:
             # Inputs can disappear after preflight; never write a partial row.
             raise RuntimeError(f"league {season}: missing {', '.join(missing)}")
+        # No arm may have reached the minimum pitch count yet in Opening Week.
+        if tunnel is None:
+            raise RuntimeError(f"league {season}: missing tunnel inputs")
 
         payload = {"identity": identity, "tunnel_average": tunnel, "pitch_mix": pitch_mix}
         h = _sha(json.dumps(payload, sort_keys=True))
@@ -432,7 +436,8 @@ def publish_scout(root: Path, client, dry: bool,
 
 # ---------------------------------------------------------------------------
 
-def preflight(root: Path, seasons: set[int]) -> list[str]:
+def preflight(root: Path, seasons: set[int],
+              parts: frozenset = frozenset({"portraits", "league", "scout"})) -> list[str]:
     """
     Everything a publish of `seasons` writes from, checked before the first
     write: all 30 portraits of every season, each readable, carrying a build
@@ -451,9 +456,12 @@ def preflight(root: Path, seasons: set[int]) -> list[str]:
 
     import pandas as pd
     import charts
+    from pyarrow.lib import ArrowInvalid
 
     problems = []
     for s in sorted(seasons):
+        if not parts.intersection({"portraits", "league", "scout"}):
+            continue
         for team in MLB_TEAMS:
             f = root / "data/processed/portraits" / f"{team}_{s}.json"
             if not f.exists():
@@ -461,8 +469,11 @@ def preflight(root: Path, seasons: set[int]) -> list[str]:
                 continue
             try:
                 p = json.loads(f.read_text())
-            except ValueError:
+            except (OSError, UnicodeError, ValueError):
                 problems.append(f"{team} {s}: unreadable portrait")
+                continue
+            if not isinstance(p, dict):
+                problems.append(f"{team} {s}: portrait must be an object")
                 continue
             if p.get("team") != team or p.get("season") != s:
                 problems.append(f"{team} {s}: payload team/season differs from filename")
@@ -483,28 +494,29 @@ def preflight(root: Path, seasons: set[int]) -> list[str]:
                 if (team not in MLB_TEAMS or int(file_season) != s
                         or p.get("team") != team or p.get("season") != s):
                     problems.append(f"{f.name}: payload differs from filename or scope")
-            except (OSError, ValueError):
+            except (OSError, UnicodeError, ValueError, AttributeError):
                 problems.append(f"{f.name}: unreadable scoped portrait")
+        if "league" not in parts:
+            continue
         ident_path = root / f"data/processed/league_identity_{s}.json"
         try:
             identity = json.loads(ident_path.read_text())
-            if not identity:
+            if not isinstance(identity, dict) or not identity:
                 problems.append(f"{s}: empty league identity")
-        except (OSError, ValueError):
+        except (OSError, UnicodeError, ValueError):
             problems.append(f"{s}: missing or unreadable league identity")
         mix_path = root / f"modules/processed/pitch_mix_{s}.parquet"
         try:
             mix = charts.compute_pitch_mix(pd.read_parquet(mix_path))
             if not mix:
                 problems.append(f"{s}: empty pitch mix")
-        except (OSError, ValueError, KeyError):
+        except (OSError, UnicodeError, ValueError, KeyError, AttributeError, ArrowInvalid):
             problems.append(f"{s}: missing or unreadable pitch mix")
         try:
             portraits = [json.loads(f.read_text()) for f in
                          sorted((root / "data/processed/portraits").glob(f"*_{s}.json"))]
-            if not charts.compute_tunnel_league_average(portraits):
-                problems.append(f"{s}: empty tunnel average")
-        except (OSError, ValueError, KeyError):
+            charts.compute_tunnel_league_average(portraits)
+        except (OSError, UnicodeError, ValueError, KeyError, AttributeError):
             problems.append(f"{s}: unreadable tunnel inputs")
     return problems
 
@@ -518,8 +530,14 @@ def publish_all(root: Path, seasons: set[int], client, dry: bool, force: bool = 
     since whole mode deletes published rows absent locally.
     """
     from ingest import SEASON_DATES
+    from pyarrow.lib import ArrowInvalid
 
-    problems = preflight(root, seasons)
+    try:
+        problems = preflight(root, seasons, parts)
+    except (OSError, UnicodeError, ValueError, KeyError, AttributeError,
+            RuntimeError, ArrowInvalid) as exc:
+        log.error("  publish refused before any write: input validation failed (%s)", exc)
+        return 1
     if problems:
         log.error("  publish refused before any write — %d problem(s):", len(problems))
         for p in problems[:20]:
@@ -529,16 +547,21 @@ def publish_all(root: Path, seasons: set[int], client, dry: bool, force: bool = 
         return len(problems)
 
     refused = 0
-    if "portraits" in parts:
-        refused = publish_portraits(root, seasons, client, dry, force)
-        if refused:
-            log.error("  publish stopped: %d portrait(s) refused", refused)
-            return refused
-    if "league" in parts:
-        publish_league(root, seasons, client, dry, force)
-    if "scout" in parts:
-        whole = seasons >= set(SEASON_DATES)
-        publish_scout(root, client, dry, seasons=None if whole else seasons)
+    try:
+        if "portraits" in parts:
+            refused = publish_portraits(root, seasons, client, dry, force)
+            if refused:
+                log.error("  publish stopped: %d portrait(s) refused", refused)
+                return refused
+        if "league" in parts:
+            publish_league(root, seasons, client, dry, force)
+        if "scout" in parts:
+            whole = seasons >= set(SEASON_DATES)
+            publish_scout(root, client, dry, seasons=None if whole else seasons)
+    except (OSError, UnicodeError, ValueError, KeyError, AttributeError,
+            RuntimeError, ArrowInvalid) as exc:
+        log.error("  publish stopped: input read or validation failed (%s)", exc)
+        return 1
     return refused
 
 

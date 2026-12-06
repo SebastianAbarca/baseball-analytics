@@ -2392,8 +2392,11 @@ def v30_talent() -> Result:
 # ---------------------------------------------------------------------------
 
 def v31_publish_gate() -> Result:
-    """A late portrait refusal cannot reach League or Scout writes."""
+    """Publication scopes inputs, accepts early empty tunnels, and rejects bad ranges."""
     import importlib
+    import json
+    import tempfile
+    from pathlib import Path
     from types import SimpleNamespace
     from unittest.mock import patch
 
@@ -2417,7 +2420,39 @@ def v31_publish_gate() -> Result:
         pass
     else:
         return False, "empty Scout scope could delete unscoped rows"
-    return True, "late portrait refusal and empty season scopes block writes"
+
+    import build_league_identity
+    import charts
+    import pandas as pd
+    import team_portrait
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        portraits = root / "data/processed/portraits"
+        portraits.mkdir(parents=True)
+        (portraits / "ABC_2026.json").write_text(json.dumps({
+            "team": "ABC", "season": 2026, "build_fingerprint": "current"}))
+        with (patch.object(build_league_identity, "MLB_TEAMS", ["ABC"]),
+              patch.object(team_portrait, "portrait_is_current", return_value=True)):
+            if publish.preflight(root, {2026}, frozenset({"portraits"})):
+                return False, "portrait-only preflight required league inputs"
+            if publish.preflight(root, {2026}, frozenset({"scout"})):
+                return False, "Scout-only preflight required league inputs"
+            (root / "data/processed/league_identity_2026.json").write_text('{"ok": 1}')
+            mix_path = root / "modules/processed/pitch_mix_2026.parquet"
+            mix_path.parent.mkdir(parents=True)
+            mix_path.touch()
+            with (patch.object(pd, "read_parquet", return_value=object()),
+                  patch.object(charts, "compute_pitch_mix", return_value={"FF": []}),
+                  patch.object(charts, "compute_tunnel_league_average", return_value={})):
+                if publish.preflight(root, {2026}, frozenset({"league"})):
+                    return False, "empty early-season tunnel blocked league publication"
+                publish.publish_league(root, {2026}, None, dry=True, force=True)
+
+    refresh = importlib.import_module("refresh")
+    with patch.object(sys, "argv", ["refresh.py", "--seasons", "2026-2025", "--dry-run"]):
+        if refresh.main() != 1:
+            return False, "reversed refresh season range was accepted"
+    return True, "scoped preflight, early empty tunnels, and reversed ranges checked"
 
 
 # Runner

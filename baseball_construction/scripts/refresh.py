@@ -740,8 +740,11 @@ def stage_publish(seasons: list[int], dry: bool) -> int:
     nothing unless every portrait of `seasons` is present and current.
     Returns the number of problems.
     """
+    if dry:
+        log.info("  would preflight and publish seasons %s", ", ".join(map(str, seasons)))
+        return 0
     import publish
-    return publish.publish_all(_HERE.parent, set(seasons), publish._write_client(), dry)
+    return publish.publish_all(_HERE.parent, set(seasons), publish._write_client(), False)
 
 
 # ---------------------------------------------------------------------------
@@ -779,11 +782,18 @@ def main() -> int:
     for noisy in ("ingest", "tunneling", "spin_efficiency", "team_portrait", "pitch_aggregates"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
-    if "-" in args.seasons:
-        a, b = args.seasons.split("-")
-        seasons = list(range(int(a), int(b) + 1))
-    else:
-        seasons = [int(x) for x in args.seasons.split(",")]
+    try:
+        if "-" in args.seasons:
+            a, b = args.seasons.split("-")
+            first, last = int(a), int(b)
+            if first > last:
+                raise ValueError("--seasons range must be ascending")
+            seasons = list(range(first, last + 1))
+        else:
+            seasons = [int(x) for x in args.seasons.split(",")]
+    except ValueError as exc:
+        log.error("invalid --seasons: %s", exc)
+        return 1
 
     # `tunnel` and `spin` were separate stages before `league` rebuilt every
     # league cache; both still name it.
