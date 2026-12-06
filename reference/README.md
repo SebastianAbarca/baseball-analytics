@@ -112,7 +112,7 @@ domain and this opens it:
 
 | | |
 |---|---|
-| [Velocity](knowledge/pitching/velocity.md) | known from one pitch, and worth 16% of whiff rate |
+| [Velocity](knowledge/pitching/velocity.md) | known from one pitch, and 16% of the variance in swinging-strike rate |
 | [Fastball velocity](metrics/borrowed/fastball-velocity.md) | why Savant's column is discarded, and what excluding cutters costs |
 | [Whiffs above velocity](metrics/ours/whiffs-above-velocity.md) | the project conditioning correctly, on a confound too weak to matter |
 | [Velocity columns](measurement/velocity-columns.md) | two speeds, 200 rank places apart |

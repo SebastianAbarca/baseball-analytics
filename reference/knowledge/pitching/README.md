@@ -25,7 +25,7 @@ here.
 
 | | |
 |---|---|
-| [Velocity](velocity.md) | the most knowable quantity in the dataset, and worth 16% of whiff rate |
+| [Velocity](velocity.md) | the most knowable quantity in the dataset, and 16% of the variance in swinging-strike rate |
 | [Extension](extension.md) | as knowable as velocity, and worth only the perceived speed it buys |
 | [Release point](release-point.md) | slot, height and width: fixed per pitcher, shaping the pitch, not grading it |
 | [Spin rate](spin-rate.md) | near-perfectly knowable, and modestly worth whiffs on four-seamers only |

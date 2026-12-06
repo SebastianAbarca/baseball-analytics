@@ -95,7 +95,8 @@ three lines apart in `pitch_aggregates.py` and measure different things:
 | barrel | Statcast code 6 | **8.6%** |
 
 Hard-hit at 95 mph is MLB's own definition and the constant in the code is
-right. Hard-hit is five times as common and worth little over a third as much:
+right. Hard-hit is five times as common as a barrel, and a hard-hit ball that is
+not a barrel is worth little over a third as much:
 
 | | n | xwOBA |
 |---|---|---|

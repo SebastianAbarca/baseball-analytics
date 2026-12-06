@@ -38,9 +38,11 @@ estimates behind the last row are 555 fewer than its balls.
 
 A barrel is worth **2.7 times** a hard-hit ball that is not a barrel
 (1.181 / .442), and a hard-hit ball just over twice an ordinary one. The gap
-between the top two rows is why barrel rate rather than hard-hit rate is the
-damage gate: hard-hit is common enough to be only half-descriptive of anyone,
-at 41.1% of batted balls counting the barrels.
+between the top two rows is why hard-hit rate alone is not the damage gate —
+`power bat` reads the mean of the barrel and hard-hit percentiles
+([barrel rate](../../metrics/borrowed/barrel-rate.md)). Hard-hit on its own is
+common enough to be only half-descriptive of anyone, at 41.1% of batted balls
+counting the barrels.
 
 Note that hard-hit's 95 mph and the barrel's 97.5 mph floor are close but the
 metrics are not — the barrel also requires the angle, and that is nearly all of

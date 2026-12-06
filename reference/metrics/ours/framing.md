@@ -45,10 +45,10 @@ limits of the probability scale. The model then fits a separate log-odds
 adjustment for each count.
 (`pitch_aggregates.py:747–770`, `pitch_aggregates.py:799–809`.)
 
-TODO §3 is out of date on framing. The current model replaced the unadjusted
-shadow-band proxy and its single league rate. It adjusts for location, batter
-side and count. Pitcher, batter identity, umpire and pitch type are still
-omitted. (`pitch_aggregates.py:751–770`, `pitch_aggregates.py:776–788`.)
+The current model replaced the unadjusted shadow-band proxy and its single
+league rate. It adjusts for location, batter side and count. Pitcher,
+batter identity, umpire and pitch type are still omitted.
+(`pitch_aggregates.py:751–770`, `pitch_aggregates.py:776–788`.)
 [TODO §3](../../../docs/TODO.md#3-methodology-and-interpretation-limits)
 
 ## Either a side edge or a vertical edge qualifies a take

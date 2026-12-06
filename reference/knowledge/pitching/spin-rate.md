@@ -57,7 +57,7 @@ halves' pitcher means. [Reliability](../../method/reliability.md)
 The shortest split tested already gives a consistent picture of how pitchers
 differ in average spin. The halves cover the same stretch of play, so these
 results describe repeatability within a season.
-[Longer splits](../../measurement/spin-columns.md#reliability)
+[Longer splits](../../measurement/spin-columns.md#spin-rate-and-spin-axis-reliability)
 
 ## Four-seam spin tracks whiffs modestly at similar release speeds
 

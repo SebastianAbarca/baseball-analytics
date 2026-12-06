@@ -10,7 +10,7 @@ reviewed_by: claude-sonnet-5-5
 
 # Hitting
 
-The most-written domain in [knowledge](../README.md). Eighteen tags in the
+The hitting part of [knowledge](../README.md). Eighteen tags in the
 vocabulary rest on this material: 3 attributes, 8 behaviors, 7 results.
 
 ## Written
@@ -18,7 +18,7 @@ vocabulary rest on this material: 3 attributes, 8 behaviors, 7 results.
 | | |
 |---|---|
 | [The swing frontier](swing-frontier.md) | the curve a hitter picks a point on |
-| [Bat speed](bat-speed.md) | the most reliably measured thing in the feed |
+| [Bat speed](bat-speed.md) | among the most reliably measured things in the feed |
 | [Attack angle](attack-angle.md) | the second axis, the one that survives controlling for speed |
 | [Contact](contact.md) | bat on ball, conditioned on having swung |
 | [Damage](damage.md) | what happens after the collision |

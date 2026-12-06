@@ -193,7 +193,9 @@ what the hitter faces, and the tag that notices says so only in words.
 
 ## Concepts this should link to, not yet written
 
-missing bats · deception · pitcher build
+deception · pitcher build
+
+Written since: [missing bats](missing-bats.md)
 
 ---
 

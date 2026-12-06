@@ -53,8 +53,8 @@ weight per pitcher:
 swstr_rate = 0.00429 × fb_velo − 0.28283     r = +0.398,  R² = 0.158
 ```
 
-Velocity explains **16%** of swinging-strike rate. For an ordinary least
-squares residual that fixes the rest arithmetically:
+Velocity explains **16%** of the variance in swinging-strike rate. For an
+ordinary least squares residual that fixes the rest arithmetically:
 
 | | |
 |---|---|

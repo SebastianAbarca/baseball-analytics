@@ -92,8 +92,8 @@ extreme, and it carries the same practical conclusion as on the hitting side:
 whiff rate is a rumour.**
 
 Note what it does *not* say. Velocity is measured roughly 1,000–2,000× more
-cheaply than whiff rate and correlates only +0.398 with it. Being knowable is
-not being decisive.
+cheaply than whiff rate and correlates only +0.398 with swinging-strike rate.
+Being knowable is not being decisive.
 
 ## Traps
 

@@ -14,7 +14,8 @@ How fast the barrel is moving at the sweet spot, in mph. **Recorded** by
 Hawk-Eye, not inferred from the ball. Like [attack angle](attack-angle.md),
 swing length, swing-path tilt and the intercept columns, it measures what the
 *hitter* did rather than what happened to the ball. Among them it is one of the
-most reliably measured — only tilt and swing length repeat better — and, of the
+most reliably measured — only tilt, swing length and attack angle repeat
+better — and, of the
 three with a measured link to barrel rate, the tightest. That reliability turns
 out to matter more than anything else about it.
 
@@ -172,8 +173,9 @@ column is dragged down by the target's own noise; what survives is the
   one swing tells you very little. The +0.974 is what averaging 150 of them
   buys, and quoting it as though a single swing were precise inverts the
   finding.
-- **A null `bat_speed` is a take, not a gap.** Tracking is present on 97.4% of
-  swings (330,146 of 338,883) and on **zero** of the 373,014 non-swings — see
+- **A null `bat_speed` is almost always a take.** Tracking is present on
+  97.4% of swings (330,146 of 338,883) and on **zero** of the 373,014
+  non-swings — see
   [swing columns](../../measurement/swing-columns.md).
 - **Squaring up is a third leg, not an escape.** On Savant's 2025 leaderboard
   (borrowed; 524 batters with 100+ swings) it correlates **−0.434** with bat
