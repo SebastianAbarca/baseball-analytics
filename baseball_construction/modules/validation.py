@@ -1617,10 +1617,11 @@ def v22_complete_rosters() -> Result:
 def v23_pitch_outcomes_pairing() -> Result:
     """
     Offline, on synthetic pitches:
-      1. a foul tip is a whiff (Savant's definition) in the shared sets, and
-         build_pitch_mix gives 150 foul tips + 150 balls swstr 0.5 and whiffs
-         per swing 1.0 — the review's case read csw 1.0 off an all-pitches
-         denominator under the name whiff_pct
+      1. a foul tip is a whiff (Savant's definition) in the shared sets,
+         talent and pitch_mix share the exact pitch_aggregates set objects
+         (no private copies), build_pitch_mix gives 150 foul tips + 150 balls
+         swstr 0.5 and whiffs per swing 1.0, and talent.season_counts counts
+         those 150 foul tips as 150 swings, whiffs and CSWs
       2. a tunnel pair needs back-to-back pitches: pitches 1 and 3 around an
          untracked pitch 2 make no pair
       3. the sequencing ratio uses one transition sample: a pitcher who opens
@@ -1631,6 +1632,7 @@ def v23_pitch_outcomes_pairing() -> Result:
     from pathlib import Path as _Path
     import pandas as pd
     import pitch_mix as pm
+    import talent
     from pitch_aggregates import CSW_EVENTS, SWING_EVENTS, WHIFF_EVENTS
     from pitcher_traits import _pitcher_sequencing
     from tunneling import build_pitch_pairs
@@ -1641,6 +1643,17 @@ def v23_pitch_outcomes_pairing() -> Result:
     if not ("foul_tip" in WHIFF_EVENTS and "foul_tip" in SWING_EVENTS
             and "foul_tip" in CSW_EVENTS):
         errors.append("foul_tip is not a whiff, swing and CSW event")
+    for mod_name, mod in (("talent", talent), ("pitch_mix", pm)):
+        for attr, canon in (("SWING_EVENTS", SWING_EVENTS),
+                            ("WHIFF_EVENTS", WHIFF_EVENTS),
+                            ("CSW_EVENTS", CSW_EVENTS)):
+            if getattr(mod, attr, None) is not canon:
+                errors.append(f"{mod_name}.{attr} is not pitch_aggregates.{attr}")
+    for priv in ("_SWING", "_WHIFF"):
+        if hasattr(talent, priv):
+            errors.append(f"talent retains private {priv}")
+    if pm._FPS_STRIKE_DESCRIPTIONS != (CSW_EVENTS | SWING_EVENTS):
+        errors.append("pitch_mix._FPS_STRIKE_DESCRIPTIONS differs from pitch_aggregates")
     n = 300
     sc = pd.DataFrame({
         "pitcher": 1, "game_year": 2099, "p_throws": "R", "pitch_type": "SL",
@@ -1657,6 +1670,21 @@ def v23_pitch_outcomes_pairing() -> Result:
     if abs(row["swstr_pct"] - 0.5) > 1e-9 or abs(row["whiff_per_swing"] - 1.0) > 1e-9:
         errors.append(f"150 foul tips + 150 balls: swstr {row['swstr_pct']}, "
                       f"whiff/swing {row['whiff_per_swing']} (want 0.5, 1.0)")
+    sc_talent = pd.DataFrame({
+        "game_type": "R", "batter": 10, "pitcher": 20, "stand": "R",
+        "events": None,
+        "description": ["foul_tip"] * (n // 2) + ["ball"] * (n // 2),
+        "zone": 5, "bb_type": None,
+        "launch_speed": np.nan, "launch_speed_angle": np.nan,
+        "estimated_woba_using_speedangle": np.nan,
+        "woba_value": np.nan, "woba_denom": 0.0, "iso_value": 0.0,
+        "hc_x": np.nan, "hc_y": np.nan, "pitch_number": 1,
+    })
+    tc = talent.season_counts(sc_talent).set_index("side")
+    for side in ("H", "P"):
+        for col in ("swing", "whiff", "csw"):
+            if tc.loc[side, col] != n // 2:
+                errors.append(f"talent.season_counts[{side}].{col}={tc.loc[side, col]} (want {n // 2})")
 
     # 2. adjacency
     three = pd.DataFrame({
@@ -2388,6 +2416,209 @@ def v30_talent() -> Result:
 
 
 # ---------------------------------------------------------------------------
+# V31 — Savant rank fallback isolation
+# ---------------------------------------------------------------------------
+
+def v31_savant_rank_fallbacks() -> Result:
+    """
+    Offline, synthetic:
+      1. non-strict _bref_savant_batting_merge and _bref_savant_pitching_merge
+         strip Savant 1–100 percentile rank columns even when pitch aggregation
+         fails, while strict=True still raises
+      2. Savant-only fallbacks in pull_fg_batting and pull_fg_pitching never
+         leak rank columns (whiff_percent, fb_velocity, k_percent, bb_percent,
+         ...) into team_portrait._normalize_batting / _normalize_pitching when
+         pitch aggregation is unavailable, and promote true Statcast rates
+         when it succeeds
+    """
+    import shutil
+    import tempfile
+    from pathlib import Path as _Path
+    import pandas as pd
+    import pybaseball
+    import ingest
+    import pitch_aggregates as pa
+    import team_portrait as tp
+
+    tmp_dir = _Path(tempfile.mkdtemp())
+    orig_proc = ingest.PROCESSED_DIR
+    orig_bref = ingest.pull_bref_range
+    orig_agg = pa.compute_pitch_aggregates
+    orig_pyb = {
+        name: getattr(pybaseball, name)
+        for name in (
+            "batting_stats",
+            "pitching_stats",
+            "statcast_batter_expected_stats",
+            "statcast_batter_percentile_ranks",
+            "statcast_sprint_speed",
+            "statcast_pitcher_expected_stats",
+            "statcast_pitcher_percentile_ranks",
+        )
+    }
+
+    errors: list[str] = []
+    try:
+        ingest.PROCESSED_DIR = tmp_dir
+
+        bref_bat = pd.DataFrame({
+            "mlbID": [101, 102], "Name": ["A", "B"], "PA": [500, 450],
+            "SO": [100, 90], "BB": [50, 40], "SLG": [0.450, 0.400],
+            "BA": [0.270, 0.250], "OBP": [0.340, 0.320],
+        })
+        bref_pit = pd.DataFrame({
+            "mlbID": [201, 202], "Name": ["P1", "P2"], "BF": [700, 600],
+            "SO": [200, 150], "BB": [50, 55], "HR": [20, 18], "IP": [175.0, 150.0],
+        })
+
+        def fake_bref(season, kind):
+            return bref_bat.copy() if kind == "batting" else bref_pit.copy()
+
+        def fake_bat_exp(season, minPA=100):
+            return pd.DataFrame({
+                "player_id": [101, 102], "last_name, first_name": ["A, One", "B, Two"],
+                "pa": [500, 450], "ba": [0.270, 0.250], "est_woba": [0.350, 0.310],
+            })
+
+        def fake_bat_pct(season):
+            return pd.DataFrame({
+                "player_id": [101, 102], "player_name": ["A", "B"], "year": [season, season],
+                "exit_velocity": [90, 40], "hard_hit_percent": [85, 35],
+                "brl_percent": [80, 30], "whiff_percent": [75, 25],
+                "chase_percent": [70, 20], "xwoba": [88, 32], "xba": [72, 28],
+                "k_percent": [45, 65], "bb_percent": [82, 38],
+                "xiso": [84, 33], "xobp": [79, 41], "xslg": [86, 36],
+                "sprint_speed": [32, 81],
+            })
+
+        def fake_sprint(season, min_runs=10):
+            return pd.DataFrame({
+                "player_id": [101, 102], "sprint_speed": [26.6, 28.4],
+                "competitive_runs": [50, 60],
+            })
+
+        def fake_pit_exp(season, minPA=30):
+            return pd.DataFrame({
+                "player_id": [201, 202], "last_name, first_name": ["P1, A", "P2, B"],
+                "pa": [700, 600], "est_woba": [0.280, 0.315],
+            })
+
+        def fake_pit_pct(season):
+            return pd.DataFrame({
+                "player_id": [201, 202], "player_name": ["P1", "P2"], "year": [season, season],
+                "hard_hit_percent": [80, 40], "brl_percent": [75, 35],
+                "whiff_percent": [90, 45], "fb_velocity": [92, 50],
+                "xwoba": [85, 42], "k_percent": [88, 52], "bb_percent": [60, 48],
+            })
+
+        def failing_agg(season):
+            raise RuntimeError("offline: no statcast parquet")
+
+        def working_agg(season):
+            bat = pd.DataFrame({
+                "key_mlbam": [101, 102], "gb_pct": [0.42, 0.48],
+                "exit_velo_sc": [91.2, 87.5], "hard_hit_sc_pct": [0.45, 0.34],
+                "barrel_sc_pct": [0.11, 0.05], "whiff_sc_pct": [0.22, 0.19],
+                "chase_sc_pct": [0.24, 0.29], "xwoba_sc": [0.355, 0.305],
+                "xba_sc": [0.268, 0.244],
+            })
+            pit = pd.DataFrame({
+                "key_mlbam": [201, 202], "zone_pct": [0.49, 0.46],
+                "hard_hit_sc_pct": [0.33, 0.40], "barrel_sc_pct": [0.06, 0.09],
+                "whiff_sc_pct": [0.28, 0.21], "xwoba_allowed_sc": [0.275, 0.318],
+                "fb_velo_sc": [95.4, 92.1],
+            })
+            return bat, pit
+
+        ingest.pull_bref_range = fake_bref
+        pybaseball.statcast_batter_expected_stats = fake_bat_exp
+        pybaseball.statcast_batter_percentile_ranks = fake_bat_pct
+        pybaseball.statcast_sprint_speed = fake_sprint
+        pybaseball.statcast_pitcher_expected_stats = fake_pit_exp
+        pybaseball.statcast_pitcher_percentile_ranks = fake_pit_pct
+        pa.compute_pitch_aggregates = failing_agg
+
+        # 1. Non-strict merge with failing pitch aggregates
+        bat_m = ingest._bref_savant_batting_merge(2099, min_pa=100, strict=False)
+        leaked_bat = [c for c in ingest._SAVANT_PERCENTILE_BATTING if c in bat_m.columns]
+        if leaked_bat:
+            errors.append(f"non-strict batting merge leaked rank cols: {leaked_bat}")
+        if not np.isclose(bat_m.loc[bat_m["key_mlbam"] == 101, "sprint_speed"].iloc[0], 26.6):
+            errors.append("non-strict batting merge lost leaderboard sprint_speed")
+        try:
+            ingest._bref_savant_batting_merge(2099, min_pa=100, strict=True)
+            errors.append("strict batting merge did not raise when pitch agg failed")
+        except RuntimeError:
+            pass
+
+        pit_m = ingest._bref_savant_pitching_merge(2099, min_pa=30, strict=False)
+        leaked_pit = [c for c in ingest._SAVANT_PERCENTILE_PITCHING if c in pit_m.columns]
+        if leaked_pit:
+            errors.append(f"non-strict pitching merge leaked rank cols: {leaked_pit}")
+        try:
+            ingest._bref_savant_pitching_merge(2099, min_pa=30, strict=True)
+            errors.append("strict pitching merge did not raise when pitch agg failed")
+        except RuntimeError:
+            pass
+
+        # 2. Savant-only fallback when FG + BRef fail
+        def fail_fg(*_a, **_kw):
+            raise RuntimeError("fg blocked")
+
+        def fail_bref(*_a, **_kw):
+            raise RuntimeError("bref 429")
+
+        pybaseball.batting_stats = fail_fg
+        pybaseball.pitching_stats = fail_fg
+        ingest.pull_bref_range = fail_bref
+
+        bat_s = ingest.pull_fg_batting(2099, qual=100)
+        pit_s = ingest.pull_fg_pitching(2099, qual=30)
+        leaked_bat_s = [c for c in ingest._SAVANT_PERCENTILE_BATTING if c in bat_s.columns]
+        leaked_pit_s = [c for c in ingest._SAVANT_PERCENTILE_PITCHING if c in pit_s.columns]
+        if leaked_bat_s:
+            errors.append(f"Savant-only batting leaked rank cols: {leaked_bat_s}")
+        if leaked_pit_s:
+            errors.append(f"Savant-only pitching leaked rank cols: {leaked_pit_s}")
+
+        norm_bat = tp._normalize_batting(bat_s, bat_s)
+        norm_pit = tp._normalize_pitching(pit_s, pit_s)
+        for col in ("Whiff_pct_pct", "K_pct_pct", "BB_pct_pct"):
+            if col in norm_bat.columns:
+                errors.append(f"team_portrait normalized leaked batting col {col}")
+        for col in ("Whiff_pct_pitch_pct", "avg_velo_pct", "K_pct_pitch_pct", "BB_pct_pitch_pct"):
+            if col in norm_pit.columns:
+                errors.append(f"team_portrait normalized leaked pitching col {col}")
+
+        # 3. Savant-only fallback with working pitch aggregates promotes true rates
+        for f in tmp_dir.glob("fg_*.csv"):
+            f.unlink()
+        pa.compute_pitch_aggregates = working_agg
+        bat_ok = ingest.pull_fg_batting(2099, qual=100)
+        pit_ok = ingest.pull_fg_pitching(2099, qual=30)
+        if not np.isclose(bat_ok.loc[bat_ok["key_mlbam"] == 101, "whiff_pct"].iloc[0], 0.22):
+            errors.append("Savant-only batting did not promote whiff_sc_pct")
+        if not np.isclose(pit_ok.loc[pit_ok["key_mlbam"] == 201, "fb_velocity"].iloc[0], 95.4):
+            errors.append("Savant-only pitching did not promote fb_velo_sc")
+        for col in ("whiff_percent", "k_percent", "bb_percent"):
+            if col in bat_ok.columns or col in pit_ok.columns:
+                errors.append(f"Savant-only with agg kept rank col {col}")
+    finally:
+        ingest.PROCESSED_DIR = orig_proc
+        ingest.pull_bref_range = orig_bref
+        pa.compute_pitch_aggregates = orig_agg
+        for name, fn in orig_pyb.items():
+            setattr(pybaseball, name, fn)
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    passed = not errors
+    detail = ("non-strict merges and Savant-only fallbacks strip rank cols, "
+              "promote true Statcast rates when available, and keep strict raises"
+              if passed else "; ".join(errors))
+    return passed, detail
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -2422,6 +2653,7 @@ TESTS = [
     ("V28", "Player comp vectors",             v28_player_comp_vectors),
     ("V29", "Philosophy input directions",     v29_philosophy_directions),
     ("V30", "Career-to-date talent",           v30_talent),
+    ("V31", "Savant rank fallback isolation",  v31_savant_rank_fallbacks),
 ]
 
 

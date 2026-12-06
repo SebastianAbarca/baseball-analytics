@@ -38,6 +38,7 @@ season in progress — computes identical estimates.
 from __future__ import annotations
 
 import logging
+import sys
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -45,6 +46,12 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+from pitch_aggregates import CSW_EVENTS, SWING_EVENTS, WHIFF_EVENTS  # noqa: E402
 
 log = logging.getLogger(__name__)
 
@@ -54,9 +61,6 @@ TALENT_METHOD_VERSION = 1
 # Counts — one row per (side, player) per season
 # ---------------------------------------------------------------------------
 
-_SWING = {"swinging_strike", "swinging_strike_blocked", "foul", "foul_tip", "hit_into_play",
-          "foul_bunt", "missed_bunt", "bunt_foul_tip"}
-_WHIFF = {"swinging_strike", "swinging_strike_blocked", "missed_bunt"}
 _K = {"strikeout", "strikeout_double_play"}
 _NOT_AB = {"walk", "intent_walk", "hit_by_pitch", "sac_fly", "sac_bunt", "sac_fly_double_play",
            "sac_bunt_double_play", "catcher_interf", "truncated_pa"}
@@ -78,7 +82,7 @@ def season_counts(statcast: pd.DataFrame) -> pd.DataFrame:
         d = d[d["game_type"] == "R"]
     d = d.reset_index(drop=True)
     desc, ev = d["description"], d["events"]
-    swing, whiff = desc.isin(_SWING), desc.isin(_WHIFF)
+    swing, whiff = desc.isin(SWING_EVENTS), desc.isin(WHIFF_EVENTS)
     inz, outz = d["zone"].between(1, 9), d["zone"].between(11, 14)
     bbe = d["launch_speed"].notna() & (desc == "hit_into_play")
     pa = ev.notna() & (ev != "truncated_pa")
@@ -94,7 +98,7 @@ def season_counts(statcast: pd.DataFrame) -> pd.DataFrame:
         "swing": swing, "whiff": whiff, "inz": inz, "outz": outz,
         "oswing": swing & outz, "zswing": swing & inz,
         "fp": d["pitch_number"] == 1, "fp_swing": swing & (d["pitch_number"] == 1),
-        "csw": whiff | (desc == "called_strike"),
+        "csw": desc.isin(CSW_EVENTS),
         "bip": d["bb_type"].notna(), "gb": d["bb_type"] == "ground_ball",
         "fb": d["bb_type"] == "fly_ball", "xb": ev.isin({"double", "triple"}),
         "hr": ev == "home_run", "bbe": bbe, "hard": bbe & (d["launch_speed"] >= 95),
