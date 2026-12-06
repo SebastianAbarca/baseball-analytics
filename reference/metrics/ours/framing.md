@@ -13,13 +13,17 @@ implemented_in:
   - "[[baseball_construction/modules/team_portrait.py]]"
   - "[[baseball_construction/modules/hitter_traits.py]]"
   - "[[baseball_construction/modules/reliability.py]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Framing
 
 Framing is called strikes above league expectation per 100 takes near a zone
-edge, grouped by catcher. A called strike is adjudicated. Its expectation is
-derived from pitch location, batter side and count.
+edge, grouped by catcher. The observed strike comes from the official call.
+The model estimates the chance of a called strike from pitch location,
+batter side and count.
 [The description column](../../measurement/description-column.md) ·
 [Zone columns](../../measurement/zone-columns.md)
 
@@ -29,16 +33,17 @@ derived from pitch location, batter side and count.
 with usable location, a catcher ID (`fielder_2`) and a count. The horizontal
 coordinate is `plate_x` in feet. The vertical coordinate is
 `(plate_z - sz_bot) / (sz_top - sz_bot)`. The code uses each pitch's supplied
-zone bounds, filling missing values from the corresponding median in the
-retained takes or a fixed fallback if the entire bound is missing.
+zone bounds. For each missing bound, it uses the median for that bound among
+retained takes. It uses a fixed fallback if no take has that bound.
 (`pitch_aggregates.py:128–135`, `pitch_aggregates.py:799–809`.)
 
 The expectation uses all eligible takes. It bins location horizontally in
 one-inch increments and vertically in steps of 5% of zone height. Each bin
 is split by batter side, with missing side treated as right-handed. The bin
-rate is smoothed toward an even chance of a strike, clipped away from the
-endpoints, then adjusted with a count-specific shift in log-odds fitted after
-location. (`pitch_aggregates.py:747–770`, `pitch_aggregates.py:799–809`.)
+rate is smoothed toward an even chance of a strike and kept away from the
+limits of the probability scale. The model then fits a separate log-odds
+adjustment for each count.
+(`pitch_aggregates.py:747–770`, `pitch_aggregates.py:799–809`.)
 
 TODO §3 is out of date on framing. The current model replaced the unadjusted
 shadow-band proxy and its single league rate. It adjusts for location, batter
@@ -51,9 +56,10 @@ omitted. (`pitch_aggregates.py:751–770`, `pitch_aggregates.py:776–788`.)
 The geometric zone uses a half-width of 0.833 ft from plate center and the
 vertical bounds above. A take qualifies within 0.5 ft horizontally of either
 side edge **or** within 20% of zone height vertically of the top or bottom.
-Each test can qualify the pitch on its own, including beyond the bounds of
-the other axis. The code subtracts the expected probability from the strike
-indicator for each retained take, averages by catcher and multiplies by 100.
+Each test can qualify a pitch even if it falls outside the zone on the other
+axis. For each retained take, the code subtracts the expected probability
+from the actual called-strike indicator. It averages these residuals by
+catcher and multiplies by 100.
 (`pitch_aggregates.py:114`, `pitch_aggregates.py:720`,
 `pitch_aggregates.py:745–746`, `pitch_aggregates.py:804–823`.)
 
@@ -102,17 +108,17 @@ both halves. Both halves use the same full-season league expectation.
 | 500 | 72 | 72,000 | +0.460920 | +0.630999 |
 | 1,000 | 54 | 108,000 | +0.599204 | +0.749378 |
 
-Each coefficient describes within-season repeatability at a fixed sample
-size in its own cohort. The catcher pool narrows as the per-half minimum
-rises. The split keeps the baseline fixed, so it does not test the stability
-of a separately fitted league expectation.
+Each coefficient measures within-season repeatability for that row's sample
+size and catcher pool. Raising the minimum leaves fewer eligible catchers.
+Because both halves use the same league expectation, the split cannot test
+how stable that expectation would be if fitted separately in each half.
 
 ## ABS changed both the stored call and the zone bounds in 2026
 
 An overturned challenge is stored as the machine's verdict. Statcast also
 switched `sz_top` and `sz_bot` from per-pitch stance estimates to fixed
-fractions of listed batter height. The break changes both the response and
-the geometry that determines a take's expected call and edge eligibility.
+fractions of listed batter height. The switch changes the observed calls and
+the geometry used to estimate an expected call and decide edge eligibility.
 (`charts.py:79–82`, `layout.py:367–379`, `layout.py:415–426`.)
 [The strike zone](../../the-strike-zone.md#vertical-sz_top--sz_bot-changed-meaning-in-2026)
 

@@ -7,21 +7,24 @@ depends_on:
   - "[[reference/knowledge/pitching/extension]]"
 tags:
   - question/pitching
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Should velocity be the radar reading or the perceived one?
 
-**Open.** Partly measured: the out-of-sample comparison has been run once, and
-the difference it found is too small to act on without an uncertainty that
-has not been measured.
+**Open.** The first out-of-sample comparison found a small difference.
+Acting on it would require an uncertainty estimate, which the study did not
+produce.
 
-The project tags velocity on `release_speed`, the speed out of the hand. The
-hitter faces `effective_speed`, the same pitch adjusted for how far forward it
-was let go. [Velocity columns](../measurement/velocity-columns.md) records
-that the project uses the radar reading "without having argued for it". This
-note is that argument, unfinished.
+The project uses `release_speed`, the speed out of the hand, for velocity
+tags. `effective_speed` describes the speed the hitter faces after adjusting
+for how far forward the pitcher released the ball. The project chose the
+radar reading "without having argued for it". This note starts that argument.
+[Velocity columns](../measurement/velocity-columns.md)
 
-## The stack beneath it
+## The metrics, inputs and methods behind the comparison
 
 | layer | note |
 |---|---|
@@ -41,11 +44,12 @@ velo` (`pitcher_traits.py:400-406`), as well.
 
 ## What is already known
 
-**The two readings disagree by up to four mph.** Across the 544 pitchers with
-150+ fastballs and 300+ pitches, effective minus release speed runs from −1.80
-to +2.42 mph, and each foot of extension is worth +1.69 mph of the gap
-(r = +0.970, 317,140 fastballs with both speeds). The typical pitcher moves 36
-rank places between the two and the most extreme 201 — see
+**The gaps between the two readings span about four mph.** Across the 544
+pitchers with 150+ fastballs (`FF`, `SI`, `FT`) with recorded release speed
+and 300+ pitches, mean effective minus mean release speed runs from −1.80
+to +2.42 mph. Each foot of mean extension adds +1.69 mph to the gap
+(r = +0.970, 317,140 fastballs with both speeds). The mean absolute rank
+change between readings was 36 places and the largest was 201. See
 [fastball velocity](../metrics/borrowed/fastball-velocity.md).
 
 **Within the season, perceived speed tracks whiffs slightly better.** On the
@@ -55,20 +59,21 @@ effective speed and +0.398 with mean release speed
 
 **Out of sample, it still does — by +0.017.** **Measured** on
 `statcast_2025.parquet` by `extension-release_measure.py`, splitting the
-season at the median game date of the cohort's pitches (2025-06-27): on 474
-pitchers with a first-half fastball carrying both speeds and a second-half
-pitch, first-half mean effective speed predicts second-half all-pitch
-swinging-strike rate at r = +0.407, and first-half release speed at +0.390, on
-the same fastballs (151,051 first-half fastballs, 300,606 second-half
-pitches).
+season at the median game date of the cohort's pitches (2025-06-27). Of that
+cohort, 474 pitchers had a first-half fastball with both speeds and a
+second-half pitch. First-half mean effective speed correlated with
+second-half all-pitch swinging-strike rate at r = +0.407, and first-half
+mean release speed at +0.390, using the same 151,051 first-half fastballs
+and 300,606 second-half pitches.
 
-**Extension's whole measured effect on whiffs is the perceived speed.** Its
-partial correlation with swinging strikes is +0.154 holding release speed and
-+0.031 holding effective speed — see [extension](../knowledge/pitching/extension.md).
-That is the strongest argument for the perceived reading: the radar one leaves
-a small, real piece of what the hitter faces on the table.
+**Effective speed accounts for nearly all of extension's measured association
+with swinging strikes.** In the same full-season cohort, the partial
+correlation is +0.154 at fixed release speed and +0.031 at fixed effective
+speed. That is the strongest argument for effective speed. Release speed
+omits a small part of what the hitter faces.
+[Extension](../knowledge/pitching/extension.md)
 
-## Why the answer is not yet yes
+## What the comparison leaves open
 
 - **+0.017 has no error bar.** Two correlations on the same 474 pitchers
   differ by less than two hundredths, and no uncertainty was measured. It
@@ -85,8 +90,8 @@ a small, real piece of what the hitter faces on the table.
 
 ## What would settle it
 
-- An uncertainty on the +0.017: a bootstrap over pitchers of the
-  difference between the two out-of-sample correlations.
+- Bootstrap over pitchers to estimate uncertainty in the +0.017 gap between
+  the out-of-sample correlations.
 - The same comparison across seasons, which needs seasons not cached here.
 - A count of tag changes: run the three velocity gates on both readings over
   the same pool and list the pitchers who move.
@@ -101,9 +106,9 @@ Only 2025 is local, so the cross-season check cannot run here. The rest can.
 - If the tags switch, should [whiffs above velocity](../metrics/ours/whiffs-above-velocity.md)
   residualise on effective speed too? Doing so would absorb extension's
   contribution into the expected rate.
-- Is effective speed itself measured as reliably as release speed? Both are
-  near-perfect for extension and release speed separately; the combination
-  has not been split.
+- Is effective speed as repeatable as release speed? Extension and release
+  speed each show near-perfect repeatability, but effective speed, which
+  combines them, has no split-half test here.
 
 ---
 

@@ -7,16 +7,22 @@ depends_on:
   - "[[reference/knowledge/pitching/spin-efficiency]]"
 tags:
   - question/pitching
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Can seam-shifted wake be separated from the spin-efficiency estimate?
 
-**Open.** The local Statcast columns show where break points in a different
-direction from the one implied by spin. They cannot tell how much of the
-break came from seam-shifted wake, the force from airflow shaped by the seams
-beyond the Magnus force from spin.
+**Open.** The local Statcast columns show when the direction of break differs
+from the direction implied by spin. They cannot measure how much break comes
+from seam-shifted wake, the force from airflow shaped by the seams, beyond
+the Magnus force from spin.
 
-## The stack beneath it
+## How the estimate is built and used
+
+These notes cover the concepts, the percentile calculation and the recorded
+inputs behind the estimate.
 
 | layer | note |
 |---|---|
@@ -44,7 +50,8 @@ was checked on four-seamers and curveballs from each throwing hand.
 **Measured** on `statcast_2025.parquet` by `spin_2025.py` on regular-season
 pitches with the Tokyo Series absent. Each row uses pitches of the given type
 and hand with a recorded axis, both break components present, and at least
-one nonzero break component. The spread is the width of the middle half.
+one nonzero break component. The interquartile width spans the middle half
+of the pitch deviations.
 
 | Pitch type | Throwing hand | n pitches | Median deviation | Interquartile width |
 |---|---|---:|---:|---:|
@@ -61,13 +68,14 @@ one nonzero break component. The spread is the width of the middle half.
 | Splitter (`FS`) | Left | 2,274 | −9.862° | 22.943° |
 | Splitter (`FS`) | Right | 20,770 | +20.121° | 21.519° |
 
-Each type has opposite median signs by hand. Even four-seamers have a handed
-offset, in the opposite direction from sinkers, changeups and splitters of
-the same hand. Sinkers have the widest pooled spread in the table. Pooling
+For every pitch type in the table, the median has opposite signs for left-
+and right-handers. Within each hand, four-seamers have the opposite sign
+from sinkers, changeups and splitters. Sinkers have the widest pooled spread
+in the table. Pooling
 mixes opposite directions, and the splitter median reflects a sample heavily
 weighted toward right-handers.
 
-## Why the answer is not yet yes
+## Axis deviation measures direction alone
 
 The physics estimate removes gravity and the acceleration along the flight
 direction, then treats the magnitude of the remaining acceleration as Magnus
@@ -76,18 +84,17 @@ The projected `spin_axis` is summarized separately from the estimate.
 [`spin_efficiency.py:193–219`](../../baseball_construction/modules/spin_efficiency.py#L193),
 [`spin_efficiency.py:325–326`](../../baseball_construction/modules/spin_efficiency.py#L325)
 
-The angle measures directional disagreement. Its sign gives the direction of
-that disagreement and its size gives the angle between the two directions.
+The sign shows which way observed break deviates from spin-implied break.
+The absolute value gives the size of that angle.
 A wake force aligned with the spin-implied direction can change the amount of
 break while leaving its direction unchanged. The same observed angle can also
 arise from many combinations of Magnus and wake forces. A repeatable offset
 would still leave the magnitude and cause of the residual to be established.
 
-Where the spin-based Savant leaderboard supplies a matching pitcher and pitch
-type, the build uses its measured active-spin share. Unmatched rows and
-failed leaderboard lookups fall back to the physics estimate. The leaderboard
-replaces the estimate for matched rows at the group level. The per-pitch
-break stays a sum of effects.
+When the spin-based Savant leaderboard has a matching pitcher and pitch
+type, the build substitutes its measured active-spin share for that group.
+Unmatched rows and failed lookups keep the physics estimate. Observed break
+on each pitch still combines the forces.
 [`spin_efficiency.py:70–72`](../../baseball_construction/modules/spin_efficiency.py#L70),
 [`spin_efficiency.py:350–353`](../../baseball_construction/modules/spin_efficiency.py#L350),
 [`spin_efficiency.py:502–513`](../../baseball_construction/modules/spin_efficiency.py#L502)

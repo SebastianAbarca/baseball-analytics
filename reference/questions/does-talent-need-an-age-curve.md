@@ -7,16 +7,20 @@ depends_on:
 tags:
   - question/hitting
   - question/pitching
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Does talent need an age curve?
 
-**Open.** That young and old players are systematically misestimated is a
-hunch. Would a player's age improve the estimate of current ability or the
-forecast of next season? The project describes the estimate in both ways
+**Open.** The hunch is that the estimate is systematically too high or too
+low for young and old players. Would a player's age improve the estimate of
+current ability or the forecast of next season? The project describes the
+estimate in both ways
 (`talent.py:2`, `fit_talent.py:5-11`).
 
-## The stack beneath it
+## The estimate, methods and related questions
 
 | layer | note |
 |---|---|
@@ -28,16 +32,17 @@ forecast of next season? The project describes the estimate in both ways
 
 `Spec` carries no age field (`talent.py:160-169`). `estimate_panel` uses
 counts through the estimate season, discounts older seasons, and shrinks the
-result toward that season's league rate (`talent.py:218-257`). The decay is
-shared by every player for a given metric, so it cannot give different
-weights to the same history based on the player's age. Velocity is outside
+result toward that season's league rate (`talent.py:218-257`). For a given
+metric, every player gets the same decay rule. Identical histories get the
+same weights at any age. Velocity is outside
 the talent specs (`talent.py:174-205`).
 
 The fitter chooses decay and shrinkage by next-season Pearson correlation
 after centering predictions and outcomes within each target season
-(`fit_talent.py:46-63`, `fit_talent.py:66-83`). Correlation can move when
-age-specific errors change the ordering or spread of estimates. The score
-alone gives no direction or size for bias within an age group.
+(`fit_talent.py:46-63`, `fit_talent.py:66-83`). Age-specific errors can
+change correlation by changing the ordering or spread of estimates.
+Correlation alone cannot show whether estimates run high or low for an age
+group, or by how much.
 
 ## Ages are local, but the measured pitches cover one season
 
@@ -61,8 +66,9 @@ in the 12 frozen `talent_counts_*.csv` files in `data/era` (2015–26).
 | Hitters | 9,835 | 2,824 | 1,978 |
 | Pitchers | 9,836 | 2,778 | 1,976 |
 
-Those repeated IDs include nonconsecutive seasons and have no volume floor.
-The eligible sample for a forecast test still needs to be counted.
+Repeated IDs can span nonconsecutive seasons, and the table applies no
+playing-time minimum. The forecast test still needs a count of eligible
+consecutive-season pairs.
 
 ## What would settle it
 
@@ -95,9 +101,9 @@ The eligible sample for a forecast test still needs to be counted.
   needs to derive age from the birth date at the chosen seasonal cutoff
   (`team_portrait.py:149-164`, `team_portrait.py:173-181`,
   `team_portrait.py:1134-1136`, `team_portrait.py:1414-1416`).
-- Next-season playing time selects who can enter the residual test. Report
-  how many players each age bucket loses to nonreturn or insufficient
-  volume, so the result describes the players it actually follows.
+- Players need enough next-season playing time to enter the residual test.
+  For each age group, report how many players fail to return or fall short
+  of the playing-time minimum, so readers know whom the test follows.
 
 ---
 

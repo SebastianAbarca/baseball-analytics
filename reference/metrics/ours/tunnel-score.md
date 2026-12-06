@@ -12,14 +12,18 @@ implemented_in:
   - "[[baseball_construction/modules/ingest.py]]"
   - "[[baseball_construction/modules/pitcher_traits.py]]"
   - "[[baseball_construction/modules/reliability.py]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Tunnel score
 
-Tunnel score compares how far apart consecutive pitches of different
-families are at the front of the plate with how far apart they are at a fixed
-decision plane. A higher score means more plate separation for the same
-average separation at that plane. The season rank drives `tunneler`.
+Tunnel score compares the average separation of consecutive pitches from
+different families at two points in flight. The first is a fixed decision
+plane, and the second is the front of the plate. At the same average
+separation at the decision plane, more plate separation raises the score.
+The season rank drives `tunneler`.
 [Movement columns](../../measurement/movement-columns.md)
 · [Tunneling](../../knowledge/pitching/tunneling.md)
 
@@ -33,7 +37,8 @@ the 50-foot plane where Statcast references the velocity components.
 (`tunneling.py:64–66`, `tunneling.py:96–105`, `tunneling.py:148–151`.)
 
 Starting at the tracked plate crossing, the code adds the fitted displacement
-from plate to tunnel. For either coordinate `q` (`x` or `z`), it computes
+from the plate back to the tunnel plane. For either coordinate `q` (`x` or
+`z`), it computes
 `q_tunnel = q_plate + vq0*(t_tunnel - t_plate) + 0.5*aq*(t_tunnel² - t_plate²)`.
 Taking the difference cancels the unknown position at the reference plane
 and keeps both locations on the same constant-acceleration fit.
@@ -41,7 +46,8 @@ and keeps both locations on the same constant-acceleration fit.
 
 ## Only consecutive pitches from different families enter the score
 
-Both pitches need a type and both coordinates at both planes. After dropping
+Each pitch needs a type and horizontal and vertical coordinates at each
+plane. After dropping
 rows with missing inputs, the builder sorts by pitcher, game, at-bat and
 pitch number, then compares each row with the preceding row. Pitcher, game
 and at-bat must match, and pitch numbers must differ by exactly one. A gap
@@ -104,8 +110,9 @@ itself uses pairs for eligibility and shrinkage.
 cross-family pairs in the local regular season. The script forms pairs first,
 then alternates each pitcher's pairs into two halves **in the order thrown**
 using each pair's second pitch (game date, game, at-bat, pitch number). Each
-row takes the first N pairs per half from pitchers who reach N in both halves.
-The mean of pair ratios uses the current pair locations and the same pairs.
+row uses the first N pairs from each half for pitchers with at least N in
+each half. Both formulas use the current model's locations and the same
+pairs.
 [Reliability](../../method/reliability.md)
 
 | Pairs per half | Pitchers | Pairs used | Ratio of means Pearson r | Spearman–Brown | Mean of pair ratios Pearson r | Spearman–Brown |
@@ -140,9 +147,10 @@ Pearson `r = 0.098096` with pitcher mean release height across 785 pitchers
 with at least 10 eligible pairs. The scores use 256,999 pairs. Each pitcher's
 height mean uses all available release heights, totaling 702,815 pitches.
 
-**Measured** on the same file and script, 38.879% changed `tunneler` status
-in the geometry and aggregation replay, holding the historical pairing rule
-fixed. The comparison uses 535 pitchers with both league scores, at least
+**Measured** on the same file with the same script, 38.879% of pitchers
+changed `tunneler` status when the replay updated the geometry and
+aggregation while keeping the old pairing rule. The comparison uses 535
+pitchers with both league scores, at least
 75 locally completed batters faced (168,408 in total), at least 300 total
 pitches and at least 150 `FF`, `SI` or `FT` with recorded release speed.
 
@@ -160,8 +168,8 @@ pitches and at least 150 `FF`, `SI` or `FT` with recorded release speed.
   `tunneling.py:301–309`.)
 - **A height check probes a specific failure.** Location and pair separation
   operate at different levels. The height replay tests their associations
-  with release height. The value of a high score for hitter decisions needs
-  a separate test with hitter outcomes.
+  with release height. The value of a high score for hitter
+  decisions needs a separate test with hitter outcomes.
   [What is it really measuring?](../../method/what-is-it-really-measuring.md)
 
 ---

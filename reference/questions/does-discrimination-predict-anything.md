@@ -7,22 +7,25 @@ depends_on:
   - "[[reference/metrics/borrowed/chase-rate]]"
 tags:
   - question/hitting
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Does discrimination predict anything beyond chase rate?
 
 **Open.** Early swing discrimination is associated with more walks later in
 the season. Holding early chase rate fixed largely erases that association.
-The remaining association with strikeout rate runs in the direction of more
-strikeouts.
+At the same early chase rate, more discrimination is associated with more
+strikeouts later in the season.
 
 [TODO](../../docs/TODO.md#5-questions-the-reference-notes-raised) asks whether
 discrimination predicts downstream outcomes. The existing validation tests
 whether discrimination separates swing decisions from overall aggression.
-The downstream question is whether the rate adds information about what a
-hitter does later, given what chase rate already tells us.
+The downstream question is whether discrimination adds information about
+later outcomes beyond what chase rate supplies.
 
-## The stack beneath it
+## The metrics, inputs and method behind the test
 
 | layer | note |
 |---|---|
@@ -35,15 +38,16 @@ The test subtracts observed chase rate from observed zone-swing rate, the
 raw-rate definition in `team_portrait.py:3441–3443`. In the dashboard,
 `zone hunter` prefers the within-season rank of the difference between the
 separately shrunk talent estimates. The raw-rate path is the fallback.
-See `talent.py:260–262`, `talent.py:328–331`, and `hitter_traits.py:228–233`
-and `hitter_traits.py:325–330`.
+(`talent.py:260–262`, `talent.py:328–331`, `hitter_traits.py:228–233`,
+`hitter_traits.py:325–330`.)
 
 ## Holding chase fixed largely erases the walk association
 
 **Measured** on `statcast_2025.parquet` by `slice5_2025.py` using 2,428 local
-regular-season games, with the Tokyo Series absent. Each game gets one vote
-in the median game date. The first half runs through June 27, 2025 inclusive
-(1,226 games), and the second half starts after that date (1,202 games).
+regular-season games, with the Tokyo Series absent. The study gives each game
+equal weight when finding the median game date. The first half runs through
+June 27, 2025 inclusive (1,226 games), and the second half starts after that
+date (1,202 games).
 
 First-half rates pool all pitch types, use canonical swings, and exclude
 missing Statcast zones. Second-half outcomes use completed plate appearances
@@ -53,7 +57,8 @@ walks in the PA denominator. Actual wOBA sums eligible `woba_value` and
 divides by the recorded `woba_denom`.
 
 Both cohorts require a positive second-half wOBA denominator for every
-batter. Early pitches are counted separately inside and outside the zone.
+batter. The table gives each cohort's minimum early pitch count on each side
+of the zone and its minimum late plate appearances.
 
 | Cohort | Early pitches per zone side | Late completed PA per batter | n batters | n early in-zone / out-of-zone pitches | n late PA / wOBA denominator |
 |---|---:|---:|---:|---:|---:|
@@ -79,9 +84,9 @@ The strikeout association stays positive under both sets of floors.
 
 ## A single split leaves the prediction question open
 
-- The lower floors change who qualifies within the same season and split.
-  Both cohorts require enough late playing time, so the correlations describe
-  hitters who cleared that threshold.
+- The lower floors admit more batters from the same season and date split.
+  In each cohort, the correlations apply to batters who met its late playing
+  time requirement.
 - The report provides no uncertainty intervals. The partial correlations
   leave the plausible size of the associations unresolved.
 - The results describe observed first-half rates. Whether the talent-based

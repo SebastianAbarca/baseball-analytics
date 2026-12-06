@@ -14,15 +14,18 @@ implemented_in:
   - "[[baseball_construction/modules/hitter_traits.py]]"
   - "[[baseball_construction/modules/pitcher_traits.py]]"
   - "[[baseball_construction/modules/team_portrait.py]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Talent estimate
 
-The talent estimate expresses a player's career to date as a rate in the
-season being described. It weights recent performance more heavily when the
-metric calls for decay and pulls thin samples toward that season's league
-rate. The estimate uses seasons through the one being described. The fitter
-tests how well it carries forward to the next season.
+The talent estimate uses a player's career through the season being described
+to estimate their rate for that season. It weights recent performance more
+heavily when the metric calls for decay and pulls thin samples toward that
+season's league rate. The fitter tests how well the estimate predicts the
+next season's rate.
 (`talent.py:218–227`, `talent.py:237–259`, `fit_talent.py:46–63`.)
 
 ## Each season contributes performance relative to its own league
@@ -62,9 +65,10 @@ numerator. (`talent.py:57–59`, `talent.py:80–97`, `talent.py:181–182`,
 
 **Measured** on `statcast_2025.parquet` by `slice5_2025.py`, across 711,897
 local regular-season pitch rows with the Tokyo Series games absent. The
-table counts rows by exact `description` among the canonical-only events.
+table counts rows by exact `description` where the canonical and talent
+swing or whiff definitions differ.
 
-| Canonical-only event | Talent counts affected | n pitch rows |
+| Event counted only by the canonical definition | Counts that differ | n pitch rows |
 |---|---|---:|
 | `hit_into_play_no_out` | Swings | 0 |
 | `hit_into_play_score` | Swings | 0 |
@@ -91,9 +95,9 @@ for manual transfer into the specs. (`fit_talent.py:13–14`,
 `talent_metrics` ranks as-of estimates across eligible player-seasons in
 the era pool, which can include seasons later than the one on the portrait.
 `talent_season_metrics` ranks selected hitter estimates within that season.
-Both pools use the current-season PA or BF floor for each player-season in
-the pool. The floor governs the comparison pool. A player below it can
-still receive a percentile from that pool. Portraits store the estimates
+Both comparison pools admit player-seasons that meet the applicable PA or BF
+floor in that player-season. Players below that floor can still receive a
+percentile against the qualified pool. Portraits store the estimates
 beside their ranks and carry `talent_n`, a separate decayed PA or BF count.
 (`talent.py:211–215`, `talent.py:263–264`, `talent.py:283–331`,
 `ingest.py:103–112`, `team_portrait.py:1201–1205`,
@@ -126,10 +130,10 @@ beside their ranks and carry `talent_n`, a separate decayed PA or BF count.
 
 ## Reliability
 
-The fit script reports next-season correlation. Centering and correlation
-leave uniform offsets and positive rescaling untested, so the report leaves
-calibration open. Separate vault checks test spec and rank contracts,
-whether loading later seasons changes an earlier absolute estimate, whether
+The fit script reports next-season correlation. Uniform offsets and positive
+rescaling leave this correlation unchanged, so the report leaves calibration
+open. Separate vault checks test the spec and rank contracts.
+They check whether later seasons change earlier absolute estimates, whether
 eligible portraits carry talent ranks, and whether those ranks agree in
 direction with observed ranks of the same stat. The rank-contract check
 also compares stored talent ranks with their paired absolute estimates.
