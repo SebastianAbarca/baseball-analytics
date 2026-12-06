@@ -628,8 +628,8 @@ definitions everywhere except `talent.py`, which keeps private `_SWING` and
 `_WHIFF` sets whose `_WHIFF` omits `foul_tip` (OPEN in [TODO](TODO.md) § 1). See
 [contact rate](../reference/metrics/borrowed/contact-rate.md) and
 [the description column](../reference/measurement/description-column.md).
-`foul_bunt` is in `SWING_EVENTS` only (it counts as contact, like a foul); `missed_bunt` and
-`bunt_foul_tip` are in all three sets, like `foul_tip`
+`foul_bunt` is in `SWING_EVENTS` only (it counts as contact, like a foul);
+`missed_bunt` and `bunt_foul_tip` are in all three sets, like `foul_tip`
 (`pitch_aggregates.py:47-60`). A per-swing rate is `whiff_per_swing` /
 `Whiff_pct`; a per-pitch rate is `swstr_pct`. The out-pitch floors stay on the
 per-pitch scale they were fitted on, so they did not move.
