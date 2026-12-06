@@ -228,7 +228,7 @@ def _write_strike_zone_table(seasons: list[int]) -> None:
     table = {}
     if STRIKE_ZONE_TABLE.exists():
         try:
-            table = json.loads(STRIKE_ZONE_TABLE.read_text())
+            table = json.loads(STRIKE_ZONE_TABLE.read_text(encoding="utf-8"))
         except Exception:
             table = {}
     for s in seasons:
@@ -628,7 +628,7 @@ def stage_portraits(seasons: list[int], jobs: int, dry: bool,
                 n += 1
                 continue
             try:
-                if not portrait_is_current(json.loads(p.read_text())):
+                if not portrait_is_current(json.loads(p.read_text(encoding="utf-8"))):
                     n += 1
             except Exception:
                 n += 1
@@ -691,7 +691,7 @@ def stage_portraits(seasons: list[int], jobs: int, dry: bool,
         for team in MLB_TEAMS:
             p = PORTRAIT_DIR / f"{team}_{s}.json"
             try:
-                if not p.exists() or not portrait_is_current(json.loads(p.read_text())):
+                if not p.exists() or not portrait_is_current(json.loads(p.read_text(encoding="utf-8"))):
                     still += 1
             except Exception:
                 still += 1
@@ -852,4 +852,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # A Windows console is cp1252; logs carry arrows and dashes.
+    for _s in (sys.stdout, sys.stderr):
+        _s.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())

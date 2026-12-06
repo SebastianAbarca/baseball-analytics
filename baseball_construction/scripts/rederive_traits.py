@@ -212,7 +212,7 @@ def main(season: int, dry_run: bool) -> None:
     current_data = tp.data_fingerprint(season)
 
     for f in files:
-        portrait = json.loads(f.read_text())
+        portrait = json.loads(f.read_text(encoding="utf-8"))
         # Replaying tags re-stamps the portrait current. That is only true if
         # its FEATURES are: stamping current provenance on gate inputs computed
         # from older data or code turned stale portraits "current" untouched.
@@ -251,6 +251,9 @@ def main(season: int, dry_run: bool) -> None:
 
 
 if __name__ == "__main__":
+    # A Windows console is cp1252; logs carry arrows and dashes.
+    for _s in (sys.stdout, sys.stderr):
+        _s.reconfigure(encoding="utf-8", errors="replace")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("season", nargs="?", type=int)

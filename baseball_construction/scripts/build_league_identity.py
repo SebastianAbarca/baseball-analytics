@@ -259,7 +259,7 @@ def main(season: int, force: bool = False) -> int:
 
         if cp.exists():
             try:
-                cached = json.loads(cp.read_text())
+                cached = json.loads(cp.read_text(encoding="utf-8"))
                 # Schema AND build fingerprint — a portrait can carry the
                 # current schema and still have been built against different
                 # pools or gates, which is exactly how 31 stale portraits and
@@ -323,5 +323,8 @@ def main(season: int, force: bool = False) -> int:
 
 
 if __name__ == "__main__":
+    # A Windows console is cp1252; logs carry arrows and dashes.
+    for _s in (sys.stdout, sys.stderr):
+        _s.reconfigure(encoding="utf-8", errors="replace")
     season = int(sys.argv[1]) if len(sys.argv) > 1 else 2023
     main(season)

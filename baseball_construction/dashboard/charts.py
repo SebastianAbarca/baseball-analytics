@@ -615,7 +615,7 @@ def _strike_zone_table() -> dict:
         try:
             import json
             _STRIKE_ZONE_TABLE_CACHE = json.loads(
-                (_HERE / "strike_zones.json").read_text())
+                (_HERE / "strike_zones.json").read_text(encoding="utf-8"))
         except Exception:
             _STRIKE_ZONE_TABLE_CACHE = {}
     return _STRIKE_ZONE_TABLE_CACHE

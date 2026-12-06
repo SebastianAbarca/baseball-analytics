@@ -238,7 +238,7 @@ def tag_footer() -> html.Div:
     """
     try:
         data = json.loads(
-            (Path(__file__).resolve().parent / "tag_reference.json").read_text())
+            (Path(__file__).resolve().parent / "tag_reference.json").read_text(encoding="utf-8"))
     except Exception:
         return html.Div()
 
