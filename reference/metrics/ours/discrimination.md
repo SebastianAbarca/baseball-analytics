@@ -91,7 +91,7 @@ pitches on each side per half:
 |---|---|---|
 | discrimination | **+0.564** | **+0.722** |
 
-Against contact rate's +0.862 (376 batters) and chase rate's +0.796 (368),
+Compare contact rate's +0.862 (376 batters) and chase rate's +0.796 (368),
 same split. Differencing buys
 independence from aggression and pays for it in noise, because the errors of
 both terms survive the subtraction. A single season's value is a weak signal.

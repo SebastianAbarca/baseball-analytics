@@ -90,7 +90,7 @@ which also count `missed_bunt` and `bunt_foul_tip`, give +0.862 on the same
 376 — the figure [zone-swing rate](zone-swing-rate.md) quotes. Whichever
 design, the claim is unchanged: high.
 
-That is high, and it is the reason contact rate is usable as a *positive
+That repeatability is why contact rate is usable as a *positive
 control* when testing whether some other hitter property carries signal. In the
 velocity-gap work it was the control that proved the design had power while the
 gap itself came back at ~0; the linked question prints +0.073 / +0.136 (SB)

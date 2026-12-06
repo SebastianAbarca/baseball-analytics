@@ -71,8 +71,8 @@ in [swing decisions](../../knowledge/hitting/swing-decisions.md).
 | `free swinger` | chase percentile **≥ 85.0** |
 | `aggressive` | chase ≥ 60th **and** first-pitch swing ≥ 65th |
 
-Both of the first two read **chase alone**. The earlier composite was 60% walk
-rate, and walk rate is a result rather than a decision; mixing them made
+`patient` and `free swinger` read **chase alone**. The earlier composite was 60%
+walk rate, and walk rate is a result rather than a decision; mixing them made
 `free swinger` fire on 30% of the league and 60% of high-K hitters, despite
 chase and strikeout rate being uncorrelated at +0.02. It also feeds
 [discrimination](../ours/discrimination.md) as the subtracted term.

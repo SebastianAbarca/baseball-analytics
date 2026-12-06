@@ -47,7 +47,7 @@ is still not repeatable, so the reading below survives; the +0.073 itself is
 unverified.
 
 So contact is highly repeatable at 150 swings per half, and the velocity gap is
-not repeatable at all. The second line is what makes the first one useful: the
+not repeatable at all. The second row is what makes the first one useful: the
 design detects real variation when there is real variation, so a flat result
 from it means the thing is flat rather than the method being weak.
 

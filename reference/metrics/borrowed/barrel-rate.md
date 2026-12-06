@@ -95,7 +95,7 @@ three lines apart in `pitch_aggregates.py` and measure different things:
 | barrel | Statcast code 6 | **8.6%** |
 
 Hard-hit at 95 mph is MLB's own definition and the constant in the code is
-right. Hard-hit is five times as common and worth a quarter as much:
+right. Hard-hit is five times as common and worth little over a third as much:
 
 | | n | xwOBA |
 |---|---|---|
@@ -129,7 +129,7 @@ The capped rows match what this note first printed (+0.444, +0.664) to within
 0.011. The uncapped row does not: the note printed +0.766, and 2025 gives
 +0.702. Split by odd/even `pitch_number` instead, the three rows are +0.719,
 +0.557 and +0.684 — the design moves a rate this rare by up to 0.11 at 50 per
-half, which is why each note names its own; see
+half, which is why each note names its own split design; see
 [reliability](../../method/reliability.md).
 
 Barrel rate is a rate on a rare event — 8.6% — so it needs volume before it
@@ -145,7 +145,7 @@ behind the swing that produced it: see
   have `launch_speed_angle` set with `bb_type` null, so the gate is redundant
   today and the numerator is clean. But 111,178 rows outside the batted-ball
   filter carry `launch_speed`: 111,171 are fouls and 7 are `hit_into_play`
-  without `bb_type`. That is why `_hard` needs its gate — so `_barrel` is
+  without `bb_type`. That is why `_hard` needs its gate, and `_barrel` is
   correct only because Statcast withholds the code on fouls. It depends on
   someone else's behaviour rather than on this project's own filter.
 - **The 8.1% in the code comment is a 2023 figure** (10,035 barrels over

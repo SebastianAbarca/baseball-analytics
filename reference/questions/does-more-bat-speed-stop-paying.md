@@ -32,10 +32,10 @@ the overtuned strategy this question is about.
 
 ## What is measured
 
-Through the top of the league, **it has not arrived yet.** **Measured** on
-`statcast_2025.parquet`, by decile of mean tracked bat speed, 476 batters with
-150+ swings and 50+ classified batted balls (47–48 per decile, unweighted
-batter means):
+Through the top of the league, **the break-even has not arrived yet.**
+**Measured** on `statcast_2025.parquet`, by decile of mean tracked bat speed,
+476 batters with 150+ swings and 50+ classified batted balls (47–48 per decile,
+unweighted batter means):
 
 | decile | bat speed | contact | barrel | xwOBAcon |
 |---|---|---|---|---|

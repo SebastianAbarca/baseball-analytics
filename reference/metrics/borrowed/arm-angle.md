@@ -43,11 +43,11 @@ with no pitch-type filter. The pool floor is
 compares against is `n_pitches`, the non-null **`release_extension`** readings,
 not the angle readings. The angle mean skips its own nulls.
 
-That is deliberate. The comment at `pitcher_traits.py:51-54` records that
-Statcast supplies `arm_angle` only from 2020, and that the pool used to drop
-any pitcher without one, leaving 2015–19 with no mechanics pool at all.
-Pitchers now qualify on release data, and the slot tags are simply blank where
-the angle is missing.
+Qualifying on extension is deliberate. The comment at `pitcher_traits.py:51-54`
+records that Statcast supplies `arm_angle` only from 2020, and that the pool
+used to drop any pitcher without one, leaving 2015–19 with no mechanics pool at
+all. Pitchers now qualify on release data, and the slot tags are simply blank
+where the angle is missing.
 
 Whether averaging over the whole arsenal moves the slot ranking the way it
 moves the velocity ranking has not been measured.
