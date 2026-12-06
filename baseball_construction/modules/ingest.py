@@ -543,9 +543,13 @@ _SC_REPLACEMENTS_BATTING: dict[str, str] = {
     "xwoba_sc":        "xwoba",
     "xba_sc":          "xba",
 }
+# Include k_percent/bb_percent/xiso/xobp/xslg too: _bref_savant_*_merge
+# drops them in favour of BRef, and Savant-only fallbacks must also strip
+# them so team_portrait cannot map 1–100 percentile ranks as raw rates.
 _SAVANT_PERCENTILE_BATTING = [
     "exit_velocity", "hard_hit_percent", "brl_percent", "whiff_percent",
     "chase_percent", "xwoba", "xba",
+    "k_percent", "bb_percent", "xiso", "xobp", "xslg",
 ]
 
 _SC_REPLACEMENTS_PITCHING: dict[str, str] = {
@@ -557,6 +561,7 @@ _SC_REPLACEMENTS_PITCHING: dict[str, str] = {
 }
 _SAVANT_PERCENTILE_PITCHING = [
     "hard_hit_percent", "brl_percent", "whiff_percent", "fb_velocity", "xwoba",
+    "k_percent", "bb_percent",
 ]
 
 # Statcast sprint speed is a running metric, not a pitch measurement, so it
@@ -594,6 +599,39 @@ def _sanitize_sprint_speed(df: pd.DataFrame) -> pd.DataFrame:
                     "(percentile contamination)",
                     int(bad.sum()), SPRINT_SPEED_MIN_FTS, SPRINT_SPEED_MAX_FTS)
     df["sprint_speed"] = ss.where(~bad)
+    return df
+
+
+def _attach_sc_rates(df: pd.DataFrame, season: int, side: str,
+                     strict: bool = False) -> pd.DataFrame:
+    """Merge pitch-level Statcast rates and strip Savant percentile ranks.
+
+    Even when pitch aggregation fails in non-strict mode (or on a Savant-only
+    fallback), the percentile columns are still dropped so 1–100 ranks can
+    never leak downstream as rates.
+    """
+    is_bat = side == "batting"
+    drop_cols = _SAVANT_PERCENTILE_BATTING if is_bat else _SAVANT_PERCENTILE_PITCHING
+    replacements = _SC_REPLACEMENTS_BATTING if is_bat else _SC_REPLACEMENTS_PITCHING
+    probe_col = "gb_pct" if is_bat else "zone_pct"
+    try:
+        from pitch_aggregates import compute_pitch_aggregates
+        bat_agg, pit_agg = compute_pitch_aggregates(season)
+        agg = bat_agg if is_bat else pit_agg
+        df = df.merge(agg, on="key_mlbam", how="left")
+        log.info("Pitch agg (%s) merged — %d / %d rows have %s",
+                 side, df[probe_col].notna().sum(), len(df), probe_col)
+    except Exception as exc:
+        # strict (the database seed): these aggregates also swap Savant's
+        # percentile columns for true rates, so carrying on without them
+        # leaves those metrics missing rather than writing wrong units.
+        if strict:
+            raise
+        log.warning("Pitch aggregates (%s) unavailable: %s", side, exc)
+
+    df = _apply_sc_replacements(df, drop_cols, replacements, side)
+    if is_bat:
+        df = _sanitize_sprint_speed(df)
     return df
 
 
@@ -699,24 +737,7 @@ def _bref_savant_batting_merge(season: int, min_pa: int = 100,
     df = bref.merge(savant, on="key_mlbam", how="left")
     df["join_source"] = "bref_savant"
 
-    # Merge Statcast pitch aggregates (gb_pct, fps_pct, pitches_per_pa)
-    try:
-        from pitch_aggregates import compute_pitch_aggregates
-        batter_agg, _ = compute_pitch_aggregates(season)
-        df = df.merge(batter_agg, on="key_mlbam", how="left")
-        log.info("Pitch agg (batting) merged — %d / %d rows have gb_pct",
-                 df["gb_pct"].notna().sum(), len(df))
-        df = _apply_sc_replacements(df, _SAVANT_PERCENTILE_BATTING,
-                                    _SC_REPLACEMENTS_BATTING, "batting")
-    except Exception as exc:
-        # strict (the database seed): these aggregates also swap Savant's
-        # percentile columns for true rates, so carrying on without them
-        # writes percentiles where rates belong — the unit bug, re-introduced.
-        if strict:
-            raise
-        log.warning("Pitch aggregates (batting) unavailable: %s", exc)
-
-    df = _sanitize_sprint_speed(df)
+    df = _attach_sc_rates(df, season, "batting", strict=strict)
 
     log.info("BRef+Savant batting %d — %d rows after merge", season, len(df))
     return df
@@ -769,22 +790,34 @@ def _bref_savant_pitching_merge(season: int, min_pa: int = 30,
     df = bref.merge(savant, on="key_mlbam", how="left")
     df["join_source"] = "bref_savant"
 
-    # Merge Statcast pitch aggregates (gb_pct, zone_pct, csw_pct, pitches_per_bf)
-    try:
-        from pitch_aggregates import compute_pitch_aggregates
-        _, pitcher_agg = compute_pitch_aggregates(season)
-        df = df.merge(pitcher_agg, on="key_mlbam", how="left")
-        log.info("Pitch agg (pitching) merged — %d / %d rows have zone_pct",
-                 df["zone_pct"].notna().sum(), len(df))
-        df = _apply_sc_replacements(df, _SAVANT_PERCENTILE_PITCHING,
-                                    _SC_REPLACEMENTS_PITCHING, "pitching")
-    except Exception as exc:
-        if strict:          # see the batting merge
-            raise
-        log.warning("Pitch aggregates (pitching) unavailable: %s", exc)
+    df = _attach_sc_rates(df, season, "pitching", strict=strict)
 
     log.info("BRef+Savant pitching %d — %d rows after merge", season, len(df))
     return df
+
+
+# Season aggregates written before every fallback path stripped Savant's 1-100
+# percentile ranks may hold ranks under rate names, and nothing in the file
+# says which path wrote it. Each cache is stamped on save; an unstamped or
+# older one is re-pulled rather than trusted. Bump when that cleanup changes.
+AGG_CACHE_VERSION = 1
+
+
+def _cached_aggregate(cache: Path, label: str) -> Optional[pd.DataFrame]:
+    if not cache.exists():
+        return None
+    df = pd.read_csv(cache, low_memory=False)
+    if ("agg_cache_version" in df.columns
+            and (df["agg_cache_version"] == AGG_CACHE_VERSION).all()):
+        log.info("Loading %s from cache", label)
+        return df.drop(columns="agg_cache_version")
+    log.info("%s cache predates rank-safe fallbacks — re-pulling", label)
+    return None
+
+
+def _save_aggregate(df: pd.DataFrame, cache: Path) -> None:
+    df.assign(agg_cache_version=AGG_CACHE_VERSION).to_csv(cache, index=False)
+    log.info("Saved %d rows to %s", len(df), cache)
 
 
 def pull_fg_batting(season: int, qual: int = 100) -> pd.DataFrame:
@@ -799,9 +832,9 @@ def pull_fg_batting(season: int, qual: int = 100) -> pd.DataFrame:
     Caches to data/processed/fg_batting_{season}.csv.
     """
     cache = PROCESSED_DIR / f"fg_batting_{season}.csv"
-    if cache.exists():
-        log.info("Loading fg_batting_%d from cache", season)
-        return pd.read_csv(cache, low_memory=False)
+    hit = _cached_aggregate(cache, f"fg_batting_{season}")
+    if hit is not None:
+        return hit
 
     # ── 1. Try FanGraphs ─────────────────────────────────────────────────────
     try:
@@ -816,11 +849,13 @@ def pull_fg_batting(season: int, qual: int = 100) -> pd.DataFrame:
         except Exception as e2:
             log.warning("BRef batting unavailable (%s) — falling back to Savant only", e2)
             # ── 3. Savant alone ───────────────────────────────────────────────
-            df = _savant_batting_aggregate(season, min_pa=qual)
+            df = _attach_sc_rates(
+                _savant_batting_aggregate(season, min_pa=qual),
+                season, "batting", strict=False,
+            )
             log.info("Savant batting %d — %d rows", season, len(df))
 
-    df.to_csv(cache, index=False)
-    log.info("Saved %d rows to %s", len(df), cache)
+    _save_aggregate(df, cache)
     return df
 
 
@@ -836,9 +871,9 @@ def pull_fg_pitching(season: int, qual: int = 30) -> pd.DataFrame:
     Caches to data/processed/fg_pitching_{season}.csv.
     """
     cache = PROCESSED_DIR / f"fg_pitching_{season}.csv"
-    if cache.exists():
-        log.info("Loading fg_pitching_%d from cache", season)
-        return pd.read_csv(cache, low_memory=False)
+    hit = _cached_aggregate(cache, f"fg_pitching_{season}")
+    if hit is not None:
+        return hit
 
     # ── 1. Try FanGraphs ─────────────────────────────────────────────────────
     try:
@@ -853,11 +888,13 @@ def pull_fg_pitching(season: int, qual: int = 30) -> pd.DataFrame:
         except Exception as e2:
             log.warning("BRef pitching unavailable (%s) — falling back to Savant only", e2)
             # ── 3. Savant alone ───────────────────────────────────────────────
-            df = _savant_pitching_aggregate(season, min_pa=qual)
+            df = _attach_sc_rates(
+                _savant_pitching_aggregate(season, min_pa=qual),
+                season, "pitching", strict=False,
+            )
             log.info("Savant pitching %d — %d rows", season, len(df))
 
-    df.to_csv(cache, index=False)
-    log.info("Saved %d rows to %s", len(df), cache)
+    _save_aggregate(df, cache)
     return df
 
 

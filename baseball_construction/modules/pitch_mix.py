@@ -17,6 +17,7 @@ Two outputs:
 from __future__ import annotations
 
 import logging
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -29,7 +30,12 @@ log = logging.getLogger(__name__)
 # Paths / constants
 # ---------------------------------------------------------------------------
 
-_HERE = Path(__file__).parent
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+from pitch_aggregates import CSW_EVENTS, SWING_EVENTS, WHIFF_EVENTS, cached_if_current  # noqa: E402
+
 PROCESSED_DIR = _HERE / "processed"
 PROCESSED_DIR.mkdir(exist_ok=True)
 
@@ -135,7 +141,6 @@ def build_pitch_mix(season: int, force: bool = False,
         swstr_pct, whiff_per_swing, gb_pct, csw_pct, swing_pct
     """
     cache = _cache_path(season)
-    from pitch_aggregates import cached_if_current
     hit = None if force else cached_if_current(cache, PITCH_MIX_METHOD_VERSION)
     if hit is not None:
         log.info("pitch_mix %d: loading from cache", season)
@@ -149,7 +154,6 @@ def build_pitch_mix(season: int, force: bool = False,
     sc = sc[sc["pitch_type"].notna() & (sc["pitch_type"] != "")]
 
     # Swing / whiff / CSW flags per pitch, from the shared definitions.
-    from pitch_aggregates import CSW_EVENTS, SWING_EVENTS, WHIFF_EVENTS
     sc["is_swing"]          = sc["description"].isin(SWING_EVENTS)
     sc["is_whiff"]          = sc["description"].isin(WHIFF_EVENTS)
     sc["is_csw"]            = sc["description"].isin(CSW_EVENTS)
@@ -230,12 +234,7 @@ def load_pitch_mix(season: int) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 # First-pitch outcomes that count as a strike (called, swung at, or in play)
-def _fps_strike_descriptions() -> frozenset[str]:
-    from pitch_aggregates import CSW_EVENTS, SWING_EVENTS
-    return CSW_EVENTS | SWING_EVENTS
-
-
-_FPS_STRIKE_DESCRIPTIONS = _fps_strike_descriptions()
+_FPS_STRIKE_DESCRIPTIONS = CSW_EVENTS | SWING_EVENTS
 
 # Minimum first pitches (≈ PAs) for a stable first-pitch-strike rate
 _MIN_FIRST_PITCHES = 50
@@ -273,7 +272,6 @@ def load_league_plate_discipline(
     metrics (TunnelScore_pct, …).
     """
     cache = PROCESSED_DIR / f"plate_discipline_league_{season}.parquet"
-    from pitch_aggregates import cached_if_current
     hit = None if force else cached_if_current(cache, PLATE_DISCIPLINE_METHOD_VERSION)
     if hit is not None:
         log.info("plate_discipline_league %d: loading from cache", season)
@@ -287,7 +285,6 @@ def load_league_plate_discipline(
                    "release_speed", "pitch_type"]].copy()
 
     # ── SwStr% over all pitches ────────────────────────────────────────────
-    from pitch_aggregates import SWING_EVENTS, WHIFF_EVENTS
     sc["_is_whiff"] = sc["description"].isin(WHIFF_EVENTS)
     sc["_is_called"] = sc["description"].eq("called_strike")
     sc["_is_swing"] = sc["description"].isin(SWING_EVENTS)

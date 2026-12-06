@@ -38,6 +38,7 @@ season in progress — computes identical estimates.
 from __future__ import annotations
 
 import logging
+import sys
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -45,6 +46,12 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+from pitch_aggregates import CSW_EVENTS, SWING_EVENTS, WHIFF_EVENTS  # noqa: E402
 
 log = logging.getLogger(__name__)
 
@@ -54,9 +61,6 @@ TALENT_METHOD_VERSION = 1
 # Counts — one row per (side, player) per season
 # ---------------------------------------------------------------------------
 
-_SWING = {"swinging_strike", "swinging_strike_blocked", "foul", "foul_tip", "hit_into_play",
-          "foul_bunt", "missed_bunt", "bunt_foul_tip"}
-_WHIFF = {"swinging_strike", "swinging_strike_blocked", "missed_bunt"}
 _K = {"strikeout", "strikeout_double_play"}
 _NOT_AB = {"walk", "intent_walk", "hit_by_pitch", "sac_fly", "sac_bunt", "sac_fly_double_play",
            "sac_bunt_double_play", "catcher_interf", "truncated_pa"}
@@ -78,7 +82,7 @@ def season_counts(statcast: pd.DataFrame) -> pd.DataFrame:
         d = d[d["game_type"] == "R"]
     d = d.reset_index(drop=True)
     desc, ev = d["description"], d["events"]
-    swing, whiff = desc.isin(_SWING), desc.isin(_WHIFF)
+    swing, whiff = desc.isin(SWING_EVENTS), desc.isin(WHIFF_EVENTS)
     inz, outz = d["zone"].between(1, 9), d["zone"].between(11, 14)
     bbe = d["launch_speed"].notna() & (desc == "hit_into_play")
     pa = ev.notna() & (ev != "truncated_pa")
@@ -94,7 +98,7 @@ def season_counts(statcast: pd.DataFrame) -> pd.DataFrame:
         "swing": swing, "whiff": whiff, "inz": inz, "outz": outz,
         "oswing": swing & outz, "zswing": swing & inz,
         "fp": d["pitch_number"] == 1, "fp_swing": swing & (d["pitch_number"] == 1),
-        "csw": whiff | (desc == "called_strike"),
+        "csw": desc.isin(CSW_EVENTS),
         "bip": d["bb_type"].notna(), "gb": d["bb_type"] == "ground_ball",
         "fb": d["bb_type"] == "fly_ball", "xb": ev.isin({"double", "triple"}),
         "hr": ev == "home_run", "bbe": bbe, "hard": bbe & (d["launch_speed"] >= 95),
@@ -123,6 +127,20 @@ def counts_path(season: int) -> Path:
     return PROCESSED_DIR / f"talent_counts_{season}.csv"
 
 
+# Counts written before talent took the shared outcome sets counted a foul tip
+# as contact. The file records the method that built it; an older or unstamped
+# one is rebuilt rather than reused. Bump when season_counts changes.
+COUNTS_METHOD_VERSION = 2
+
+
+def counts_current(path: Path) -> bool:
+    """Whether the counts at `path` exist and were built by the current method."""
+    if not path.exists():
+        return False
+    v = pd.read_csv(path, usecols=lambda c: c == "method_version")
+    return "method_version" in v.columns and bool((v["method_version"] == COUNTS_METHOD_VERSION).all())
+
+
 def build_counts(season: int, statcast: Optional[pd.DataFrame] = None,
                  force: bool = False) -> pd.DataFrame:
     """Write (or reuse) one season's counts. refresh.stage_league calls this
@@ -130,14 +148,14 @@ def build_counts(season: int, statcast: Optional[pd.DataFrame] = None,
     file is a fingerprinted pool root, and creating it mid-build would move
     the fingerprint under a running rebuild."""
     path = counts_path(season)
-    if path.exists() and not force:
-        return pd.read_csv(path)
+    if not force and counts_current(path):
+        return pd.read_csv(path).drop(columns="method_version")
     if statcast is None:
         from ingest import pull_statcast_season
         statcast = pull_statcast_season(season, top_up=False)
     c = season_counts(statcast)
     path.parent.mkdir(parents=True, exist_ok=True)
-    c.to_csv(path, index=False)
+    c.assign(method_version=COUNTS_METHOD_VERSION).to_csv(path, index=False)
     log.info("talent counts %d: %d hitters, %d pitchers", season,
              (c.side == "H").sum(), (c.side == "P").sum())
     return c
@@ -149,7 +167,8 @@ def load_counts(seasons) -> pd.DataFrame:
     for s in sorted(seasons):
         p = counts_path(s)
         if p.exists():
-            frames.append(pd.read_csv(p).assign(season=int(s)))
+            frames.append(pd.read_csv(p).drop(columns="method_version", errors="ignore")
+                          .assign(season=int(s)))
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
