@@ -464,7 +464,7 @@ def stage_league(seasons: list[int], changed: list[int], force: bool, dry: bool,
     ("spin_league" for --force-spin). Returns the number of caches rebuilt.
     """
     from ingest import pull_statcast_season
-    from talent import build_counts, counts_path
+    from talent import build_counts, counts_current, counts_path
     from team_portrait import cross_team_path
 
     done = 0
@@ -483,7 +483,7 @@ def stage_league(seasons: list[int], changed: list[int], force: bool, dry: bool,
         # The talent counts are a CSV pool root (fingerprinted, frozen in
         # data/era), not a parquet league cache, but move with Statcast too.
         cp = counts_path(s)
-        counts_stale = (force or s in changed or not cp.exists()
+        counts_stale = (force or s in changed or not counts_current(cp)
                         or sc.stat().st_mtime > cp.stat().st_mtime)
         if not stale and not counts_stale:
             continue
