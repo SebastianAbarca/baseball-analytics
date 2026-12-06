@@ -128,7 +128,7 @@ Correlation with xwOBA per plate appearance, on the per-PA sample above:
 
 Contact's raw correlation with value is essentially zero, and conditioning on
 bat speed recovers +0.371 — the same disappearance
-[contact](contact.md) records at +0.002 against its own value measure. The
+[contact](contact.md) records at +0.007 against its own value measure. The
 confound is bat speed and it eats the entire signal in both directions: bat
 speed's own figure *rises* once contact is held fixed.
 

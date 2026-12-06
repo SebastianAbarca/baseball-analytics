@@ -17,7 +17,7 @@ vault is of the content. `ready-for-human` means a machine editorial
 pass is finished and a person should now read the note. It is not an
 approval.
 
-**68 notes. 35 marked `ready-for-human`.**
+**68 notes. 36 marked `ready-for-human`.**
 Layered notes by confidence: hunch 1, measured 50.
 
 Not covered: the repo and code READMEs, the generated `TAGS.md` and
@@ -39,7 +39,7 @@ the dated reviews, which carry no frontmatter by design.
 | [reference/knowledge/hitting/README.md](../reference/knowledge/hitting/README.md) | index | — | ready-for-human | 2026-12-05 | 89 |
 | [reference/knowledge/hitting/attack-angle.md](../reference/knowledge/hitting/attack-angle.md) | knowledge | measured | ready-for-human | 2026-12-05 | 130 |
 | [reference/knowledge/hitting/bat-speed.md](../reference/knowledge/hitting/bat-speed.md) | knowledge | measured | — | 2026-12-05 | 206 |
-| [reference/knowledge/hitting/contact.md](../reference/knowledge/hitting/contact.md) | knowledge | measured | — | 2026-12-05 | 152 |
+| [reference/knowledge/hitting/contact.md](../reference/knowledge/hitting/contact.md) | knowledge | measured | — | 2026-12-05 | 156 |
 | [reference/knowledge/hitting/damage.md](../reference/knowledge/hitting/damage.md) | knowledge | measured | — | 2026-12-05 | 165 |
 | [reference/knowledge/hitting/swing-decisions.md](../reference/knowledge/hitting/swing-decisions.md) | knowledge | measured | ready-for-human | 2026-12-05 | 112 |
 | [reference/knowledge/hitting/swing-frontier.md](../reference/knowledge/hitting/swing-frontier.md) | knowledge | measured | — | 2026-12-05 | 252 |
@@ -62,15 +62,15 @@ the dated reviews, which carry no frontmatter by design.
 | [reference/measurement/swing-columns.md](../reference/measurement/swing-columns.md) | measurement | measured | — | 2026-12-05 | 168 |
 | [reference/measurement/velocity-columns.md](../reference/measurement/velocity-columns.md) | measurement | measured | — | 2026-12-05 | 139 |
 | [reference/measurement/zone-columns.md](../reference/measurement/zone-columns.md) | measurement | measured | ready-for-human | 2026-12-05 | 113 |
-| [reference/method/conditioning.md](../reference/method/conditioning.md) | method | measured | — | 2026-12-05 | 223 |
-| [reference/method/denominator-choice.md](../reference/method/denominator-choice.md) | method | measured | — | 2026-12-05 | 91 |
+| [reference/method/conditioning.md](../reference/method/conditioning.md) | method | measured | — | 2026-12-05 | 225 |
+| [reference/method/denominator-choice.md](../reference/method/denominator-choice.md) | method | measured | ready-for-human | 2026-12-05 | 98 |
 | [reference/method/reliability.md](../reference/method/reliability.md) | method | measured | — | 2026-12-05 | 214 |
 | [reference/method/survivorship.md](../reference/method/survivorship.md) | method | measured | ready-for-human | 2026-12-05 | 78 |
 | [reference/method/what-is-it-really-measuring.md](../reference/method/what-is-it-really-measuring.md) | method | measured | ready-for-human | 2026-12-05 | 95 |
 | [reference/metrics/borrowed/arm-angle.md](../reference/metrics/borrowed/arm-angle.md) | metric | measured | — | 2026-12-05 | 247 |
 | [reference/metrics/borrowed/barrel-rate.md](../reference/metrics/borrowed/barrel-rate.md) | metric | measured | — | 2026-12-05 | 178 |
 | [reference/metrics/borrowed/chase-rate.md](../reference/metrics/borrowed/chase-rate.md) | metric | measured | — | 2026-12-05 | 117 |
-| [reference/metrics/borrowed/contact-rate.md](../reference/metrics/borrowed/contact-rate.md) | metric | measured | — | 2026-12-05 | 140 |
+| [reference/metrics/borrowed/contact-rate.md](../reference/metrics/borrowed/contact-rate.md) | metric | measured | — | 2026-12-05 | 146 |
 | [reference/metrics/borrowed/csw-rate.md](../reference/metrics/borrowed/csw-rate.md) | metric | measured | — | 2026-12-05 | 149 |
 | [reference/metrics/borrowed/fastball-velocity.md](../reference/metrics/borrowed/fastball-velocity.md) | metric | measured | — | 2026-12-05 | 137 |
 | [reference/metrics/borrowed/release-extension.md](../reference/metrics/borrowed/release-extension.md) | metric | measured | ready-for-human | 2026-12-05 | 216 |

@@ -68,7 +68,8 @@ An earlier version of this note said bat tracking was exact and was wrong.
 Bat tracking is also unavailable for older seasons.
 
 The value results below (the +0.002 and the terciles) reproduce with the
-tracked-swing filter; the reliability pair is given under both filters.
+tracked-swing filter and this note's whiff set; the reliability pair is given
+under both filters.
 
 ## Reliability
 
@@ -84,7 +85,10 @@ date, game, at-bat, pitch number), as in
 
 This note first printed +0.852 / +0.920, within 0.01 of both rows. The odd/even
 `pitch_number` split gives +0.869 on 371 batters tracked and +0.864 on 376 by
-description; whichever design, the claim is unchanged: high.
+description, both on this note's whiff set. The canonical `WHIFF_EVENTS`,
+which also count `missed_bunt` and `bunt_foul_tip`, give +0.862 on the same
+376 — the figure [zone-swing rate](zone-swing-rate.md) quotes. Whichever
+design, the claim is unchanged: high.
 
 That is high, and it is the reason contact rate is usable as a *positive
 control* when testing whether some other hitter property carries signal. In the
@@ -118,7 +122,9 @@ in [Decisions](../../../docs/DECISIONS.md).
   `statcast_2025.parquet`, 387 batters with 300+ tracked swings: +0.002
   against run value per 100 swings, and +0.21/+0.23/+0.13 within slow, middle
   and fast bat-speed terciles of 129 batters each. Filtering by `description`
-  instead gives +0.008 and +0.21/+0.20/+0.15 on 389 batters.
+  instead gives +0.008 and +0.21/+0.20/+0.15 on 389 batters. Both use this
+  note's whiff set; the canonical set gives +0.007 and +0.21/+0.24/+0.13 on
+  the tracked 387, as [contact](../../knowledge/hitting/contact.md) prints.
   [Conditioning](../../method/conditioning.md).
 
 ## Open questions

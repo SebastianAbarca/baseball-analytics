@@ -4,6 +4,9 @@ confidence: measured
 updated: 2026-12-05
 tags:
   - method/inference
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-opus-5-5
 ---
 
 # The denominator is part of the claim
@@ -58,7 +61,11 @@ groups split at the medians of mean recorded bat speed on canonical swings
 and canonical contact rate within this cohort. The per-BBE column averages
 each batter's xwOBA over balls with a recorded batted-ball type, exit speed
 and xwOBA estimate, then weights batters equally. The per-PA column pools
-the expected numerator and wOBA denominator within each group.
+the expected numerator and wOBA denominator within each group, as
+`pitch_aggregates.py:162–167` does: the 481 sacrifice bunts, which carry a
+zero wOBA denominator, still add to the numerator.
+[Conditioning](conditioning.md) leaves them out and prints .327 / .308 / .297
+for the last three cells; both versions reproduce on the same 458 batters.
 
 | Bat speed | Contact | Batters | BBE with xwOBA | wOBA PA | xwOBA per BBE | xwOBA per PA |
 |---|---|---:|---:|---:|---:|---:|

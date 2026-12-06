@@ -114,11 +114,15 @@ careers actually produced came from speed, defence and volume.
 - **Never read it unconditioned.** Across 387 hitters (300+ tracked swings),
   contact correlates **+0.007** with value. Within bat-speed terciles, +0.21 /
   +0.24 / +0.13. The confound is bat speed and it eats the entire signal —
-  [conditioning](../../method/conditioning.md). An earlier version printed
-  +0.002 and +0.21 / +0.23 / +0.13; neither reproduced exactly, and the reading
-  (nothing pooled, positive within terciles) is unchanged. Reproduced on a
-  per-plate-appearance denominator, **measured** on 458 hitters with 150+
-  swings, 50+ batted balls and 100+ PA in the wOBA denominator: **+0.093**
+  [conditioning](../../method/conditioning.md). These use the canonical
+  `WHIFF_EVENTS`. An earlier version printed +0.002 and +0.21 / +0.23 / +0.13,
+  and those reproduce too, on the same 387, with the whiff set
+  [contact rate](../../metrics/borrowed/contact-rate.md) uses — the canonical
+  set also counts `missed_bunt` and `bunt_foul_tip`, which moves 176 swings.
+  The reading (nothing pooled, positive within terciles) is the same on both.
+  Reproduced on a per-plate-appearance denominator, **measured** on 458
+  hitters with 150+ swings, 50+ batted balls and 100+ PA in the wOBA
+  denominator: **+0.093**
   pooled against **+0.371** holding bat speed fixed. The disappearance is not an
   artifact of one value measure.
 - **No tag fires on contact rate.** The project gates the bat-to-ball axis on

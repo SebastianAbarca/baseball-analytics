@@ -149,8 +149,10 @@ numerator over the summed wOBA denominator):
 | low speed, low contact | .353 | .297 |
 
 An earlier version of this table printed .328 / .309 / .299 for the last three
-per-PA cells; the re-measurement gives .327 / .308 / .297 and the argument is
-unchanged.
+per-PA cells. Both versions reproduce on the same 458 batters: this table
+leaves out the 481 sacrifice bunts, which carry a zero wOBA denominator, while
+`pitch_aggregates.py:162–167` adds them to the numerator, as
+[denominator choice](denominator-choice.md) does. The argument is unchanged.
 
 Every pair swaps, in the predicted direction, for the predicted reason: the
 strikeout gap between the top two rows is 26.4% against 19.1%. A diagnosis of

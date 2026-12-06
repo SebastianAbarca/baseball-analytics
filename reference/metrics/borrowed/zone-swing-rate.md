@@ -66,8 +66,8 @@ each plate appearance:
 | Spearman-Brown | **+0.771** |
 
 **The weakest of the swing metrics**, below chase rate's +0.796 (368 batters)
-and contact rate's +0.862 (376), same split. Part of why discrimination is
-noisy is that this term is.
+and contact rate's +0.862 (376, canonical whiffs), same split. Part of why
+discrimination is noisy is that this term is.
 
 ## What consumes it
 
