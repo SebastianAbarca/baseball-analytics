@@ -101,7 +101,9 @@ flattening above about 73 mph, on 39 hitters per decile. **It did not
 reproduce**: on 2025 the last decile still rises, −1.61 to −1.49 (see
 [contact](../knowledge/hitting/contact.md)), and the original aggregation was
 not recorded. So the one-mph bands above are the only trace of a limit left,
-and the tighter the playing-time filter, the harder survivorship bites.
+and the tighter the playing-time filter, the harder survivorship bites — see
+[survivorship](../method/survivorship.md) for how much faster the qualifiers
+are.
 
 **It is also cross-sectional.** Stanton swinging at 79.0 mph (495 tracked
 swings) tells us about

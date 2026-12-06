@@ -22,7 +22,9 @@ and belongs here for that reason, but it is a **pitcher** tag —
 `compute_runner_control` ranks pitchers, not catchers.
 `compute_catcher_framing` and `load_catcher_poptime` are implemented, and
 framing carries the highest stabilization threshold in the whole project at
-**1000** — more than three times any other metric.
+**1000** — more than three times any other metric. The
+[framing metric](../../metrics/ours/framing.md) is written; the knowledge note
+behind `elite framer` and `poor framer` is not.
 
 **Fielding everywhere else** — range · positioning and alignment · the error
 and what it hides. Behind `elite defender`, `plus defender`,

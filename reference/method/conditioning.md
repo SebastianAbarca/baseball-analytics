@@ -208,7 +208,8 @@ held.** Without it a reader cannot tell a correction from a rename.
 - **Survivorship**, which is a different hazard — a conditioned comparison on a
   sample that excludes the failures is still wrong. See
   [does more bat speed stop paying](../questions/does-more-bat-speed-stop-paying.md),
-  where survivorship removes the whole of the evidence.
+  where survivorship removes the whole of the evidence, and
+  [survivorship](survivorship.md) for the selection measured.
 
 ## Open questions
 

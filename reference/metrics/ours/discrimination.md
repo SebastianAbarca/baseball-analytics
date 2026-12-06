@@ -77,7 +77,8 @@ evidence that what remains is judgment.
 
 **Not validated** against anything downstream. Nothing here shows discrimination
 predicts walk rate, wOBA, or next season's performance. It is a clean measure of
-a real thing whose consequences are unmeasured.
+a real thing whose consequences are unmeasured, beyond one preliminary split:
+[does discrimination predict anything?](../../questions/does-discrimination-predict-anything.md)
 
 ## Known limits
 
@@ -136,7 +137,8 @@ in three separate seasons, **Kyle Tucker** and **Brandon Belt** in two, with
   tagged differently is unmeasured. This is another instance of one name over
   two implementations, like the whiff sets in
   [TODO](../../../docs/TODO.md) § 1 *Found since*.
-- Does discrimination predict anything? Walk rate is the obvious first test.
+- Does discrimination predict anything? Walk rate is the obvious first test —
+  [now a question note](../../questions/does-discrimination-predict-anything.md).
 - Per pitch type, and per count state. Both are plausibly different skills, and
   no pitch-type version exists in the code.
 - Would a ratio or a log-odds form be more reliable than the raw difference?

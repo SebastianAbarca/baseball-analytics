@@ -244,10 +244,11 @@ Not bugs. Places where a number is weaker than its name, from
 and [Review — 14 October 2026](reviews/REVIEW-2026-10-14.md) § Methodology and
 documentation still needing attention.
 
-- **Framing is an unadjusted proxy** — one league called-strike rate subtracted
-  across a broad shadow band, with no expectation per location and no
-  adjustment for count, pitcher, batter, umpire or pitch type. Repeatability
-  alone cannot assign the effect to the catcher.
+- **Framing omits pitcher, batter, umpire and pitch type** — the expectation
+  now adjusts for location, batter side and count (this item used to call it
+  an unadjusted proxy; the code has moved on — see
+  [framing](../reference/metrics/ours/framing.md)). Repeatability alone still
+  cannot assign the effect to the catcher.
 - **Leverage is realized impact, not opportunity** — mean absolute *realized*
   win-expectancy change, so a home run allowed enlarges it. Standard leverage is
   the potential change before the outcome. Either relabel it an impact proxy or
@@ -289,7 +290,11 @@ documentation still needing attention.
 ## 4. The talent estimate has no age adjustment
 
 Found 15 November 2026. **Status: OPEN, measurement pending.** Deliberately
-left open rather than fixed — the decision needs a number nobody has yet.
+left open rather than fixed — the decision needs a number nobody has yet. The
+question now has its own note,
+[does talent need an age curve?](../reference/questions/does-talent-need-an-age-curve.md),
+and the estimator its metric note,
+[talent estimate](../reference/metrics/ours/talent-estimate.md).
 
 `talent.py` estimates what a player is from his decayed recent seasons,
 regressed toward league by `k`. It carries **no age term**: `Spec` is
@@ -360,7 +365,9 @@ either a line in [Decisions](DECISIONS.md) or a correction to the note.
 
 **[Swing decisions](../reference/knowledge/hitting/swing-decisions.md)**
 - Does discrimination predict anything downstream? It is validated only on
-  being decorrelated from aggression.
+  being decorrelated from aggression. Now
+  [a question note](../reference/questions/does-discrimination-predict-anything.md),
+  with a first one-season split.
 - Judgment against breaking balls is a different skill from judgment against
   fastballs, and **no pitch-type breakdown exists** — both the raw rates and
   the talent estimates pool all pitches (`pitch_aggregates.py:219-245`,

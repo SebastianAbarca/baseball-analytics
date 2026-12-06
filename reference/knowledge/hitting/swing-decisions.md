@@ -96,7 +96,8 @@ nothing in the docs states the second half of that trade.
   that, and no code computes it: both paths pool all pitches
   (`pitch_aggregates.py:219-245`, `talent.py:92-111`). Should one exist?
 - Does discrimination predict anything beyond its components — walk rate,
-  wOBA, or next-season performance?
+  wOBA, or next-season performance? See
+  [the question](../../questions/does-discrimination-predict-anything.md).
 - Is there a count-state version? Swing decisions in 0-2 and 3-0 are different
   problems, and a season rate averages over both.
 

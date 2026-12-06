@@ -170,6 +170,19 @@ CSW is gone, its out-pitch history kept in [Decisions](../docs/DECISIONS.md).
 | [The description column](measurement/description-column.md) | every rate rests on it; some values are recorded, some adjudicated |
 | [Denominator choice](method/denominator-choice.md) | the denominator is part of the claim; change it and rankings move |
 
+### The project's own numbers
+
+The questions [TODO](../docs/TODO.md) already wrote, given notes of their own,
+and the project's two least-documented metrics.
+
+| | |
+|---|---|
+| [Talent estimate](metrics/ours/talent-estimate.md) | decayed seasons regressed toward league, fitted for next-season correlation, with no age term |
+| [Does talent need an age curve?](questions/does-talent-need-an-age-curve.md) | the ages are on disk; the test has not been run |
+| [Does discrimination predict anything?](questions/does-discrimination-predict-anything.md) | its walk signal vanishes once chase is held fixed, on one split |
+| [Framing](metrics/ours/framing.md) | adjusted for location, side and count; not for pitcher, batter or umpire |
+| [Survivorship](method/survivorship.md) | the swing gate keeps faster bats; the gated pool is not the league |
+
 ## Subject essays
 
 These predate the layer split. Each covers several concepts at once — the
