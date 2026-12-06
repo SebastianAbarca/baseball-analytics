@@ -201,7 +201,9 @@ def main() -> int:
         return out
 
     step("bootstrap", lambda: bootstrap(season))
-    moved = step("statcast", lambda: R.stage_statcast([season], dry=False))
+    moved = []
+    failures = step("statcast", lambda: R.stage_statcast([season], dry=False,
+                                                       moved=moved))
     finished, _ = season_state()
     if season in finished:
         # Only reachable with --season (testing). A finished season's roots are
@@ -209,7 +211,7 @@ def main() -> int:
         # them would re-rank all 360 portraits — the opposite of a nightly run.
         log.info("[sources, seed] skipped: %d is finished and its roots are frozen", season)
     else:
-        step("sources", lambda: R.stage_sources([season], dry=False))
+        failures += step("sources", lambda: R.stage_sources([season], dry=False))
 
         def seed():
             from seed import seed_season
@@ -217,7 +219,8 @@ def main() -> int:
             seed_season(season, force=True)
             clear_fingerprint_cache()          # the fingerprint hashes these rows
         step("seed", seed)
-    step("league", lambda: R.stage_league([season], moved, force=False, dry=False))
+    failures += step("league", lambda: R.stage_league([season], moved, force=False,
+                                                     dry=False))
 
     # Service time for the season in progress: last season's frozen totals
     # plus this season's 40-man ledger, a day at a time (30 requests a night;
@@ -227,12 +230,12 @@ def main() -> int:
         pull_rosters.pull_season(season, through=dt.date.today() - dt.timedelta(days=1))
     if season not in finished:
         step("rosters", rosters)
-    problems = step("portraits", lambda: R.stage_portraits([season], jobs=1, dry=False,
-                                                          force=True))
+    failures += step("portraits", lambda: R.stage_portraits([season], jobs=1, dry=False,
+                                                           force=True))
     elsewhere = _stale_elsewhere(season)
 
     refused = 0
-    if problems or elsewhere:
+    if failures or elsewhere:
         # Act on a failed build BEFORE writing, not after: last night's
         # published season is better than tonight's partial one.
         log.error("[publish] skipped: the build failed — production unchanged")
@@ -243,16 +246,16 @@ def main() -> int:
         refused = step("publish", publish)
 
     log.info("\nnightly %d: %s — %.0fs (%s)", season,
-             "OK" if not (problems or refused or elsewhere) else "FAILED",
+             "OK" if not (failures or refused or elsewhere) else "FAILED",
              time.time() - t0, ", ".join(steps))
-    if problems:
-        log.error("  %d portrait(s) of %d failed or are still stale", problems, season)
+    if failures:
+        log.error("  %d build failure(s) for %d", failures, season)
     if refused:
         log.error("  publish refused %d portrait(s)", refused)
     if elsewhere:
         log.error("  %d portrait(s) of OTHER seasons went stale — tonight should "
                   "not touch them", elsewhere)
-    return 1 if (problems or refused or elsewhere) else 0
+    return 1 if (failures or refused or elsewhere) else 0
 
 
 if __name__ == "__main__":

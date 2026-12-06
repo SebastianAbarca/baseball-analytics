@@ -2619,6 +2619,74 @@ def v31_savant_rank_fallbacks() -> Result:
 
 
 # ---------------------------------------------------------------------------
+# V32 — Publication refuses incomplete or unscoped builds
+# ---------------------------------------------------------------------------
+
+def v32_publish_gate() -> Result:
+    """Publication scopes inputs, accepts early empty tunnels, and rejects bad ranges."""
+    import importlib
+    import json
+    import tempfile
+    from pathlib import Path
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    scripts = str(_HERE.parent / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    publish = importlib.import_module("publish")
+    with patch.dict(sys.modules, {"ingest": SimpleNamespace(SEASON_DATES={2026: None})}):
+        with (patch.object(publish, "preflight", return_value=[]),
+              patch.object(publish, "publish_portraits", return_value=1),
+              patch.object(publish, "publish_league") as league,
+              patch.object(publish, "publish_scout") as scout):
+            refused = publish.publish_all(_HERE.parent, {2026}, None, False)
+            if refused != 1 or league.called or scout.called:
+                return False, "portrait refusal reached a later publish stage"
+    if not publish.preflight(_HERE.parent, set()):
+        return False, "empty season scope passed preflight"
+    try:
+        publish._all_scout_rows(None, "season", set())
+    except ValueError:
+        pass
+    else:
+        return False, "empty Scout scope could delete unscoped rows"
+
+    import build_league_identity
+    import charts
+    import pandas as pd
+    import team_portrait
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        portraits = root / "data/processed/portraits"
+        portraits.mkdir(parents=True)
+        (portraits / "ABC_2026.json").write_text(json.dumps({
+            "team": "ABC", "season": 2026, "build_fingerprint": "current"}))
+        with (patch.object(build_league_identity, "MLB_TEAMS", ["ABC"]),
+              patch.object(team_portrait, "portrait_is_current", return_value=True)):
+            if publish.preflight(root, {2026}, frozenset({"portraits"})):
+                return False, "portrait-only preflight required league inputs"
+            if publish.preflight(root, {2026}, frozenset({"scout"})):
+                return False, "Scout-only preflight required league inputs"
+            (root / "data/processed/league_identity_2026.json").write_text('{"ok": 1}')
+            mix_path = root / "modules/processed/pitch_mix_2026.parquet"
+            mix_path.parent.mkdir(parents=True)
+            mix_path.touch()
+            with (patch.object(pd, "read_parquet", return_value=object()),
+                  patch.object(charts, "compute_pitch_mix", return_value={"FF": []}),
+                  patch.object(charts, "compute_tunnel_league_average", return_value={})):
+                if publish.preflight(root, {2026}, frozenset({"league"})):
+                    return False, "empty early-season tunnel blocked league publication"
+                publish.publish_league(root, {2026}, None, dry=True, force=True)
+
+    refresh = importlib.import_module("refresh")
+    with patch.object(sys, "argv", ["refresh.py", "--seasons", "2026-2025", "--dry-run"]):
+        if refresh.main() != 1:
+            return False, "reversed refresh season range was accepted"
+    return True, "scoped preflight, early empty tunnels, and reversed ranges checked"
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -2654,6 +2722,7 @@ TESTS = [
     ("V29", "Philosophy input directions",     v29_philosophy_directions),
     ("V30", "Career-to-date talent",           v30_talent),
     ("V31", "Savant rank fallback isolation",  v31_savant_rank_fallbacks),
+    ("V32", "Publication gate",                v32_publish_gate),
 ]
 
 

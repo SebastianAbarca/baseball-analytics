@@ -109,7 +109,7 @@ log = logging.getLogger("refresh")
 # Stages
 # ---------------------------------------------------------------------------
 
-def stage_statcast(seasons: list[int], dry: bool) -> list[int]:
+def stage_statcast(seasons: list[int], dry: bool, moved: list[int]) -> int:
     """
     Top up in-progress seasons, then make every season complete against
     MLB's schedule. Returns seasons whose data actually moved.
@@ -124,7 +124,7 @@ def stage_statcast(seasons: list[int], dry: bool) -> list[int]:
     from ingest import (backfill_statcast_games, pull_statcast_season,
                         statcast_gap, statcast_missing_games)
 
-    moved = []
+    failures = 0
     for s in seasons:
         cache = RAW_DIR / f"statcast_{s}.parquet"
         if not cache.exists():
@@ -135,7 +135,16 @@ def stage_statcast(seasons: list[int], dry: bool) -> list[int]:
             # moves the fingerprint under it. On a fresh machine that stamped
             # all 30 portraits stale and failed the night.
             if not dry:
-                pull_statcast_season(s)
+                try:
+                    pull_statcast_season(s)
+                except Exception:
+                    log.exception("  %d: Statcast pull failed", s)
+                    failures += 1
+                    continue
+                if not cache.exists():
+                    log.error("  %d: Statcast pull wrote no cache", s)
+                    failures += 1
+                    continue
             moved.append(s)
             continue
         if dry:
@@ -147,7 +156,12 @@ def stage_statcast(seasons: list[int], dry: bool) -> list[int]:
                 moved.append(s)
             continue
         before = cache.stat().st_mtime
-        pull_statcast_season(s)
+        try:
+            pull_statcast_season(s)
+        except Exception:
+            log.exception("  %d: Statcast top-up failed", s)
+            failures += 1
+            continue
         if cache.stat().st_mtime > before:
             log.info("  %d: topped up", s)
             moved.append(s)
@@ -162,6 +176,7 @@ def stage_statcast(seasons: list[int], dry: bool) -> list[int]:
         except Exception as e:
             log.warning("  %d: could not read MLB's schedule (%s) — completeness "
                         "not checked", s, e)
+            failures += 1
             continue
         if missing.empty:
             continue
@@ -170,18 +185,25 @@ def stage_statcast(seasons: list[int], dry: bool) -> list[int]:
                      ", ".join(sorted(set(missing["date"]))))
             moved.append(s)
             continue
-        added = backfill_statcast_games(s)
+        try:
+            added = backfill_statcast_games(s)
+        except Exception:
+            log.exception("  %d: Statcast backfill failed", s)
+            failures += 1
+            continue
         if added:
             log.info("  %d: %d missing game(s) fetched", s, added)
             moved.append(s)
         if added < len(missing):
             incomplete.append(f"{s} ({len(missing) - added})")
+            failures += 1
     if incomplete:
         log.warning("  INCOMPLETE vs MLB's schedule: %s — Statcast has not "
                     "published them yet; the next run retries", ", ".join(incomplete))
     if not dry:
         _write_strike_zone_table(seasons)
-    return sorted(set(moved))
+    moved[:] = sorted(set(moved))
+    return 0 if dry else failures
 
 
 STRIKE_ZONE_TABLE = _HERE.parent / "dashboard" / "strike_zones.json"
@@ -283,7 +305,7 @@ def _derived_globs(seasons: list[int]) -> list[Path]:
     return [p for p in out if p.exists()]
 
 
-def stage_sources(seasons: list[int], dry: bool) -> None:
+def stage_sources(seasons: list[int], dry: bool) -> int:
     """
     Re-pull the external season data: FanGraphs/BRef/Savant aggregates, OAA,
     bWAR, defensive runs, IL stints.
@@ -372,6 +394,7 @@ def stage_sources(seasons: list[int], dry: bool) -> None:
                 p.unlink()
     if not dry:
         log.info("  %d refreshed, %d failed", ok, failed)
+    return 0 if dry else failed
 
 
 # Every per-season cache derived from raw Statcast, with its builder. Each is
@@ -434,7 +457,7 @@ def _method_stale(cache: Path, kind: str) -> bool:
             or not (cached["method_version"] == version).all())
 
 
-def stage_seed(seasons: list[int], dry: bool) -> None:
+def stage_seed(seasons: list[int], dry: bool) -> int:
     """
     Re-seed player_batting / player_pitching from the sources just pulled.
     The portraits read season totals from these tables whenever a season is
@@ -444,18 +467,24 @@ def stage_seed(seasons: list[int], dry: bool) -> None:
     if dry:
         log.info("  would re-seed player_batting / player_pitching for %s",
                  ", ".join(map(str, seasons)))
-        return
+        return 0
     from seed import seed_season
     from team_portrait import clear_fingerprint_cache
+    failures = 0
     for s in seasons:
-        seed_season(s, force=True)
-        log.info("  %d: seeded", s)
+        try:
+            seed_season(s, force=True)
+            log.info("  %d: seeded", s)
+        except Exception:
+            log.exception("  %d: seed failed", s)
+            failures += 1
     # The fingerprint hashes these rows; forget any digest taken before.
     clear_fingerprint_cache()
+    return failures
 
 
-def stage_league(seasons: list[int], changed: list[int], force: bool, dry: bool,
-                 force_caches: frozenset[str] = frozenset()) -> int:
+def _build_league_caches(seasons: list[int], changed: list[int], force: bool, dry: bool,
+                         force_caches: frozenset[str] = frozenset()) -> int:
     """
     Rebuild every league cache whose raw Statcast is newer than it (or that
     is missing, or whose season the statcast stage just moved), and drop the
@@ -520,6 +549,24 @@ def stage_league(seasons: list[int], changed: list[int], force: bool, dry: bool,
         done += len(stale) + counts_stale
         del statcast
     return done
+
+
+def stage_league(seasons: list[int], changed: list[int], force: bool, dry: bool,
+                 force_caches: frozenset[str] = frozenset()) -> int:
+    """Return failed seasons; one broken cache must block publication."""
+    failures = 0
+    for season in seasons:
+        try:
+            if not (RAW_DIR / f"statcast_{season}.parquet").exists():
+                if not dry:
+                    log.error("  %d: no Statcast cache for league build", season)
+                    failures += 1
+                continue
+            _build_league_caches([season], changed, force, dry, force_caches)
+        except Exception:
+            log.exception("  %d: league build failed", season)
+            failures += 1
+    return 0 if dry else failures
 
 
 def _rebuild_season(season: int, force: bool = False) -> tuple[int, int, float, int]:
@@ -671,7 +718,7 @@ def stage_portraits(seasons: list[int], jobs: int, dry: bool,
     return still + failed
 
 
-def stage_tags(dry: bool) -> None:
+def stage_tags(dry: bool) -> int:
     """
     Regenerate the tag reference from the portraits: TAGS.md and
     tag_reference.json.
@@ -681,9 +728,9 @@ def stage_tags(dry: bool) -> None:
     """
     if dry:
         log.info("  would regenerate TAGS.md, tag_reference.json")
-        return
+        return 0
     import tag_reference
-    tag_reference.build(False)
+    return int(tag_reference.build(False))
 
 
 def stage_publish(seasons: list[int], dry: bool) -> int:
@@ -693,8 +740,11 @@ def stage_publish(seasons: list[int], dry: bool) -> int:
     nothing unless every portrait of `seasons` is present and current.
     Returns the number of problems.
     """
+    if dry:
+        log.info("  would preflight and publish seasons %s", ", ".join(map(str, seasons)))
+        return 0
     import publish
-    return publish.publish_all(_HERE.parent, set(seasons), publish._write_client(), dry)
+    return publish.publish_all(_HERE.parent, set(seasons), publish._write_client(), False)
 
 
 # ---------------------------------------------------------------------------
@@ -732,11 +782,18 @@ def main() -> int:
     for noisy in ("ingest", "tunneling", "spin_efficiency", "team_portrait", "pitch_aggregates"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
-    if "-" in args.seasons:
-        a, b = args.seasons.split("-")
-        seasons = list(range(int(a), int(b) + 1))
-    else:
-        seasons = [int(x) for x in args.seasons.split(",")]
+    try:
+        if "-" in args.seasons:
+            a, b = args.seasons.split("-")
+            first, last = int(a), int(b)
+            if first > last:
+                raise ValueError("--seasons range must be ascending")
+            seasons = list(range(first, last + 1))
+        else:
+            seasons = [int(x) for x in args.seasons.split(",")]
+    except ValueError as exc:
+        log.error("invalid --seasons: %s", exc)
+        return 1
 
     # `tunnel` and `spin` were separate stages before `league` rebuilt every
     # league cache; both still name it.
@@ -761,32 +818,30 @@ def main() -> int:
         ts = time.time()
         print(f"[{name}]")
         if name == "statcast":
-            changed = stage_statcast(seasons, args.dry_run)
+            failures += stage_statcast(seasons, args.dry_run, changed)
             if not changed:
                 log.info("  all seasons already current")
         elif name == "sources":
-            stage_sources(seasons, args.dry_run)
+            failures += stage_sources(seasons, args.dry_run)
             if "seed" not in stages:
                 log.warning("  sources refreshed without `seed`: the portraits read "
                             "season totals from the database, so they will not see "
                             "these until it is re-seeded (add seed to --stages)")
         elif name == "seed":
-            stage_seed(seasons, args.dry_run)
+            failures += stage_seed(seasons, args.dry_run)
         elif name == "league":
-            n = stage_league(seasons, changed, args.force_league, args.dry_run,
-                             frozenset({"spin_league"}) if args.force_spin else frozenset())
-            if not n:
-                log.info("  all league caches current")
+            failures += stage_league(seasons, changed, args.force_league, args.dry_run,
+                                     frozenset({"spin_league"}) if args.force_spin else frozenset())
         elif name == "portraits":
             failures += stage_portraits(seasons, max(1, args.jobs), args.dry_run,
                                         force=args.force_portraits)
         elif name == "tags":
-            stage_tags(args.dry_run)
+            failures += stage_tags(args.dry_run)
         elif name == "publish":
             if failures:
                 # The build this run made failed; publishing its survivors
                 # beside last night's files would mix generations.
-                log.error("  skipped: %d portrait(s) failed or are stale — "
+                log.error("  skipped: %d build failure(s) — "
                           "nothing published", failures)
             else:
                 failures += stage_publish(seasons, args.dry_run)
