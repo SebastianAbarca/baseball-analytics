@@ -129,21 +129,35 @@ pitching map named first: extension, measured and almost entirely ignored.
 | [Release columns](measurement/release-columns.md) | where the ball left the hand; Y is extension written backwards |
 | [Should velocity be the radar reading or the perceived one?](questions/radar-or-perceived-velocity.md) | +0.017 out of sample, with no error bar yet |
 
+### Spin
+
+The third pitching slice, and the second subject essay atomized: spin
+efficiency's essay is gone, its history kept in
+[Decisions](../docs/DECISIONS.md).
+
+| | |
+|---|---|
+| [Spin rate](knowledge/pitching/spin-rate.md) | near-perfectly knowable; worth some whiffs on four-seamers, none on sliders |
+| [Spin efficiency](knowledge/pitching/spin-efficiency.md) | which spin moves the ball depends on the pitch, and wake confounds it |
+| [Spin efficiency percentile](metrics/ours/spin-efficiency-percentile.md) | ranked within pitch type, because pooling once ranked slider share |
+| [Spin columns](measurement/spin-columns.md) | rpm and axis, recorded on nearly every pitch; efficiency is derived |
+| [Can seam-shifted wake be separated?](questions/can-seam-shifted-wake-be-separated.md) | not from the columns on disk |
+
 ## Subject essays
 
 These predate the layer split. Each covers several concepts at once — spin
-efficiency alone carries active spin, gyro spin, seam-shifted wake, ranking
-within pitch type and park elevation — which means nothing can link to one of
+movement and break alone carries `pfx` units, break as t² and late break —
+which means nothing can link to one of
 them individually. They are correct and they will be broken into atoms as each
 subject gets worked on.
 
 *Plate discipline* has been: it is now the five notes under **Swing decisions**
-above, and the essay is gone.
+above, and the essay is gone. So has *spin efficiency*, now the five notes
+under **Spin**.
 
 | | |
 |---|---|
 | [Percentiles vs ranks](percentiles-vs-ranks.md) | a rank is not a rate, and mixing them silently fabricates tags |
-| [Spin efficiency](spin-efficiency.md) | active spin, gyro spin, and why it must be ranked within pitch type |
 | [The strike zone](the-strike-zone.md) | ABS, the ball-radius buffer, and the 2026 `sz_top` redefinition |
 | [Pitch movement and break](pitch-movement-and-break.md) | `pfx` units, break as t², and why late break is not a tool |
 | [Whiffs, swings and CSW](whiffs-swings-and-csw.md) | foul tips, and what each rate divides by |
@@ -190,7 +204,8 @@ Four conventions for the layered notes:
   boundary. Neither number was right even when written: counted on 5 December
   2026, and the same at `7f4fdec`, frontmatter held **7** distinct `.py`
   targets across 14 `implemented_in` edges, against 49 Markdown files; after
-  the extension slice it is the same 7 targets across 18 edges, against 55.
+  the extension slice it is the same 7 targets across 18 edges, against 55;
+  after the spin slice, 8 targets across 21 edges, against 60.
   The code boundary is a small part of the graph, not most of it.
 - **No dead links.** This repo is public, so a link to a note that does not
   exist yet renders broken on GitHub. Name the missing concepts as plain text

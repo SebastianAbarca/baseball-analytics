@@ -366,7 +366,7 @@ either a line in [Decisions](DECISIONS.md) or a correction to the note.
   the talent estimates pool all pitches (`pitch_aggregates.py:219-245`,
   `talent.py:92-111`). Worth building?
 
-**[Spin efficiency](../reference/spin-efficiency.md)**
+**[Can seam-shifted wake be separated?](../reference/questions/can-seam-shifted-wake-be-separated.md)**
 - Is separating seam-shifted wake from spin possible at all, or is 0.6–0.65 the
   honest ceiling for off-speed pitches?
 

@@ -7,10 +7,10 @@ tags:
 
 # Pitching
 
-**The largest gap in [knowledge](../README.md): 35 tags, nine with a written
+**The largest gap in [knowledge](../README.md): 35 tags, ten with a written
 concept.** Nearly
 half the vocabulary rests on this domain — 8 attributes, 5 tools, 13 behaviors,
-9 results — and three of the six un-atomized subject essays are waiting to be
+9 results — and two of the five un-atomized subject essays are waiting to be
 broken into it.
 
 The handedness and velocity tags are the ones no cluster below names:
@@ -26,10 +26,13 @@ here.
 | [Velocity](velocity.md) | the most knowable quantity in the dataset, and worth 16% of whiff rate |
 | [Extension](extension.md) | as knowable as velocity, and worth only the perceived speed it buys |
 | [Release point](release-point.md) | slot, height and width: fixed per pitcher, shaping the pitch, not grading it |
+| [Spin rate](spin-rate.md) | near-perfectly knowable, and modestly worth whiffs on four-seamers only |
+| [Spin efficiency](spin-efficiency.md) | which spin moves the ball depends on the pitch, and wake confounds it |
 
 Velocity explains `elite velo`, `plus velo` and `soft tosser`; extension
 explains `deep extension` and `short extension`; release point explains
-`over-the-top`, `sidearm`, `submarine` and `wide release`.
+`over-the-top`, `sidearm`, `submarine` and `wide release`; spin efficiency
+explains `high spin efficiency`. Spin rate fires no tag of its own.
 
 Velocity was taken first for the same reason
 [bat speed](../hitting/bat-speed.md) anchored hitting: it is the continuous
@@ -38,11 +41,11 @@ of the domain is read against.
 
 ## Not yet written
 
-**The pitch itself** — spin rate · spin efficiency · movement and break · the
-seam-shifted wake. Behind `high spin efficiency` and `ride four-seam`. Two
-existing essays cover much of this already and are the obvious source:
-[spin efficiency](../../spin-efficiency.md) and
-[pitch movement and break](../../pitch-movement-and-break.md).
+**The pitch itself** — movement and break. Behind `ride four-seam`. The
+existing essay [pitch movement and break](../../pitch-movement-and-break.md)
+is the obvious source. Spin rate and spin efficiency are written above; the
+seam-shifted wake is an open question,
+[can it be separated?](../../questions/can-seam-shifted-wake-be-separated.md)
 
 **The arsenal** — the pitch mix · pitch classification · the primary pitch ·
 arsenal depth. Behind `deep arsenal`, `two-pitch`, `cutter-primary`,

@@ -186,7 +186,8 @@ there is no obviously right answer to check against.
 
 ### Spin efficiency was a clipped constant, not a measurement
 
-([Spin efficiency](../reference/spin-efficiency.md).)
+([Spin efficiency](../reference/knowledge/pitching/spin-efficiency.md);
+[spin efficiency percentile](../reference/metrics/ours/spin-efficiency-percentile.md).)
 
 `theoretical_max = 0.00153 × rpm / mph × 12` left **90% of 2025 pitches at or
 above 1.0** before the clip (median ratio 3.0): the constant had no traceable
@@ -676,8 +677,9 @@ The baseball meaning behind these decisions:
 
 - [Percentiles vs ranks](../reference/percentiles-vs-ranks.md) — the trap behind
   the bogus `elite speed` tags
-- [Spin efficiency](../reference/spin-efficiency.md) — measured active spin, and
-  the clipped constant it replaced
+- [Spin efficiency](../reference/knowledge/pitching/spin-efficiency.md) and
+  [its percentile](../reference/metrics/ours/spin-efficiency-percentile.md) —
+  measured active spin, and the clipped constant it replaced
 - [The strike zone](../reference/the-strike-zone.md) — ABS, the ball-radius
   buffer, and the 2026 `sz_top` redefinition
 - [Pitch movement and break](../reference/pitch-movement-and-break.md) — why
