@@ -6,6 +6,9 @@ tags:
   - knowledge/pitching
 depends_on:
   - "[[reference/measurement/movement-columns]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Movement
@@ -49,7 +52,7 @@ clock at release shifts the average and adds some spread, as the table shows.
 
 What a scout calls late break can come from the amount of movement, the
 [velocity](velocity.md) that leaves less time to react, or the pitch separating
-from the one before it. That last observation belongs to a pair of pitches
+from the one before it. That last source belongs to a pair of pitches
 and is what [tunneling](tunneling.md) measures.
 [Decisions](../../../docs/DECISIONS.md#late-break-is-a-constant-so-it-is-not-a-tool)
 

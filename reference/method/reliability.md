@@ -46,8 +46,8 @@ Hitter rows use swings with both intercept coordinates populated (see
 [contact-point columns](../measurement/contact-point-columns.md)); bat speed
 uses swings with a non-null bat speed. Fastball velocity at k≈0.1 is the
 [velocity](../knowledge/pitching/velocity.md) result; fastballs alone give
-extension k of 0.07 at each size. Re-run in thrown order for this edit, the
-hitter rows come out at 10.7 / 10.3 / 10.2 for depth, 6.9 / 8.1 / 9.5 for bat
+extension k of 0.07 at each size. Re-run in thrown order, the hitter rows
+come out at 10.7 / 10.3 / 10.2 for depth, 6.9 / 8.1 / 9.5 for bat
 speed and 31.6 / 44.8 / 58.5 for whiff rate — within a few percent of the
 printed figures, which are kept — and the swinging-strike row reproduces
 exactly.
@@ -141,22 +141,22 @@ instead of ninety cutoffs. The floor itself was calibrated against outcomes —
 median carrier of `free swinger` had **nine** — from a pre-gate sample of 360
 portraits recorded in a comment at `reliability.py:7–10`, not stored locally.
 
-Two gaps, both now actionable:
+Three gaps, all now actionable:
 
 - **The table's numbers are published, not measured here.** `K_pct` 60,
   `Contact_pct` 150, `OSwing_pct` 100, `Barrel_pct` 300 — mostly in plate
   appearances, from sources the module does not name (their samples are not
-  recorded). Different sources use
-  different designs and different definitions of "stabilized", so the entries
-  are not comparable to each other. Measuring `k` in-house under one stated
-  design would make them comparable for the first time.
+  recorded). Different sources use different designs and different definitions
+  of "stabilized", so the entries are not comparable to each other. Measuring
+  `k` in-house under one stated design would make them comparable for the
+  first time.
 - **One entry can now be checked, and it is optimistic.** `SwStr_pct` is
   assigned a stabilization sample of **150**. Measured here, 150 observations
   per half gives r = **0.437** on 572 pitchers (all pitches, capped, thrown
   order) — below the 0.5 that defines a stabilization point, with `k ≈ 190`.
-  The table does not state its unit, so 150 pitches and
-  150 plate appearances cannot be distinguished from the code, and that
-  ambiguity is most of why the check is not conclusive.
+  The table does not state its unit, so 150 pitches and 150 plate
+  appearances cannot be distinguished from the code, and that ambiguity is
+  most of why the check is not conclusive.
 - **No bat-tracking metric is in the table.** `reliability()` returns 0.0 for an
   unknown metric, which means "claim unsupported" — so if
   [bat speed](../knowledge/hitting/bat-speed.md) is ever wired in, any tag

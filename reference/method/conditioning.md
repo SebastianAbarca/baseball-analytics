@@ -135,8 +135,8 @@ This is the inverse of the contact-rate case above. There the problem was a
 conditioned, and the conditioning is on one of the two axes being compared. No
 amount of stratification fixes it — the denominator has to change.
 
-**This one was tested rather than argued.** Recomputing the same four cells over
-plate appearances instead of batted balls. **Measured** on 458 batters with
+**This one was tested rather than argued.** The same four cells, recomputed
+over plate appearances instead of batted balls. **Measured** on 458 batters with
 150+ swings, 50+ batted balls and 100+ PA in the wOBA denominator (cells of
 70 / 159 / 159 / 70 in table order; xwOBA per PA is the summed expected
 numerator over the summed wOBA denominator):
@@ -189,9 +189,8 @@ It also shows the limit of the technique. **Measured** on
 `statcast_2025.parquet`, 544 pitchers with 150+ fastballs (FF, SI, FT) and 300+
 pitches: velocity explains only **15.8%** of swinging-strike rate, so the
 residual correlates **+0.917** with the raw rate it was supposed to separate
-from. Conditioning cannot remove more
-confounding than the confounder contains, and a weak confound leaves the
-ranking almost unchanged —
+from. Conditioning cannot remove more confounding than the confounder
+contains, and a weak confound leaves the ranking almost unchanged —
 [whiffs above velocity](../metrics/ours/whiffs-above-velocity.md).
 
 **Rule: after residualising, report how much variance the confounder actually

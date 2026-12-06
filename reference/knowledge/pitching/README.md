@@ -3,15 +3,17 @@ type: index
 updated: 2026-12-05
 tags:
   - knowledge/pitching
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Pitching
 
 **The largest gap in [knowledge](../README.md): 35 tags, thirteen with a written
-concept.** Nearly
-half the vocabulary rests on this domain — 8 attributes, 5 tools, 13 behaviors,
-9 results — and none of the three un-atomized subject essays is waiting to be
-broken into it.
+concept.** Nearly half the vocabulary rests on this domain — 8 attributes,
+5 tools, 13 behaviors, 9 results — and no un-atomized subject essay is left
+waiting to be broken into it.
 
 The handedness and velocity tags are the ones no cluster below names:
 `left-handed pitcher` and `right-handed pitcher` (attributes), and
@@ -64,14 +66,13 @@ arsenal depth. Behind `deep arsenal`, `two-pitch`, `cutter-primary`,
 `plus control`, `walk prone`, `ground-baller`, `fly-ball prone`,
 `pitch-to-contact`, `contact suppressor`.
 
-## The one thing already measured here
+## The pitcher-side zone is not the hitter-side zone
 
-The **pitcher-side zone** is not the hitter-side zone. `pitch_aggregates.py`
-defines `_in_zone` twice under one name, and only the pitcher path — the 0.833
-ft geometric box, a constant fitted to 2,350 ABS challenge verdicts — carries
-the 99.8% validation against them.
-See [zone columns](../../measurement/zone-columns.md). Any note written here
-about the zone inherits that split and should say which side it means.
+`pitch_aggregates.py` defines `_in_zone` twice under one name, and only the
+pitcher path — the 0.833 ft geometric box, a constant fitted to 2,350 ABS
+challenge verdicts — carries the 99.8% validation against them. See
+[zone columns](../../measurement/zone-columns.md). Any note written here about
+the zone inherits that split and should say which side it means.
 
 ## Where the code is
 

@@ -7,6 +7,9 @@ tags:
 depends_on:
   - "[[reference/metrics/borrowed/arm-angle]]"
   - "[[reference/metrics/borrowed/release-extension]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Release point
@@ -58,11 +61,11 @@ halves' means. Width is signed X with right-handers multiplied by −1:
 | 150 | 400 | +0.9997 | +0.9998 | +0.9998 | +0.610 |
 
 The swinging-strike column is the same pitchers' fastballs (those with a
-recorded extension), for scale. Twenty-five
-fastballs fix a pitcher's slot; they do not begin to fix whether those
-fastballs miss bats. This is the [reliability](../../method/reliability.md)
-argument [velocity](velocity.md) makes, and release geometry is if anything
-more extreme than velocity (+0.996 on the same 709).
+recorded extension), for scale. Twenty-five fastballs fix a pitcher's slot;
+they do not begin to fix whether those fastballs miss bats. This is the
+[reliability](../../method/reliability.md) argument [velocity](velocity.md)
+makes, and release geometry is if anything more extreme than velocity (+0.996
+on the same 709).
 
 The per-pitch reading is not fixed at all. **Measured** on the same file:
 across 873 pitchers with 2+ tracked angles (708,271 pitches), the

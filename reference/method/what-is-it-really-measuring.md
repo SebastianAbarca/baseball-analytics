@@ -5,6 +5,9 @@ updated: 2026-12-05
 tags:
   - method/inference
   - method/confounding
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # What is it really measuring?
@@ -40,7 +43,8 @@ The retired formula clipped many pitches to the same ceiling and pooled
 pitch types (`91aa7b0^:spin_efficiency.py:75–85`). The historical Spearman
 correlation with slider share was **−0.58**. The original sample size and
 eligibility filter are undocumented, so the exact result cannot be reproduced
-on its original cohort.
+on its original cohort. The replay below gives a weaker correlation on this
+cohort.
 [Spin efficiency decision](../../docs/DECISIONS.md#spin-efficiency-was-a-clipped-constant-not-a-measurement)
 
 **Measured** on `statcast_2025.parquet` by `movement_2025.py`, 544 pitchers

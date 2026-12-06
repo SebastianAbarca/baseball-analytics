@@ -6,6 +6,9 @@ tags:
   - knowledge/pitching
 depends_on:
   - "[[reference/metrics/ours/spin-efficiency-percentile]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Spin efficiency
@@ -37,7 +40,7 @@ rewarded pitchers for throwing fewer sliders. The failure was in the inputs
 to the ranking. [Percentiles vs ranks](../../percentiles-vs-ranks.md) ·
 [Decisions](../../../docs/DECISIONS.md#spin-efficiency-was-a-clipped-constant-not-a-measurement)
 
-## Measured spin and movement imply different things
+## Active spin is inferred from movement; Savant's replaces it where matched
 
 Savant's spin-based active-spin leaderboard uses the full spin vector. The
 local pitch file gives total spin and a projected axis, which cannot recover

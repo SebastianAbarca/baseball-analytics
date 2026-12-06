@@ -6,6 +6,9 @@ tags:
   - knowledge/pitching
 depends_on:
   - "[[reference/metrics/borrowed/release-extension]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Extension
@@ -148,7 +151,7 @@ for **52 (9.56%)**.
 The tag's own text makes the claim this note measures. `deep extension` is
 explained to the reader as *"perceived velo plays up"*, `short extension` as
 *"ball travels farther to the plate"* (`pitcher_traits.py:171–177`). Both
-statements are right, and the second half of the argument never follows: no
+statements are right, and nothing follows from them: no
 `.py` file under `baseball_construction/` reads `effective_speed`. Velocity
 tags gate on the radar reading
 ([fastball velocity](../../metrics/borrowed/fastball-velocity.md)), so a

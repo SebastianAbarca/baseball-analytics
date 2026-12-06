@@ -15,7 +15,7 @@ depends_on:
 A pitcher misses bats by getting hitters to swing without putting the bat
 on the ball. A miss can put the pitcher ahead in the count or finish the
 plate appearance. A pitcher can be hard to hit when batters swing and still
-get few swinging strikes if they often take the pitch. Called strikes also
+get few swinging strikes if batters often take the pitch. Called strikes also
 move the count along. The recorded whiff can include a caught foul tip
 (`pitch_aggregates.py:54–57`).
 [Whiff rate](../../metrics/borrowed/whiff-rate.md) ·
@@ -111,11 +111,12 @@ compare pitcher rates across halves. [Reliability](../../method/reliability.md)
 | CSW rate | 150 | 544 | 163,200 pitches | +0.136485 |
 
 The two pitch-based rates use identical samples, and adding called strikes
-gives substantially weaker agreement here. The whiff-rate split requires
-more pitches to collect the same number of observations and retains fewer
-pitchers at the longer count. The halves cover the same stretch of play, so
-their agreement describes within-season repeatability. A short burst of
-misses is weak evidence for a pitcher's ranking.
+gives substantially weaker agreement here: negative at the shorter count. The
+whiff-rate split requires more pitches to collect the same number of
+observations and retains fewer pitchers at the longer count. The halves cover
+the same stretch of play, so their agreement describes within-season
+repeatability. A short burst of misses is weak evidence for a pitcher's
+ranking.
 
 ---
 

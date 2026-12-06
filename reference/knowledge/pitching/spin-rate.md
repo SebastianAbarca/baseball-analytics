@@ -6,6 +6,9 @@ tags:
   - knowledge/pitching
 depends_on:
   - "[[reference/measurement/spin-columns]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Spin rate
@@ -79,10 +82,11 @@ open what happens when an individual pitcher adds spin.
 
 ## Pooled slider and sweeper spin has essentially no whiff association here
 
-The split above shows that a pitcher's average rpm for this group is
-repeatable within the season. How hard the pitch is to hit may depend on
-its shape, which total rpm alone cannot describe. Separate slider and
-sweeper whiff relationships were unmeasured.
+In the table above, the pooled group's raw and partial r are both near zero.
+The earlier split shows that a pitcher's average rpm for this
+group is repeatable within the season. How hard the pitch is to hit may
+depend on its shape, which total rpm alone cannot describe. Separate slider
+and sweeper whiff relationships have not been measured.
 
 ---
 

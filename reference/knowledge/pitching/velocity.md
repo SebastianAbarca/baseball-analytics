@@ -6,6 +6,9 @@ tags:
   - knowledge/pitching
 depends_on:
   - "[[reference/metrics/borrowed/fastball-velocity]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Velocity
@@ -21,7 +24,7 @@ Measured with [fastball velocity](../../metrics/borrowed/fastball-velocity.md).
 
 **Measured** on `statcast_2025.parquet`, 544 pitchers with 150+ fastballs
 (`FF`/`SI`/`FT` with recorded release speed) and 300+ total pitches, fastball
-velocity against all-pitch swinging-strike rate, r = +0.398:
+velocity against all-pitch swinging-strike rate, r = +0.398.
 
 **One mph buys 0.43 points of swinging-strike rate.** Across the 544 pitchers'
 range of mean fastball speed — 83.5 to 101.2 mph — that is about 7.6 points of
