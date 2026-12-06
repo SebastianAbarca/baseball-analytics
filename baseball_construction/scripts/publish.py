@@ -108,7 +108,7 @@ def publish_portraits(root: Path, seasons: set[int], client, dry: bool, force: b
     # change after preflight, and a refusal must stop the whole publish.
     validated = []
     for f in files:
-        text = f.read_text()
+        text = f.read_text(encoding="utf-8")
         p = json.loads(text)
         file_team, file_season = f.stem.rsplit("_", 1)
         if (p.get("team") != file_team or p.get("season") != int(file_season)
@@ -169,14 +169,14 @@ def publish_league(root: Path, seasons: set[int], client, dry: bool, force: bool
 
     for season in sorted(seasons):
         ident_path = root / f"data/processed/league_identity_{season}.json"
-        identity = json.loads(ident_path.read_text()) if ident_path.exists() else None
+        identity = json.loads(ident_path.read_text(encoding="utf-8")) if ident_path.exists() else None
 
         mix_path = root / f"modules/processed/pitch_mix_{season}.parquet"
         pitch_mix = ({str(k): v for k, v in
                       charts.compute_pitch_mix(pd.read_parquet(mix_path)).items()}
                      if mix_path.exists() else None)
 
-        portraits = [json.loads(f.read_text()) for f in
+        portraits = [json.loads(f.read_text(encoding="utf-8")) for f in
                      sorted((root / "data/processed/portraits").glob(f"*_{season}.json"))]
         tunnel = charts.compute_tunnel_league_average(portraits) if portraits else None
 
@@ -261,7 +261,7 @@ def flatten_scout(portrait_dir: Path, seasons: Optional[set[int]] = None) -> dic
         if seasons and int(f.stem.rsplit("_", 1)[1]) not in seasons:
             continue
         try:
-            p = json.loads(f.read_text())
+            p = json.loads(f.read_text(encoding="utf-8"))
         except Exception as exc:
             log.warning("  scout: skipping %s (%s)", f.name, exc)
             continue
@@ -468,7 +468,7 @@ def preflight(root: Path, seasons: set[int],
                 problems.append(f"{team} {s}: no portrait")
                 continue
             try:
-                p = json.loads(f.read_text())
+                p = json.loads(f.read_text(encoding="utf-8"))
             except (OSError, UnicodeError, ValueError):
                 problems.append(f"{team} {s}: unreadable portrait")
                 continue
@@ -489,7 +489,7 @@ def preflight(root: Path, seasons: set[int],
         # file with a mismatched payload could otherwise write another season.
         for f in (root / "data/processed/portraits").glob(f"*_{s}.json"):
             try:
-                p = json.loads(f.read_text())
+                p = json.loads(f.read_text(encoding="utf-8"))
                 team, file_season = f.stem.rsplit("_", 1)
                 if (team not in MLB_TEAMS or int(file_season) != s
                         or p.get("team") != team or p.get("season") != s):
@@ -500,7 +500,7 @@ def preflight(root: Path, seasons: set[int],
             continue
         ident_path = root / f"data/processed/league_identity_{s}.json"
         try:
-            identity = json.loads(ident_path.read_text())
+            identity = json.loads(ident_path.read_text(encoding="utf-8"))
             if not isinstance(identity, dict) or not identity:
                 problems.append(f"{s}: empty league identity")
         except (OSError, UnicodeError, ValueError):
@@ -513,7 +513,7 @@ def preflight(root: Path, seasons: set[int],
         except (OSError, UnicodeError, ValueError, KeyError, AttributeError, ArrowInvalid):
             problems.append(f"{s}: missing or unreadable pitch mix")
         try:
-            portraits = [json.loads(f.read_text()) for f in
+            portraits = [json.loads(f.read_text(encoding="utf-8")) for f in
                          sorted((root / "data/processed/portraits").glob(f"*_{s}.json"))]
             charts.compute_tunnel_league_average(portraits)
         except (OSError, UnicodeError, ValueError, KeyError, AttributeError):
@@ -609,5 +609,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # A Windows console is cp1252; logs carry arrows and dashes.
+    for _s in (sys.stdout, sys.stderr):
+        _s.reconfigure(encoding="utf-8", errors="replace")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     sys.exit(main())

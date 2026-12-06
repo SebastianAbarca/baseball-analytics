@@ -1594,7 +1594,7 @@ def v22_complete_rosters() -> Result:
             f = portraits / f"{team}_{season}.json"
             if not f.exists():
                 continue
-            p = json.loads(f.read_text())["players"]
+            p = json.loads(f.read_text(encoding="utf-8"))["players"]
             on = {h.get("player_id") for g in ("hitters", "also_appeared")
                   for h in p.get(g, [])}
             need = bat[(bat["team"] == team) & (bat["pa"] >= tp.MIN_HITTER_PA)]
@@ -1764,7 +1764,7 @@ def v24_league_steal_ranks() -> Result:
     for season in range(2015, 2027):
         ranks: dict = {}
         for f in sorted((PROCESSED_DIR / "portraits").glob(f"*_{season}.json")):
-            for h in json.loads(f.read_text())["players"].get("hitters", []):
+            for h in json.loads(f.read_text(encoding="utf-8"))["players"].get("hitters", []):
                 pct = (h.get("gate_inputs") or {}).get("attempt_rate_pct")
                 ranks.setdefault(h["player_id"], set()).add(
                     None if pct is None else round(float(pct), 6))
@@ -2061,7 +2061,7 @@ def v27_percentile_contracts() -> Result:
     pairs: dict[tuple, list] = collections.defaultdict(list)
     files = sorted((PROCESSED_DIR / "portraits").glob("*_*.json"))
     for f in files:
-        p = json.loads(f.read_text())
+        p = json.loads(f.read_text(encoding="utf-8"))
         season = p.get("season")
         for scope, vals in _portrait_scopes(p):
             for k, v in (vals or {}).items():
@@ -2216,7 +2216,7 @@ def v28_player_comp_vectors() -> Result:
     if ts.PHRASES["K_pct_pct"][1] not in why["shared"]:
         errors.append(f"high K_pct_pct not phrased as {ts.PHRASES['K_pct_pct'][1]!r}: {why}")
 
-    sql = (Path(__file__).resolve().parent.parent / "schema_serving.sql").read_text()
+    sql = (Path(__file__).resolve().parent.parent / "schema_serving.sql").read_text(encoding="utf-8")
     if not re.search(r"/\s*\(100\.0\s*/\s*3\.0\)", sql) or abs(ts.PLAYER_SCALE - 100 / 3) > 1e-12:
         errors.append("scout_score's scale is not PLAYER_SCALE (100 / 3)")
 
@@ -2281,7 +2281,7 @@ def v29_philosophy_directions(defs: Optional[dict] = None) -> Result:
     ]
     by_season = collections.defaultdict(list)
     for f in sorted((PROCESSED_DIR / "portraits").glob("*_*.json")):
-        p = json.loads(f.read_text())
+        p = json.loads(f.read_text(encoding="utf-8"))
         by_season[p["season"]].append(p)
     errors, checked = [], 0
     for code, family, side, raw_key, sign in CHECKS:
@@ -2363,7 +2363,7 @@ def v30_talent() -> Result:
     need = collections.Counter()
     pairs: dict[tuple, list] = collections.defaultdict(list)
     for f in sorted((PROCESSED_DIR / "portraits").glob("*_*.json")):
-        p = json.loads(f.read_text())
+        p = json.loads(f.read_text(encoding="utf-8"))
         if (p.get("schema_version") or 0) < 28:
             continue
         players = p.get("players") or {}
@@ -2761,6 +2761,9 @@ def run_all(verbose: bool = True, offline: bool = False) -> bool:
 
 
 if __name__ == "__main__":
+    # A Windows console is cp1252; logs carry arrows and dashes.
+    for _s in (sys.stdout, sys.stderr):
+        _s.reconfigure(encoding="utf-8", errors="replace")
     import argparse
     ap = argparse.ArgumentParser(description="Run the validation suite.")
     ap.add_argument("--offline", action="store_true",

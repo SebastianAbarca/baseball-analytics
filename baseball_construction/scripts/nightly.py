@@ -167,7 +167,7 @@ def _stale_elsewhere(season: int) -> int:
         if int(f.stem.rsplit("_", 1)[1]) == season:
             continue
         try:
-            if not portrait_is_current(json.loads(f.read_text())):
+            if not portrait_is_current(json.loads(f.read_text(encoding="utf-8"))):
                 n += 1
         except Exception:
             n += 1
@@ -259,4 +259,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # A Windows console is cp1252; logs carry arrows and dashes.
+    for _s in (sys.stdout, sys.stderr):
+        _s.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())

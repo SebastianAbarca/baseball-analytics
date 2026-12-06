@@ -85,7 +85,7 @@ def scan_portraits() -> tuple[dict, dict, dict, int, dict]:
     evidence: dict[str, str] = {}
     players = 0
     for f in sorted(glob.glob(str(_PORTRAITS / "*.json"))):
-        d = json.load(open(f))
+        d = json.loads(Path(f).read_text(encoding="utf-8"))
         pl = d.get("players") or {}
         for group, s in _SIDE_GROUP.items():
             for p in pl.get(group) or []:
@@ -299,7 +299,7 @@ def build(check_only: bool) -> int:
           for t, (sd, claim, ev, note) in PROSPECTIVE_TAGS.items()],
         "",
     ]
-    _OUT.write_text("\n".join(lines))
+    _OUT.write_text("\n".join(lines), encoding="utf-8")
     jp = write_json(family, side, count, evidence)
     print(f"Wrote {_OUT} — {len(seen)} tags, {problems} discrepancies")
     print(f"Wrote {jp} — dashboard tag footer")
@@ -307,6 +307,9 @@ def build(check_only: bool) -> int:
 
 
 if __name__ == "__main__":
+    # A Windows console is cp1252; logs carry arrows and dashes.
+    for _s in (sys.stdout, sys.stderr):
+        _s.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true",
                     help="report code/data disagreements, exit 1 if any")
