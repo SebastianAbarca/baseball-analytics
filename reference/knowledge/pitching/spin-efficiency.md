@@ -23,7 +23,7 @@ than gravity alone would make it drop. A gyro slider uses more of its total
 spin on the axis of travel, leaving less to produce Magnus break. Sliders
 vary in how much gyro spin they carry. The active share describes the shape
 a pitch can take, and the direction of the active spin helps decide where
-it breaks. [Pitch movement and break](../../pitch-movement-and-break.md)
+it breaks. [Movement](movement.md)
 
 Pooling efficiency across types lets arsenal composition drive the ranking.
 A pitcher can move up by throwing fewer gyro sliders while keeping the spin

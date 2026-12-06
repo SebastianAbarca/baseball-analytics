@@ -175,7 +175,10 @@ release is.
 
 ## Concepts this should link to, not yet written
 
-movement and break · spin · tunnelling · missing bats
+missing bats
+
+Written since: [movement](movement.md) · [spin rate](spin-rate.md) ·
+[spin efficiency](spin-efficiency.md) · [tunnelling](tunneling.md)
 
 ---
 

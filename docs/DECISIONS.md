@@ -151,7 +151,7 @@ present.
 
 ### `pfx_x` and `pfx_z` are in feet
 
-See [pitch movement and break](../reference/pitch-movement-and-break.md). A
+See [movement columns](../reference/measurement/movement-columns.md). A
 four-seam's `pfx_z` is 1.32 — that is 15.8 inches of induced vertical break,
 in feet. `tunneling.py` divided by 12 as though the value were inches, a **12×
 understatement** of the movement term.
@@ -159,7 +159,7 @@ understatement** of the movement term.
 ### Break is quadratic in time, not linear in distance
 
 At the commit point only **29.7%** of a pitch's
-[break](../reference/pitch-movement-and-break.md) has happened, not the
+[break](../reference/knowledge/pitching/movement.md) has happened, not the
 57.5% that linear interpolation along the path implies. Combined with the unit
 bug above, the movement term at the tunnel point was understated **6.2×** —
 0.45 inches against a typical 1.72 inches of release-point scatter.
@@ -682,7 +682,8 @@ The baseball meaning behind these decisions:
   measured active spin, and the clipped constant it replaced
 - [The strike zone](../reference/the-strike-zone.md) — ABS, the ball-radius
   buffer, and the 2026 `sz_top` redefinition
-- [Pitch movement and break](../reference/pitch-movement-and-break.md) — why
+- [Movement](../reference/knowledge/pitching/movement.md) and
+  [tunnelling](../reference/knowledge/pitching/tunneling.md) — why
   late break is a constant and `pfx` is in feet
 - [Whiffs, swings and CSW](../reference/whiffs-swings-and-csw.md) — foul tips,
   and what each rate divides by

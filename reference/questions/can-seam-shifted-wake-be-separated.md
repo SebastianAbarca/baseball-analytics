@@ -22,7 +22,7 @@ beyond the Magnus force from spin.
 |---|---|
 | knowledge | [spin efficiency](../knowledge/pitching/spin-efficiency.md), [spin rate](../knowledge/pitching/spin-rate.md) |
 | metric | [spin efficiency percentile](../metrics/ours/spin-efficiency-percentile.md) |
-| measurement | [spin columns](../measurement/spin-columns.md), [pitch movement and break](../pitch-movement-and-break.md) |
+| measurement | [spin columns](../measurement/spin-columns.md), [movement columns](../measurement/movement-columns.md) |
 
 `high spin efficiency` is the tag that directly uses the pitcher-level
 `spin_efficiency_pct`. A correction to the physics estimate could change

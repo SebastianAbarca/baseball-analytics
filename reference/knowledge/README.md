@@ -78,13 +78,13 @@ a folder and it is not frontmatter.
 
 Eight of the 18 hitting tags have a written concept behind them and two more
 have one partly — [the hitting map](hitting/README.md) lists all eighteen.
-Pitching adds ten: [velocity](pitching/velocity.md) is what `elite velo`,
+Pitching adds twelve: [velocity](pitching/velocity.md) is what `elite velo`,
 `plus velo` and `soft tosser` read, [extension](pitching/extension.md) the two
 extension tags, [release point](pitching/release-point.md) the four slot and
-width tags, and [spin efficiency](pitching/spin-efficiency.md)
-`high spin efficiency`.
-Across the whole vocabulary that is **18 of 80**, or 20 counting the partial
-two.
+width tags, [spin efficiency](pitching/spin-efficiency.md)
+`high spin efficiency`, [movement](pitching/movement.md) `ride four-seam` and
+[tunnelling](pitching/tunneling.md) `tunneler`. Across the whole vocabulary
+that is **20 of 80**, or 22 counting the partial two.
 
 This used to say 10 of 80, a hand count with no mapping behind it. The mapping
 is now written down, which is the only way the number can be checked.

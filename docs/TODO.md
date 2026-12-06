@@ -377,7 +377,7 @@ either a line in [Decisions](DECISIONS.md) or a correction to the note.
   (`ingest.py:546-560`) — a deny-list of ranks, not an allow-list of rates.
   Should it exist in `reference/` too?
 
-**[Pitch movement and break](../reference/pitch-movement-and-break.md)**
+**[Movement](../reference/knowledge/pitching/movement.md)**
 - Statcast fits constant acceleration per pitch, so quadratic break is partly
   baked in. Does any public dataset support testing real mid-flight variation?
 

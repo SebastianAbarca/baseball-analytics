@@ -121,8 +121,16 @@ when someone runs it by hand.
 
 The old estimate piled up at the ceiling before the project ranked pitchers
 across pitch types. Pitchers who threw fewer sliders tended to rank higher.
-Ranking within pitch type addresses that failure. How much the current rank
-still correlates with slider share remains unmeasured in the local report.
+Ranking within pitch type addresses that failure, and mostly fixes it.
+**Measured** on `statcast_2025.parquet` by `movement_2025.py`, on the 544
+default-cohort pitchers (654,982 pitches with a valid spin estimate; 143,132
+of 660,351 pitches were sliders or sweepers): the current physics-fallback
+rank has Spearman −0.111 with slider-plus-sweeper share. A replay of the
+retired clipped, pooled formula on the same pitchers gives −0.319. That is
+not the −0.58 Decisions records, whose population is undocumented, and the
+current figure uses the physics fallback because Savant's measured active spin
+is not stored locally. See
+[what is it really measuring?](../../method/what-is-it-really-measuring.md)
 [Decisions](../../../docs/DECISIONS.md#spin-efficiency-was-a-clipped-constant-not-a-measurement)
 
 ## Traps

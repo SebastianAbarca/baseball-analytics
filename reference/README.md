@@ -143,23 +143,36 @@ efficiency's essay is gone, its history kept in
 | [Spin columns](measurement/spin-columns.md) | rpm and axis, recorded on nearly every pitch; efficiency is derived |
 | [Can seam-shifted wake be separated?](questions/can-seam-shifted-wake-be-separated.md) | not from the columns on disk |
 
+### Movement and tunnelling
+
+The fourth pitching slice, and the third essay atomized: pitch movement and
+break is gone, its bug history kept in [Decisions](../docs/DECISIONS.md).
+
+| | |
+|---|---|
+| [Movement](knowledge/pitching/movement.md) | break grows as t², so late break is a constant; ride alone does not miss bats |
+| [Tunnelling](knowledge/pitching/tunneling.md) | a property of a pair of pitches, not of a pitch or a pitcher |
+| [Tunnel score](metrics/ours/tunnel-score.md) | separation at fixed planes, shrunk and ranked; half-reliable at 25 pairs a half |
+| [Movement columns](measurement/movement-columns.md) | `pfx` is in feet and derived from a constant-acceleration fit |
+| [What is it really measuring?](method/what-is-it-really-measuring.md) | correlate a metric against its nuisances before believing its name |
+
 ## Subject essays
 
-These predate the layer split. Each covers several concepts at once — spin
-movement and break alone carries `pfx` units, break as t² and late break —
+These predate the layer split. Each covers several concepts at once — whiffs,
+swings and CSW alone carries foul tips and three different denominators —
 which means nothing can link to one of
 them individually. They are correct and they will be broken into atoms as each
 subject gets worked on.
 
 *Plate discipline* has been: it is now the five notes under **Swing decisions**
-above, and the essay is gone. So has *spin efficiency*, now the five notes
-under **Spin**.
+above, and the essay is gone. So have *spin efficiency*, now the five notes
+under **Spin**, and *pitch movement and break*, now the five under
+**Movement and tunnelling**.
 
 | | |
 |---|---|
 | [Percentiles vs ranks](percentiles-vs-ranks.md) | a rank is not a rate, and mixing them silently fabricates tags |
 | [The strike zone](the-strike-zone.md) | ABS, the ball-radius buffer, and the 2026 `sz_top` redefinition |
-| [Pitch movement and break](pitch-movement-and-break.md) | `pfx` units, break as t², and why late break is not a tool |
 | [Whiffs, swings and CSW](whiffs-swings-and-csw.md) | foul tips, and what each rate divides by |
 | [Service time](service-time.md) | how MLB counts it, and why it cannot be estimated from a debut date |
 
@@ -205,7 +218,8 @@ Four conventions for the layered notes:
   2026, and the same at `7f4fdec`, frontmatter held **7** distinct `.py`
   targets across 14 `implemented_in` edges, against 49 Markdown files; after
   the extension slice it is the same 7 targets across 18 edges, against 55;
-  after the spin slice, 8 targets across 21 edges, against 60.
+  after the spin slice, 8 targets across 21 edges, against 60; after
+  movement and tunnelling, 10 across 25, against 64.
   The code boundary is a small part of the graph, not most of it.
 - **No dead links.** This repo is public, so a link to a note that does not
   exist yet renders broken on GitHub. Name the missing concepts as plain text
