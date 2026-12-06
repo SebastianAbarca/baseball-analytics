@@ -64,7 +64,7 @@ group, a recorded swing, and paired spin and release speed. Pitcher mean
 spin and mean release speed use the paired pitches. The correlations give
 each pitcher equal weight and use whiffs per swing from all pitches in
 that pitcher's type or group.
-[Whiffs, swings and CSW](../../whiffs-swings-and-csw.md)
+[Whiff rate](../../metrics/borrowed/whiff-rate.md)
 
 | Pitch type or group | Pitchers | Type pitches | Paired pitches | Swings | Raw Pearson r | Partial r holding release speed |
 |---|---:|---:|---:|---:|---:|---:|

@@ -1,0 +1,101 @@
+---
+type: measurement
+confidence: measured
+updated: 2026-12-05
+tags:
+  - measurement/statcast
+  - measurement/pitching
+---
+
+# The `description` column records outcomes and umpire calls
+
+Statcast delivers `description` as a categorical label with no physical unit,
+one per pitch row, including rows for automatic count changes. The ingester
+writes the regular-season Statcast download to parquet with its labels intact.
+The local file provides the labels. How they were assigned upstream is
+unverified here.
+[`ingest.py:191–205`](../../baseball_construction/modules/ingest.py#L191) ·
+[`ingest.py:419–420`](../../baseball_construction/modules/ingest.py#L419)
+
+A called strike or ball on a taken pitch is **adjudicated** by the umpire.
+`blocked_ball` combines a ball verdict with a **recorded** block by the catcher.
+The call can disagree with the project's **derived** zone membership, which
+uses plate location and zone bounds.
+[`pitch_aggregates.py:344–352`](../../baseball_construction/modules/pitch_aggregates.py#L344) ·
+[Zone columns](zone-columns.md)
+
+## The canonical sets classify the delivered labels
+
+The Swing, Whiff and CSW columns mark membership in `SWING_EVENTS`,
+`WHIFF_EVENTS` and `CSW_EVENTS`. CSW includes the whiff set plus
+`called_strike`. These flags are **derived** from the labels. The aggregate
+and pitch-mix paths apply the shared sets to `description`.
+[`pitch_aggregates.py:47–60`](../../baseball_construction/modules/pitch_aggregates.py#L47) ·
+[`pitch_aggregates.py:82–84`](../../baseball_construction/modules/pitch_aggregates.py#L82) ·
+[`pitch_aggregates.py:223–224`](../../baseball_construction/modules/pitch_aggregates.py#L223) ·
+[`pitch_aggregates.py:323–324`](../../baseball_construction/modules/pitch_aggregates.py#L323) ·
+[`pitch_aggregates.py:352`](../../baseball_construction/modules/pitch_aggregates.py#L352) ·
+[`pitch_mix.py:152–155`](../../baseball_construction/modules/pitch_mix.py#L152)
+
+**Measured** on `statcast_2025.parquet` by `missing_bats_2025.py`, all 711,897
+local regular-season pitch rows across 873 pitchers, with the Tokyo Series
+absent. Zero counts include checked but unobserved labels and missing values.
+
+| `description` | What the label represents | n rows | Swing | Whiff | CSW |
+|---|---|---:|:---:|:---:|:---:|
+| `automatic_ball` | Adjudicated count change to add a ball | 2,342 | — | — | — |
+| `automatic_strike` | Adjudicated count change to add a strike | 96 | — | — | — |
+| `ball` | Adjudicated ball on a take | 237,986 | — | — | — |
+| `blocked_ball` | Adjudicated ball with a recorded block | 15,122 | — | — | — |
+| `bunt_foul_tip` | Recorded foul tip on a bunt attempt | 33 | Yes | Yes | Yes |
+| `called_strike` | Adjudicated strike on a take | 115,487 | — | — | Yes |
+| `foul` | Recorded foul ball | 127,268 | Yes | — | — |
+| `foul_bunt` | Recorded bunt that went foul | 1,245 | Yes | — | — |
+| `foul_pitchout` | Foul on a pitchout | 0 | — | — | — |
+| `foul_tip` | Recorded contact that went directly to the catcher and was caught | 7,297 | Yes | Yes | Yes |
+| `hit_by_pitch` | Recorded contact with the batter and an adjudicated hit-by-pitch | 1,927 | — | — | — |
+| `hit_into_play` | Recorded ball put in play | 124,809 | Yes | — | — |
+| `hit_into_play_no_out` | Ball hit into play with no out | 0 | Yes | — | — |
+| `hit_into_play_score` | Ball hit into play with a run scored | 0 | Yes | — | — |
+| `intent_ball` | Intentional ball | 0 | — | — | — |
+| `missed_bunt` | Recorded bunt attempt that missed | 208 | Yes | Yes | Yes |
+| `pitchout` | Recorded pitch thrown wide as part of a defensive play | 54 | — | — | — |
+| `swinging_pitchout` | Swing on a pitchout | 0 | — | — | — |
+| `swinging_strike` | Recorded swing and miss | 74,033 | Yes | Yes | Yes |
+| `swinging_strike_blocked` | Recorded swing and miss with a block | 3,990 | Yes | Yes | Yes |
+| (null) | Missing label | 0 | — | — | — |
+
+## A foul tip involves contact and counts as a canonical whiff
+
+`foul` and `foul_bunt` count as swings with contact. A caught `foul_tip` and
+`bunt_foul_tip` count as swings, whiffs and CSW events, as does `missed_bunt`.
+The legacy aggregate treated `foul_tip` as contact. The talent path still
+includes both tip labels in its private swing set and excludes both from
+its whiff and CSW flags.
+[Decisions](../../docs/DECISIONS.md#a-foul-tip-is-a-whiff-and-each-rate-says-what-it-divides-by) ·
+[`talent.py:57–59`](../../baseball_construction/modules/talent.py#L57) ·
+[`talent.py:80–97`](../../baseball_construction/modules/talent.py#L80) ·
+[Contact rate](../metrics/borrowed/contact-rate.md)
+
+## Automatic calls occupy pitch rows even without a pitch type
+
+**Measured** on `statcast_2025.parquet` by `missing_bats_2025.py`, within the
+same 711,897 local regular-season rows with the Tokyo Series absent, filtered
+to each listed description. The `events` count uses non-null values.
+
+| `description` filter | n rows | n missing `pitch_type` | n missing `release_speed` | n with `events` |
+|---|---:|---:|---:|---:|
+| `automatic_ball` | 2,342 | 2,342 | 2,282 | 584 |
+| `automatic_strike` | 96 | 96 | 94 | 22 |
+| `hit_by_pitch` | 1,927 | 0 | 0 | 1,927 |
+| `pitchout` | 54 | 0 | 0 | 2 |
+
+**Measured** on `statcast_2025.parquet` by `missing_bats_2025.py`, all 54
+local regular-season rows with `pitch_type = PO` have `description = pitchout`.
+The arsenal path excludes `PO` and rows without a pitch type before applying
+its event flags.
+[`pitch_mix.py:147–155`](../../baseball_construction/modules/pitch_mix.py#L147)
+
+---
+
+- [Reference index](../README.md) · [Home](../../HOME.md)

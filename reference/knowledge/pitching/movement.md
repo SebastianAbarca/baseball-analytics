@@ -81,7 +81,7 @@ with 300+ total regular-season pitches, 150+ `FF`/`SI`/`FT` with recorded
 release speed, jointly recorded four-seam IVB and speed, and at least one
 four-seam swing. Each pitcher gets equal weight. Mean ride and release speed
 use the paired four-seam pitches. The whiff rate uses swings and misses from
-all four-seam pitches. [Whiffs, swings and CSW](../../whiffs-swings-and-csw.md)
+all four-seam pitches. [Whiff rate](../../metrics/borrowed/whiff-rate.md)
 
 | Pitchers | Four-seam pitches | Paired pitches | Swings | Whiffs | Raw Pearson r | Partial r holding release speed |
 |---:|---:|---:|---:|---:|---:|---:|

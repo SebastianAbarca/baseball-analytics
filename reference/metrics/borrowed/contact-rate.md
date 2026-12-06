@@ -127,8 +127,10 @@ in [Decisions](../../../docs/DECISIONS.md).
   [Decisions](../../../docs/DECISIONS.md) record two named rates? This belongs
   in [TODO](../../../docs/TODO.md) § 2, documentation that contradicts
   implementation.
-- Is `missed_bunt` a whiff? It is one in `talent.py` and unaddressed in the
-  stated convention.
+- Is `missed_bunt` a whiff? It is one in `talent.py` and in the canonical
+  `WHIFF_EVENTS`, beside `bunt_foul_tip` (`pitch_aggregates.py:54-57`), but
+  the stated convention does not mention bunts. See
+  [the description column](../../measurement/description-column.md).
 - At what swing count does the split-half figure stop improving? Measured only
   at the 150 floor.
 - Does the −0.88 K-rate correlation hold per season, or was it measured once?

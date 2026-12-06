@@ -7,10 +7,10 @@ tags:
 
 # Pitching
 
-**The largest gap in [knowledge](../README.md): 35 tags, twelve with a written
+**The largest gap in [knowledge](../README.md): 35 tags, thirteen with a written
 concept.** Nearly
 half the vocabulary rests on this domain — 8 attributes, 5 tools, 13 behaviors,
-9 results — and one of the four un-atomized subject essays is waiting to be
+9 results — and none of the three un-atomized subject essays is waiting to be
 broken into it.
 
 The handedness and velocity tags are the ones no cluster below names:
@@ -30,12 +30,14 @@ here.
 | [Spin efficiency](spin-efficiency.md) | which spin moves the ball depends on the pitch, and wake confounds it |
 | [Movement](movement.md) | break grows as t², so late break is a constant; ride alone does not miss bats |
 | [Tunnelling](tunneling.md) | a property of a pair of pitches, and the old score was release height |
+| [Missing bats](missing-bats.md) | velocity explains a sixth of it; measured fastball traits leave most unexplained |
 
 Velocity explains `elite velo`, `plus velo` and `soft tosser`; extension
 explains `deep extension` and `short extension`; release point explains
 `over-the-top`, `sidearm`, `submarine` and `wide release`; spin efficiency
 explains `high spin efficiency`; movement explains `ride four-seam`;
-tunnelling explains `tunneler`. Spin rate fires no tag of its own.
+tunnelling explains `tunneler`; missing bats explains `bat-misser`. Spin rate
+fires no tag of its own.
 
 Velocity was taken first for the same reason
 [bat speed](../hitting/bat-speed.md) anchored hitting: it is the continuous
@@ -56,12 +58,11 @@ arsenal depth. Behind `deep arsenal`, `two-pitch`, `cutter-primary`,
 `unpredictable`, `count-shifter`, `first-pitch attacker`, `quick pitcher`,
 `slow pitcher`.
 
-**Getting outs** — missing bats · called strikes and CSW · command versus
-control · contact management. Behind `bat-misser`, `whiffs above velo`,
-`elite control`, `plus control`, `walk prone`, `ground-baller`,
-`fly-ball prone`, `pitch-to-contact`, `contact suppressor`. The
-[whiffs, swings and CSW](../../whiffs-swings-and-csw.md) essay is the source for
-the first two.
+**Getting outs** — command versus control · contact management
+([missing bats](missing-bats.md) is written, and called strikes are covered by
+[CSW rate](../../metrics/borrowed/csw-rate.md)). Behind `elite control`,
+`plus control`, `walk prone`, `ground-baller`, `fly-ball prone`,
+`pitch-to-contact`, `contact suppressor`.
 
 ## The one thing already measured here
 

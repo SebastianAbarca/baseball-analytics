@@ -626,9 +626,9 @@ tips as whiffs, whiffs per swing match its arsenal whiff% within 0.04 points on
 `pitch_aggregates.WHIFF_EVENTS / SWING_EVENTS / CSW_EVENTS` are now the only
 definitions everywhere except `talent.py`, which keeps private `_SWING` and
 `_WHIFF` sets whose `_WHIFF` omits `foul_tip` (OPEN in [TODO](TODO.md) § 1). See
-[contact rate](../reference/metrics/borrowed/contact-rate.md) and [whiffs,
-swings and CSW](../reference/whiffs-swings-and-csw.md). `foul_bunt` is in
-`SWING_EVENTS` only (it counts as contact, like a foul); `missed_bunt` and
+[contact rate](../reference/metrics/borrowed/contact-rate.md) and
+[the description column](../reference/measurement/description-column.md).
+`foul_bunt` is in `SWING_EVENTS` only (it counts as contact, like a foul); `missed_bunt` and
 `bunt_foul_tip` are in all three sets, like `foul_tip`
 (`pitch_aggregates.py:47-60`). A per-swing rate is `whiff_per_swing` /
 `Whiff_pct`; a per-pitch rate is `swstr_pct`. The out-pitch floors stay on the
@@ -685,7 +685,8 @@ The baseball meaning behind these decisions:
 - [Movement](../reference/knowledge/pitching/movement.md) and
   [tunnelling](../reference/knowledge/pitching/tunneling.md) — why
   late break is a constant and `pfx` is in feet
-- [Whiffs, swings and CSW](../reference/whiffs-swings-and-csw.md) — foul tips,
+- [Whiff rate](../reference/metrics/borrowed/whiff-rate.md) and
+  [denominator choice](../reference/method/denominator-choice.md) — foul tips,
   and what each rate divides by
 - [Swing decisions](../reference/knowledge/hitting/swing-decisions.md) —
   discrimination versus raw zone-swing rate

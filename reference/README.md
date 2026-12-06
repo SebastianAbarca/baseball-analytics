@@ -156,24 +156,38 @@ break is gone, its bug history kept in [Decisions](../docs/DECISIONS.md).
 | [Movement columns](measurement/movement-columns.md) | `pfx` is in feet and derived from a constant-acceleration fit |
 | [What is it really measuring?](method/what-is-it-really-measuring.md) | correlate a metric against its nuisances before believing its name |
 
+### Missing bats
+
+The fifth pitching slice, and the fourth essay atomized: whiffs, swings and
+CSW is gone, its out-pitch history kept in [Decisions](../docs/DECISIONS.md).
+
+| | |
+|---|---|
+| [Missing bats](knowledge/pitching/missing-bats.md) | velocity explains a sixth; measured fastball traits leave most unexplained |
+| [Whiff rate](metrics/borrowed/whiff-rate.md) | per swing; foul tips count as whiffs, bunts too |
+| [Swinging-strike rate](metrics/borrowed/swinging-strike-rate.md) | per pitch; the out-pitch floors' scale |
+| [CSW rate](metrics/borrowed/csw-rate.md) | half of it is an umpire's verdict, and it barely splits reliably |
+| [The description column](measurement/description-column.md) | every rate rests on it; some values are recorded, some adjudicated |
+| [Denominator choice](method/denominator-choice.md) | the denominator is part of the claim; change it and rankings move |
+
 ## Subject essays
 
-These predate the layer split. Each covers several concepts at once — whiffs,
-swings and CSW alone carries foul tips and three different denominators —
-which means nothing can link to one of
+These predate the layer split. Each covers several concepts at once — the
+strike zone alone carries ABS, the ball-radius buffer and the `sz_top`
+redefinition — which means nothing can link to one of
 them individually. They are correct and they will be broken into atoms as each
 subject gets worked on.
 
 *Plate discipline* has been: it is now the five notes under **Swing decisions**
 above, and the essay is gone. So have *spin efficiency*, now the five notes
-under **Spin**, and *pitch movement and break*, now the five under
-**Movement and tunnelling**.
+under **Spin**; *pitch movement and break*, now the five under
+**Movement and tunnelling**; and *whiffs, swings and CSW*, now the six under
+**Missing bats**.
 
 | | |
 |---|---|
 | [Percentiles vs ranks](percentiles-vs-ranks.md) | a rank is not a rate, and mixing them silently fabricates tags |
 | [The strike zone](the-strike-zone.md) | ABS, the ball-radius buffer, and the 2026 `sz_top` redefinition |
-| [Whiffs, swings and CSW](whiffs-swings-and-csw.md) | foul tips, and what each rate divides by |
 | [Service time](service-time.md) | how MLB counts it, and why it cannot be estimated from a debut date |
 
 ## Writing one of these
@@ -219,7 +233,8 @@ Four conventions for the layered notes:
   targets across 14 `implemented_in` edges, against 49 Markdown files; after
   the extension slice it is the same 7 targets across 18 edges, against 55;
   after the spin slice, 8 targets across 21 edges, against 60; after
-  movement and tunnelling, 10 across 25, against 64.
+  movement and tunnelling, 10 across 25, against 64; after missing bats,
+  12 across 36, against 69.
   The code boundary is a small part of the graph, not most of it.
 - **No dead links.** This repo is public, so a link to a note that does not
   exist yet renders broken on GitHub. Name the missing concepts as plain text

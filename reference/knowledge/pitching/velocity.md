@@ -112,11 +112,12 @@ not being decisive.
 
 ## Concepts this should link to, not yet written
 
-command · missing bats
+command
 
 Written since: [extension](extension.md) · [release point](release-point.md)
 · [spin rate](spin-rate.md) · [spin efficiency](spin-efficiency.md)
 · [movement](movement.md) · [tunnelling](tunneling.md)
+· [missing bats](missing-bats.md)
 
 ---
 

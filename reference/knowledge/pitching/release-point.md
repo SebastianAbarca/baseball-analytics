@@ -175,10 +175,9 @@ release is.
 
 ## Concepts this should link to, not yet written
 
-missing bats
-
-Written since: [movement](movement.md) · [spin rate](spin-rate.md) ·
-[spin efficiency](spin-efficiency.md) · [tunnelling](tunneling.md)
+Nothing outstanding. Written since: [movement](movement.md) ·
+[spin rate](spin-rate.md) · [spin efficiency](spin-efficiency.md) ·
+[tunnelling](tunneling.md) · [missing bats](missing-bats.md)
 
 ---
 
