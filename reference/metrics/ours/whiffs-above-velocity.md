@@ -127,11 +127,14 @@ at 150 pitches per half.
 
 The project gates the tag at the 90th percentile of this. `reliability.py`
 assigns `SwStr_pct` a stabilization sample of **150**, and a tag fires above
-half of it. Measured here, 150 pitches per half gives r = +0.437 on all pitches
-(+0.417 for the residual), so **the published threshold is optimistic** —
-though the table does not state its unit, so 150 pitches and 150 plate
-appearances cannot be told apart from the code. See the open question in
-[reliability](../../method/reliability.md).
+half of it. The gate is handed batters faced (`pitcher_traits.py:859`), so
+the floor is 75 batters faced. Counted in pitches, 150 per half gives
+r = +0.437 on all pitches (+0.417 for the residual), which once read as an
+optimistic threshold. Counted in the gate's own unit it is **conservative**:
+**measured** on `statcast_2025.parquet`, each pitcher's plate appearances
+alternated into halves in thrown order, swinging-strike rate on canonical
+whiffs gives r = +0.665 at 75 batters faced per half (445 pitchers) and
++0.752 at 150 (187 pitchers). See [reliability](../../method/reliability.md).
 
 ## Traps
 

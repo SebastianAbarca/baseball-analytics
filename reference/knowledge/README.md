@@ -81,14 +81,15 @@ a folder and it is not frontmatter.
 
 Eight of the 18 hitting tags have a written concept behind them and two more
 have one partly — [the hitting map](hitting/README.md) lists all eighteen.
-Pitching adds thirteen: [velocity](pitching/velocity.md) is what `elite velo`,
+Pitching adds fourteen: [velocity](pitching/velocity.md) is what `elite velo`,
 `plus velo` and `soft tosser` read; [extension](pitching/extension.md) explains
 the two extension tags; [release point](pitching/release-point.md) the four
 slot and width tags; [spin efficiency](pitching/spin-efficiency.md) `high spin
 efficiency`; [movement](pitching/movement.md) `ride four-seam`;
 [tunnelling](pitching/tunneling.md) `tunneler`; and
-[missing bats](pitching/missing-bats.md) `bat-misser`. Across the whole
-vocabulary that is **21 of 80**, or 23 counting the partial two.
+[missing bats](pitching/missing-bats.md) `bat-misser` and `whiffs above velo`.
+Across the whole vocabulary that is **22 of 80**, or 24 counting the partial
+two.
 
 This used to say 10 of 80, a hand count with no mapping behind it. The mapping
 is now written down, which is the only way the number can be checked.
@@ -105,7 +106,7 @@ Two caveats on that number, because it will be quoted:
   [the swing frontier](hitting/swing-frontier.md), which is the most useful note
   in the layer.
 
-Pitching is still the largest gap: **35 tags and eight notes**, and 22 of
+Pitching is still the largest gap: **35 tags and eight notes**, and 21 of
 those tags have no written concept behind them. No subject essay is left
 waiting to be atomized into it.
 

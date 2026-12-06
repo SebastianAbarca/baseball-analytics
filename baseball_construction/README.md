@@ -32,7 +32,8 @@ Juan Soto · NYY 2024
 ```
 
 Eighty tags exist, and **every single firing carries an evidence string.**
-A league-average player carries none — that is the point. There are no boxes
+Apart from handedness, which every profile with a recorded side carries, a
+league-average player carries none — that is the point. There are no boxes
 and nobody is assigned an archetype.
 
 ---

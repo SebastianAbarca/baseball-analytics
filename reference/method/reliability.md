@@ -150,13 +150,17 @@ Three gaps, all now actionable:
   of "stabilized", so the entries are not comparable to each other. Measuring
   `k` in-house under one stated design would make them comparable for the
   first time.
-- **One entry can now be checked, and it is optimistic.** `SwStr_pct` is
-  assigned a stabilization sample of **150**. Measured here, 150 observations
-  per half gives r = **0.437** on 572 pitchers (all pitches, capped, thrown
-  order) — below the 0.5 that defines a stabilization point, with `k ≈ 190`.
-  The table does not state its unit, so 150 pitches and 150 plate
-  appearances cannot be distinguished from the code, and that ambiguity is
-  most of why the check is not conclusive.
+- **One entry can now be checked, and in its own unit it is conservative.**
+  `SwStr_pct` is assigned a stabilization sample of **150**, and the pitcher
+  gate is handed batters faced (`pitcher_traits.py:859`). **Measured** on
+  `statcast_2025.parquet`, each pitcher's plate appearances alternated into
+  halves in thrown order, capped per half, canonical whiffs over all pitches:
+  r = **0.391** at 38 batters faced per half (572 pitchers), **0.665** at 75
+  (445) and **0.752** at 150 (187). The 0.5 point falls between 38 and 75
+  batters faced, well under 150. The cohort shrinks as the cap rises, so the
+  rows are not the same pitchers. Read in pitches instead, 150 per half gives
+  r = 0.437 on 572 pitchers (`k ≈ 190`) — the earlier reading of this entry,
+  which took the unit to be pitches and called it optimistic.
 - **No bat-tracking metric is in the table.** `reliability()` returns 0.0 for an
   unknown metric, which means "claim unsupported" — so if
   [bat speed](../knowledge/hitting/bat-speed.md) is ever wired in, any tag

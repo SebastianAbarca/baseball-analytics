@@ -529,8 +529,8 @@ object keys and the dashboard reads meaning into key order.
 ### The store holds a key, not the portrait
 
 Dash sends a `dcc.Store`'s contents back to the server on *every* callback that
-reads it. With the 286 KB portrait in the store, one team switch uploaded
-**5.41 MB** — the same payload sixteen times over. With a key it is **11 KB**.
+reads it. With the portrait in the store, one team switch uploaded **5.41 MB**.
+With a key it is **11 KB**.
 
 Invisible on localhost, where upload is free, and punishing anywhere real,
 since upload is the scarce direction on a home connection.

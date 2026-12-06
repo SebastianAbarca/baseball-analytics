@@ -344,8 +344,7 @@ flowchart TD
 
 **Why a key and not the portrait.** Dash sends a `dcc.Store`'s contents back to
 the server on every callback that reads it. With the portrait in the store, one
-team switch uploaded **5.41 MB** — the same 286 KB payload sixteen times over.
-With a key it is **11 KB**.
+team switch uploaded **5.41 MB**. With a key it is **11 KB**.
 
 **Freshness without restarts.** A cached entry is reused for ten minutes; after
 that one tiny `built_at` query decides whether to refetch. A publish therefore

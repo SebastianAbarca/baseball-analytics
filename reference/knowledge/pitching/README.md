@@ -10,7 +10,7 @@ reviewed_by: claude-sonnet-5-5
 
 # Pitching
 
-**The largest gap in [knowledge](../README.md): 35 tags, thirteen with a written
+**The largest gap in [knowledge](../README.md): 35 tags, fourteen with a written
 concept.** Nearly half the vocabulary rests on this domain — 8 attributes,
 5 tools, 13 behaviors, 9 results — and no un-atomized subject essay is left
 waiting to be broken into it.
@@ -38,7 +38,8 @@ Velocity explains `elite velo`, `plus velo` and `soft tosser`; extension
 explains `deep extension` and `short extension`; release point explains
 `over-the-top`, `sidearm`, `submarine` and `wide release`; spin efficiency
 explains `high spin efficiency`; movement explains `ride four-seam`;
-tunnelling explains `tunneler`; missing bats explains `bat-misser`. Spin rate
+tunnelling explains `tunneler`; missing bats explains `bat-misser` and
+`whiffs above velo`. Spin rate
 fires no tag of its own.
 
 Velocity was taken first for the same reason
