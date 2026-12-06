@@ -796,6 +796,30 @@ def _bref_savant_pitching_merge(season: int, min_pa: int = 30,
     return df
 
 
+# Season aggregates written before every fallback path stripped Savant's 1-100
+# percentile ranks may hold ranks under rate names, and nothing in the file
+# says which path wrote it. Each cache is stamped on save; an unstamped or
+# older one is re-pulled rather than trusted. Bump when that cleanup changes.
+AGG_CACHE_VERSION = 1
+
+
+def _cached_aggregate(cache: Path, label: str) -> Optional[pd.DataFrame]:
+    if not cache.exists():
+        return None
+    df = pd.read_csv(cache, low_memory=False)
+    if ("agg_cache_version" in df.columns
+            and (df["agg_cache_version"] == AGG_CACHE_VERSION).all()):
+        log.info("Loading %s from cache", label)
+        return df.drop(columns="agg_cache_version")
+    log.info("%s cache predates rank-safe fallbacks — re-pulling", label)
+    return None
+
+
+def _save_aggregate(df: pd.DataFrame, cache: Path) -> None:
+    df.assign(agg_cache_version=AGG_CACHE_VERSION).to_csv(cache, index=False)
+    log.info("Saved %d rows to %s", len(df), cache)
+
+
 def pull_fg_batting(season: int, qual: int = 100) -> pd.DataFrame:
     """
     Pull season batting aggregates.
@@ -808,9 +832,9 @@ def pull_fg_batting(season: int, qual: int = 100) -> pd.DataFrame:
     Caches to data/processed/fg_batting_{season}.csv.
     """
     cache = PROCESSED_DIR / f"fg_batting_{season}.csv"
-    if cache.exists():
-        log.info("Loading fg_batting_%d from cache", season)
-        return pd.read_csv(cache, low_memory=False)
+    hit = _cached_aggregate(cache, f"fg_batting_{season}")
+    if hit is not None:
+        return hit
 
     # ── 1. Try FanGraphs ─────────────────────────────────────────────────────
     try:
@@ -831,8 +855,7 @@ def pull_fg_batting(season: int, qual: int = 100) -> pd.DataFrame:
             )
             log.info("Savant batting %d — %d rows", season, len(df))
 
-    df.to_csv(cache, index=False)
-    log.info("Saved %d rows to %s", len(df), cache)
+    _save_aggregate(df, cache)
     return df
 
 
@@ -848,9 +871,9 @@ def pull_fg_pitching(season: int, qual: int = 30) -> pd.DataFrame:
     Caches to data/processed/fg_pitching_{season}.csv.
     """
     cache = PROCESSED_DIR / f"fg_pitching_{season}.csv"
-    if cache.exists():
-        log.info("Loading fg_pitching_%d from cache", season)
-        return pd.read_csv(cache, low_memory=False)
+    hit = _cached_aggregate(cache, f"fg_pitching_{season}")
+    if hit is not None:
+        return hit
 
     # ── 1. Try FanGraphs ─────────────────────────────────────────────────────
     try:
@@ -871,8 +894,7 @@ def pull_fg_pitching(season: int, qual: int = 30) -> pd.DataFrame:
             )
             log.info("Savant pitching %d — %d rows", season, len(df))
 
-    df.to_csv(cache, index=False)
-    log.info("Saved %d rows to %s", len(df), cache)
+    _save_aggregate(df, cache)
     return df
 
 

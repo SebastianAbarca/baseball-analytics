@@ -127,6 +127,20 @@ def counts_path(season: int) -> Path:
     return PROCESSED_DIR / f"talent_counts_{season}.csv"
 
 
+# Counts written before talent took the shared outcome sets counted a foul tip
+# as contact. The file records the method that built it; an older or unstamped
+# one is rebuilt rather than reused. Bump when season_counts changes.
+COUNTS_METHOD_VERSION = 2
+
+
+def counts_current(path: Path) -> bool:
+    """Whether the counts at `path` exist and were built by the current method."""
+    if not path.exists():
+        return False
+    v = pd.read_csv(path, usecols=lambda c: c == "method_version")
+    return "method_version" in v.columns and bool((v["method_version"] == COUNTS_METHOD_VERSION).all())
+
+
 def build_counts(season: int, statcast: Optional[pd.DataFrame] = None,
                  force: bool = False) -> pd.DataFrame:
     """Write (or reuse) one season's counts. refresh.stage_league calls this
@@ -134,14 +148,14 @@ def build_counts(season: int, statcast: Optional[pd.DataFrame] = None,
     file is a fingerprinted pool root, and creating it mid-build would move
     the fingerprint under a running rebuild."""
     path = counts_path(season)
-    if path.exists() and not force:
-        return pd.read_csv(path)
+    if not force and counts_current(path):
+        return pd.read_csv(path).drop(columns="method_version")
     if statcast is None:
         from ingest import pull_statcast_season
         statcast = pull_statcast_season(season, top_up=False)
     c = season_counts(statcast)
     path.parent.mkdir(parents=True, exist_ok=True)
-    c.to_csv(path, index=False)
+    c.assign(method_version=COUNTS_METHOD_VERSION).to_csv(path, index=False)
     log.info("talent counts %d: %d hitters, %d pitchers", season,
              (c.side == "H").sum(), (c.side == "P").sum())
     return c
@@ -153,7 +167,8 @@ def load_counts(seasons) -> pd.DataFrame:
     for s in sorted(seasons):
         p = counts_path(s)
         if p.exists():
-            frames.append(pd.read_csv(p).assign(season=int(s)))
+            frames.append(pd.read_csv(p).drop(columns="method_version", errors="ignore")
+                          .assign(season=int(s)))
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
