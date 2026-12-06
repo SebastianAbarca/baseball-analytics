@@ -11,14 +11,17 @@ depends_on:
 implemented_in:
   - "[[baseball_construction/modules/pitcher_traits.py]]"
   - "[[baseball_construction/modules/reliability.py]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Release extension
 
-A pitcher's mean `release_extension` in feet, ranked against the season's
-pitchers, and the basis of `deep extension` and `short extension`. It
-operationalises [extension](../../knowledge/pitching/extension.md): how far
-toward the plate the ball is let go.
+`release_extension` measures how far toward the plate the pitcher releases
+the ball, in feet. The project ranks each pitcher's average
+[extension](../../knowledge/pitching/extension.md) against the season's pool
+for the `deep extension` and `short extension` tags.
 
 ```python
 per = sc.groupby(["pitcher", "p_throws"]).agg(
@@ -30,16 +33,15 @@ per["extension_pct"] = per["extension"].rank(pct=True) * 100.0
 ```
 
 That is `load_league_mechanics` in `pitcher_traits.py:102–118`, trimmed to the
-extension columns. The column it reads is **recorded** and present on 709,248
-of 711,897 regular-season pitches (99.63%) — see
+extension columns. Statcast recorded `release_extension` on 709,248
+of 711,897 regular-season pitches (99.63%) in the local file. See
 [release columns](../../measurement/release-columns.md).
 
-## It averages every pitch, where velocity averages only fastballs
+## The season pool averages extension across pitch types
 
-The grouping has no pitch-type filter. A pitcher's extension is the mean over
-everything thrown — fastballs, breaking balls, changeups — which is the
-opposite choice from [fastball velocity](fastball-velocity.md), where the
-module goes out of its way to drop cutters and off-speed pitches.
+The pool averages recorded extension over fastballs, breaking balls and
+changeups. [Fastball velocity](fastball-velocity.md) uses only fastballs
+and excludes cutters.
 
 Four details of the pool follow from the code:
 
@@ -97,7 +99,7 @@ pitchers in either direction — is what a pool change does to the same pitchers
 pitches are present, so the rates with them included are not measured here; a
 pool built from a frame that holds them could differ by a pitcher or two.
 
-## Reliability: the gate is exempt, and the numbers say it can be
+## Extension stabilizes before the pool's minimum pitch count
 
 Neither tag passes through the reliability gate. Both sit in `UNGATED_TAGS`
 (`reliability.py:177–181`) under the reason string
@@ -110,8 +112,10 @@ own 150-extension floor is the only sample requirement.
 
 **Measured** on `statcast_2025.parquet`, each pitcher's pitches alternated into
 two halves **in the order thrown** (game date, game, at-bat, pitch number),
-capped at the stated count per half, Pearson r between half means /
-Spearman-Brown (measured by `extension-release_measure.py`):
+capped at the stated count per half (measured by
+`extension-release_measure.py`). Extension splits use pitches with recorded
+extension. Each cell gives Pearson r between half means, the Spearman–Brown
+estimate and the number of pitchers in parentheses:
 
 | per half | extension, all pitch types | extension, fastballs | swinging-strike rate, all pitches |
 |---|---|---|---|
@@ -119,8 +123,8 @@ Spearman-Brown (measured by `extension-release_measure.py`):
 | 50 | +0.9981 / 0.9991 (726) | +0.9986 / 0.9993 (620) | +0.234 / 0.379 (726) |
 | 150 | +0.9993 / 0.9997 (572) | +0.9995 / 0.9998 (400) | +0.437 / 0.608 (572) |
 
-Pitchers in brackets. The all-pitch-types row is the one the tags use; the
-fastball row (`FF`/`SI`/`FT` with recorded release speed) is the one
+The tags use the all-pitch-types column. The fastball column (`FF`/`SI`/`FT`
+with recorded release speed) is the comparison that
 [velocity columns](../../measurement/velocity-columns.md) prints. Both put
 `k` near 0.1 pitches — [reliability](../../method/reliability.md) solves it at
 0.1 for all pitches and 0.07 for fastballs.
@@ -147,11 +151,12 @@ the same information in different units.
 extension against the mean fastball gap `effective_speed − release_speed`
 (317,140 fastballs with both speeds): **+1.69 mph per foot, r = +0.970.**
 Pitch by pitch the gap correlates +0.869 with extension across 709,124
-pitches, per [velocity columns](../../measurement/velocity-columns.md).
+pitches with both speeds and extension recorded, per
+[velocity columns](../../measurement/velocity-columns.md).
 
-And it shows in the outcomes. Same 544 pitchers, mean fastball extension
-against each rate, raw and as a partial correlation holding the pitcher's mean
-fastball speed fixed:
+For the same 544 pitchers, the table compares mean fastball extension with
+each outcome rate. It gives the raw correlation and the correlations after
+holding either mean release speed or mean effective speed fixed:
 
 | outcome | raw r | given release speed | given effective speed |
 |---|---|---|---|

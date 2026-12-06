@@ -12,15 +12,19 @@ implemented_in:
   - "[[baseball_construction/modules/pitch_mix.py]]"
   - "[[baseball_construction/modules/pitcher_traits.py]]"
   - "[[baseball_construction/modules/reliability.py]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Swinging-strike rate
 
-Swinging-strike rate (SwStr%) is canonical whiffs divided by pitch rows.
-The numerator uses `WHIFF_EVENTS`, so `swinging_strike`,
-`swinging_strike_blocked`, `foul_tip`, `bunt_foul_tip` and `missed_bunt` all
-count (`pitch_aggregates.py:54–57`). Foul tips count even though the bat makes
-contact. [Description column](../../measurement/description-column.md)
+Swinging-strike rate (SwStr%) divides the project's whiff count by pitch
+rows. Its numerator uses the canonical event set, `WHIFF_EVENTS`, so
+`swinging_strike`, `swinging_strike_blocked`, `foul_tip`, `bunt_foul_tip` and
+`missed_bunt` all count (`pitch_aggregates.py:54–57`). Foul tips count even
+though the bat makes contact.
+[Description column](../../measurement/description-column.md)
 
 ## The same whiff flag feeds a pitch-type rate and an all-pitch rate
 
@@ -38,10 +42,11 @@ contact. [Description column](../../measurement/description-column.md)
 
 ## An out pitch has to clear a floor for its type
 
-The profile picks the eligible secondary with the largest
+The profile picks the eligible secondary pitch with the largest
 `swstr_pct × usage_pct`. It prefers candidates that clear the usage cutoff
 and falls back to all candidates if none do. The returned rate is rounded
-before the trait compares it with the type's floor or the pooled fallback
+before the trait compares it with the floor for that pitch type. If the
+type has no floor, the trait uses the pooled floor
 (`pitch_mix.py:422–427`, `:454–458`, `:552–576`,
 `pitcher_traits.py:442–448`, `:484–497`). Knuckleball profiles take a separate
 path (`pitcher_traits.py:464–469`).
@@ -51,7 +56,9 @@ type. The pooled fit predates this measurement. **Measured** on
 `statcast_2025.parquet` by `missing_bats_2025.py`, the local comparison uses
 pitcher × pitch-type groups with at least 100 pitches of the type. The
 historical definition counts swinging strikes, blocked swinging strikes and
-plain foul tips. The configured values are code constants.
+plain foul tips. For each pitch type, the table compares the local eightieth
+percentile under both whiff definitions with the configured floor, a code
+constant.
 [Out-pitch decision](../../../docs/DECISIONS.md#out-pitch-tags-need-a-top-20-whiff-rate-for-their-pitch-type)
 
 | Type | Groups | Pitches | Historical-definition P80 | Canonical P80 | Configured floor |
@@ -71,9 +78,9 @@ type with 50 pitches, totaling 696,974 typed pitches. The selection yielded
 left 151. The replay estimates batters faced from distinct pitcher, game,
 at-bat and batter combinations.
 
-Both `<pitch> out pitch` and `whiffs above velo` use `SwStr_pct` for the
-evidence gate. The pitcher profile supplies batters faced, so the configured
-gate opens at 75 batters faced, half the table's stabilization sample
+Both `<pitch> out pitch` and `whiffs above velo` use the `SwStr_pct`
+evidence gate. The pitcher profile supplies batters faced, and the gate
+opens at 75 batters faced, half the configured stabilization sample
 (`pitcher_traits.py:855–859`, `reliability.py:61`, `:108`, `:153`, `:231–232`,
 `:241–251`, `:256–277`). `bat-misser` uses the strikeout-rate percentile
 (`pitcher_traits.py:583–587`).
@@ -126,7 +133,7 @@ half-correlation and is expressed in pitch rows.
 
 The estimate of `k` varies with half size and the pitchers who qualify.
 Applying the all-pitch estimates to a specific pitch type would mix samples
-with different workloads. The tag's evidence gate uses a separate BF scale.
+with different workloads. The tag's evidence gate uses batters faced.
 
 ## Traps
 

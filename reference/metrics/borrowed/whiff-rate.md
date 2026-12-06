@@ -10,31 +10,37 @@ depends_on:
 implemented_in:
   - "[[baseball_construction/modules/pitch_aggregates.py]]"
   - "[[baseball_construction/modules/pitch_mix.py]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Whiff rate
 
-Whiff rate is the fraction of swings scored as whiffs. Divide the count of
-`description` rows in `WHIFF_EVENTS` by the count in `SWING_EVENTS`.
-That measures how often a pitcher misses the bat once the hitter offers.
+Whiff rate is the fraction of swings scored as whiffs. Divide the number of
+pitches whose `description` is in `WHIFF_EVENTS` by the number whose
+`description` is in `SWING_EVENTS`. The project counts caught foul tips as
+whiffs.
 [Description column](../../measurement/description-column.md) ·
 [Missing bats](../../knowledge/pitching/missing-bats.md)
+
+These codes define the numerator and denominator:
 
 | Count | Statcast `description` values |
 | --- | --- |
 | Whiffs (`WHIFF_EVENTS`) | `swinging_strike`, `swinging_strike_blocked`, `foul_tip`, `bunt_foul_tip`, `missed_bunt` |
 | Swings (`SWING_EVENTS`) | All the whiff codes, plus `foul`, `foul_bunt`, `hit_into_play`, `hit_into_play_no_out`, `hit_into_play_score` |
 
-A caught foul tip involves bat contact and still counts as a whiff in this
-metric. A foul bunt counts as a swing with contact. Missed bunts and bunt foul
-tips count in both sets. Taken pitches and automatic calls count in neither.
+A foul bunt counts as a swing with contact. Missed bunts and bunt foul tips
+count as both swings and whiffs. Taken pitches and automatic calls count in
+neither set.
 [`pitch_aggregates.py:47–57`](../../../baseball_construction/modules/pitch_aggregates.py#L47)
 
 ## The same swing denominator feeds season lines and arsenals
 
 - The batter and pitcher aggregates flag swings and whiffs using the shared
-  sets and divide their counts into `whiff_sc_pct`. With no swings the rate
-  is missing.
+  sets. They divide whiffs by swings to compute `whiff_sc_pct` and leave the
+  rate missing when there are no swings.
   [`pitch_aggregates.py:223–224`](../../../baseball_construction/modules/pitch_aggregates.py#L223) ·
   [`pitch_aggregates.py:278`](../../../baseball_construction/modules/pitch_aggregates.py#L278) ·
   [`pitch_aggregates.py:323–324`](../../../baseball_construction/modules/pitch_aggregates.py#L323) ·
@@ -56,9 +62,9 @@ tips count in both sets. Taken pitches and automatic calls count in neither.
 
 ## Craft Strikeout uses the per-swing percentile
 
-The starter archetype's soft floor reads `Whiff_pct_pitch_pct`, despite the
-local name `swstr_val`. A present value below the floor can block Craft
-Strikeout unless the strikeout percentile clears the override. The same
+Craft Strikeout uses `Whiff_pct_pitch_pct`, stored locally as `swstr_val`.
+A recorded percentile below the floor can block the archetype. A high
+enough strikeout percentile overrides that floor. The same
 whiff percentile contributes to the Power score and can count as an elite
 trait toward the starter profile's Ace tier.
 [`pitcher_archetypes.py:63–65`](../../../baseball_construction/modules/pitcher_archetypes.py#L63) ·
@@ -105,8 +111,9 @@ league cohort has no full-season workload floor. Each pitcher's eligible
 swings were alternated into two halves **in the order thrown** (game date,
 game, at-bat, pitch number). Each row uses the first `N` swings from each
 half and keeps pitchers with at least `N` swings in both. Pearson `r`
-compares rates across pitchers. Spearman–Brown is `2r/(1+r)` for the
-combined halves. The fitted `k` uses raw `r`, as `N(1−r)/r`, in swings.
+compares the rates from the two halves across pitchers. Spearman–Brown is
+`2r/(1+r)` for the combined halves. The fitted `k` uses raw `r`, as
+`N(1−r)/r`, in swings.
 [Reliability method](../../method/reliability.md)
 
 | Cohort | Swings per half | n pitchers | n swings used | Pearson r | Spearman–Brown | k (swings) |
