@@ -2388,6 +2388,38 @@ def v30_talent() -> Result:
 
 
 # ---------------------------------------------------------------------------
+# V31 — Publication refuses incomplete or unscoped builds
+# ---------------------------------------------------------------------------
+
+def v31_publish_gate() -> Result:
+    """A late portrait refusal cannot reach League or Scout writes."""
+    import importlib
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    scripts = str(_HERE.parent / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    publish = importlib.import_module("publish")
+    with patch.dict(sys.modules, {"ingest": SimpleNamespace(SEASON_DATES={2026: None})}):
+        with (patch.object(publish, "preflight", return_value=[]),
+              patch.object(publish, "publish_portraits", return_value=1),
+              patch.object(publish, "publish_league") as league,
+              patch.object(publish, "publish_scout") as scout):
+            refused = publish.publish_all(_HERE.parent, {2026}, None, False)
+            if refused != 1 or league.called or scout.called:
+                return False, "portrait refusal reached a later publish stage"
+    if not publish.preflight(_HERE.parent, set()):
+        return False, "empty season scope passed preflight"
+    try:
+        publish._all_scout_rows(None, "season", set())
+    except ValueError:
+        pass
+    else:
+        return False, "empty Scout scope could delete unscoped rows"
+    return True, "late portrait refusal and empty season scopes block writes"
+
+
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -2422,6 +2454,7 @@ TESTS = [
     ("V28", "Player comp vectors",             v28_player_comp_vectors),
     ("V29", "Philosophy input directions",     v29_philosophy_directions),
     ("V30", "Career-to-date talent",           v30_talent),
+    ("V31", "Publication gate",                v31_publish_gate),
 ]
 
 
