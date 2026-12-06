@@ -5,6 +5,9 @@ updated: 2026-12-05
 tags:
   - measurement/statcast
   - measurement/pitching
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Movement columns
@@ -29,13 +32,16 @@ for finding the crossing are unavailable here.
 [`tunneling.py:65–66`](../../baseball_construction/modules/tunneling.py#L65) ·
 [`tunneling.py:126–132`](../../baseball_construction/modules/tunneling.py#L126)
 
-## Plate location is complete for every listed pitch type
+## Coverage and distributions by pitch type
 
 **Measured** on `statcast_2025.parquet`, 711,897 regular-season pitches
 with the Tokyo Series absent, by `movement_2025.py`. Each row gives the
-total for that pitch type. Each field gives its non-null count and median
-[lower quartile, upper quartile] over its own non-null pitches. The
-missing-type rows have some fitted values and no plate-crossing coordinates.
+total for that pitch type. Each field gives its non-null count, median and
+quartile range [lower, upper] using pitches with that field present. Plate
+location is complete for every listed pitch type. Rows without a pitch type
+have some fitted values and no plate-crossing coordinates.
+
+Induced break:
 
 | Pitch type | n total | pfx_x (ft) · non-null n | pfx_z (ft) · non-null n |
 | --- | --- | --- | --- |
@@ -59,6 +65,7 @@ missing-type rows have some fitted values and no plate-crossing coordinates.
 | UN | 14 | 13 · -0.480 [-0.730, 0.340] | 13 · 0.580 [0.410, 0.830] |
 | (missing type) | 2,613 | 59 · -0.350 [-1.000, 0.455] | 59 · 0.800 [0.340, 1.375] |
 
+Fitted acceleration:
 
 | Pitch type | n total | ax (ft/s²) · non-null n | ay (ft/s²) · non-null n | az (ft/s²) · non-null n |
 | --- | --- | --- | --- | --- |
@@ -82,6 +89,7 @@ missing-type rows have some fitted values and no plate-crossing coordinates.
 | UN | 14 | 14 · -2.868 [-8.406, 1.963] | 14 · 19.052 [13.618, 21.248] | 14 · -28.784 [-30.045, -23.106] |
 | (missing type) | 2,613 | 59 · -4.659 [-12.862, 5.454] | 59 · 27.460 [23.225, 29.782] | 59 · -25.043 [-28.587, -15.267] |
 
+Fitted velocity:
 
 | Pitch type | n total | vx0 (ft/s) · non-null n | vy0 (ft/s) · non-null n | vz0 (ft/s) · non-null n |
 | --- | --- | --- | --- | --- |
@@ -105,6 +113,7 @@ missing-type rows have some fitted values and no plate-crossing coordinates.
 | UN | 14 | 14 · 6.528 [3.886, 8.853] | 14 · -107.604 [-116.085, -87.418] | 14 · -2.017 [-6.640, 2.929] |
 | (missing type) | 2,613 | 59 · 4.498 [0.019, 6.575] | 59 · -129.406 [-136.372, -121.351] | 59 · -2.437 [-4.657, -0.100] |
 
+Plate location:
 
 | Pitch type | n total | plate_x (ft) · non-null n | plate_z (ft) · non-null n |
 | --- | --- | --- | --- |
@@ -195,7 +204,7 @@ at a fixed travel fraction.
   [`pitch_aggregates.py:799–807`](../../baseball_construction/modules/pitch_aggregates.py#L799) ·
   [Zone columns](zone-columns.md)
 
-## Reliability
+## Induced-break reliability
 
 **Measured** on `statcast_2025.parquet`, by `movement_2025.py`, using
 regular-season pitches of the listed type or group with the field present.

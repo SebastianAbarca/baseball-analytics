@@ -9,9 +9,8 @@ tags:
 
 # Swing columns
 
-The bat-tracking fields. **Recorded**, not derived — Hawk-Eye measures the bat
-through the zone, so these are instrument output rather than arithmetic on
-something else.
+Hawk-Eye tracks the bat through the zone. The feed carries these **recorded**
+bat-tracking fields:
 
 | column | what it is |
 |---|---|
@@ -24,18 +23,13 @@ something else.
 ## Coverage
 
 **Measured** on `statcast_2025.parquet`: all five are populated on **46.4%** of
-the 711,897 pitches in the file — 330,146 rows. That number is not a sampling
-gap. It is the **swing rate**: these fields exist on swings and nowhere else,
-because there is no bat path to measure when the batter does not swing.
+the 711,897 pitches in the file — 330,146 rows. That share counts swings with
+tracking.
 
-Two consequences worth stating plainly:
-
-- **Absence is not missingness.** A null `bat_speed` means "no swing," not
-  "unmeasured." Measured: **zero** non-swings carry a `bat_speed`. Any code that
-  drops nulls to clean data is silently dropping every take.
-- **`bat_speed` non-null is a swing filter, but not an exact one.** It catches
-  330,146 of the 338,883 swings — **97.4%**. The 8,737 it misses are real swings
-  with no bat path recorded.
+- **Zero** non-swings carry a `bat_speed`. Dropping rows with null `bat_speed`
+  drops every take.
+- A non-null `bat_speed` identifies 330,146 of the 338,883 swings — **97.4%**.
+  The 8,737 remaining swings have no bat path recorded.
 
 That 2.6% is **not** a bunt or checked-swing exclusion, which is what a
 competitive-swing filter would look like. By `description`:
@@ -78,7 +72,7 @@ columns keep. The gap varies by hitter and re-ranks the ones who check and bunt.
 Before quoting a bat speed anywhere, read
 [the bat-tracking leaderboard](bat-tracking-leaderboard.md).
 
-## These are the most repeatable fields in the feed
+## Repeatability of hitter averages
 
 **Measured** on `statcast_2025.parquet`, 387 batters with 150+ tracked swings
 per half and 50+ batted balls, uncapped, halves alternated in thrown order
@@ -99,10 +93,11 @@ are the ones [bat speed](../knowledge/hitting/bat-speed.md) and
 [damage](../knowledge/hitting/damage.md) use. The comparison and the
 matched-sample control are in bat speed.
 
-**The reliability belongs to the average, not to the field.** Within a batter,
-single swings vary more than batters do. **Measured** on
-`statcast_2025.parquet`: the SD of hitter means over the 672 batters with a
-populated value, and the mean hitter SD over the 668 with two or more:
+**The split-half correlations compare hitter averages.** Single swings vary
+more within a hitter than hitter averages vary across hitters. **Measured**
+on `statcast_2025.parquet`: the standard deviation (SD) of hitter means over
+the 672 batters with a populated value, and the mean hitter SD over the 668
+with two or more:
 
 | column | between-batter sd | within-batter sd | ratio |
 |---|---|---|---|
@@ -119,7 +114,7 @@ Three further fields describe *where* the bat met the ball rather than how it
 got there — see [contact-point columns](contact-point-columns.md), which carry
 the experiment that separates measurement type from causal depth.
 
-## Provenance and the column next to them
+## Recorded swing measurements and adjudicated outcomes
 
 These are recorded. The column they are almost always used with — `description`
 — is **adjudicated**: a human or the system decided that an event was
@@ -157,7 +152,7 @@ an open opportunity rather than a deliberate exclusion.
 
 Two questions that sat here are answered:
 
-- **`attack_angle` is populated on every swing, not only on contact swings** —
+- **`attack_angle` is populated on both contact swings and whiffs.**
   98.8% of whiffs carry it. Restricting these fields to contact would bias every
   average, because a hitter's missed swings are not his typical swings.
 - **`swing_length` carries nothing after `bat_speed`.** (**Measured** on 476

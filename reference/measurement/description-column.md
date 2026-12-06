@@ -5,6 +5,9 @@ updated: 2026-12-05
 tags:
   - measurement/statcast
   - measurement/pitching
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # The `description` column records outcomes and umpire calls
@@ -24,12 +27,12 @@ uses plate location and zone bounds.
 [`pitch_aggregates.py:344–352`](../../baseball_construction/modules/pitch_aggregates.py#L344) ·
 [Zone columns](zone-columns.md)
 
-## The canonical sets classify the delivered labels
+## The shared event sets classify the labels
 
-The Swing, Whiff and CSW columns mark membership in `SWING_EVENTS`,
-`WHIFF_EVENTS` and `CSW_EVENTS`. CSW includes the whiff set plus
-`called_strike`. These flags are **derived** from the labels. The aggregate
-and pitch-mix paths apply the shared sets to `description`.
+The table's Swing, Whiff and CSW (called strikes plus whiffs) columns show
+membership in `SWING_EVENTS`, `WHIFF_EVENTS` and `CSW_EVENTS`. The aggregate
+and pitch-mix paths **derive** these flags by applying the shared sets to
+`description`.
 [`pitch_aggregates.py:47–60`](../../baseball_construction/modules/pitch_aggregates.py#L47) ·
 [`pitch_aggregates.py:82–84`](../../baseball_construction/modules/pitch_aggregates.py#L82) ·
 [`pitch_aggregates.py:223–224`](../../baseball_construction/modules/pitch_aggregates.py#L223) ·
@@ -67,8 +70,8 @@ absent. Zero counts include checked but unobserved labels and missing values.
 
 ## A foul tip involves contact and counts as a canonical whiff
 
-`foul` and `foul_bunt` count as swings with contact. A caught `foul_tip` and
-`bunt_foul_tip` count as swings, whiffs and CSW events, as does `missed_bunt`.
+`foul` and `foul_bunt` count as swings with contact. The shared sets count
+`foul_tip`, `bunt_foul_tip` and `missed_bunt` as swings, whiffs and CSW events.
 The legacy aggregate treated `foul_tip` as contact. The talent path still
 includes both tip labels in its private swing set and excludes both from
 its whiff and CSW flags.
@@ -81,7 +84,8 @@ its whiff and CSW flags.
 
 **Measured** on `statcast_2025.parquet` by `missing_bats_2025.py`, within the
 same 711,897 local regular-season rows with the Tokyo Series absent, filtered
-to each listed description. The `events` count uses non-null values.
+to each listed description. The table shows how often pitch type, release
+speed and `events` are present for those labels.
 
 | `description` filter | n rows | n missing `pitch_type` | n missing `release_speed` | n with `events` |
 |---|---:|---:|---:|---:|

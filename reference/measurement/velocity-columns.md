@@ -9,9 +9,12 @@ tags:
 
 # Velocity columns
 
-How fast the pitch was, and the geometry that decides how fast it *played*
-— the measurement behind [velocity](../knowledge/pitching/velocity.md). Four
-fields, all **recorded**, all on essentially every pitch.
+The feed records how fast a pitch leaves the hand, how fast it plays at the
+plate, and the geometry of the release. See
+[velocity](../knowledge/pitching/velocity.md).
+
+**Measured** on `statcast_2025.parquet`, 711,897 regular-season pitches, with
+coverage counted separately as the non-null share of each field.
 
 | column | what it is | coverage |
 |---|---|---|
@@ -20,17 +23,15 @@ fields, all **recorded**, all on essentially every pitch.
 | `release_extension` | how far toward the plate the ball was let go, ft | 99.6% |
 | `arm_angle` | the release slot, degrees | 99.5% |
 
-**Measured** on `statcast_2025.parquet`, 711,897 regular-season pitches, with
-coverage counted separately as the non-null share of each field.
+## When release speed and effective speed disagree
 
-## The two speeds, and when they disagree
+`effective_speed` adjusts `release_speed` for extension. Releasing the ball
+closer to the plate shortens its flight and gives the hitter less time to
+react.
 
 **Measured** on `statcast_2025.parquet`, the 709,128 pitches with both speeds
-recorded (709,124 of them with extension too, for the gap/extension
-correlation):
-
-`effective_speed` is `release_speed` moved by extension: releasing closer to the
-plate shortens the flight and buys reaction time the radar gun does not see.
+recorded (709,124 of them with extension too, for the correlation between the
+gap and extension):
 
 | | |
 |---|---|
@@ -40,7 +41,7 @@ plate shortens the flight and buys reaction time the radar gun does not see.
 | corr(gap, `release_extension`) | **+0.869** |
 | pitch-level corr(release, effective) | +0.9918 |
 
-So on average it is nothing, and for individuals it is not. Across the 544
+The small mean gap masks large changes in pitcher rankings. Across the 544
 pitchers with 150+ fastballs and 300+ pitches, pitcher mean effective and
 release fastball speed correlate +0.9573 — and that leaves a **mean absolute
 rank change of 36 places out of 544, with a maximum of 201**. The pitcher-mean
@@ -54,12 +55,13 @@ gap runs from −1.80 to +2.42 mph. Four large moves, on 215, 812,
 | 94.92 | 93.25 | **−1.67** | 5.40 ft | **−162** |
 | 95.68 | 94.42 | −1.26 | 5.60 ft | −126 |
 
-A 93.5 mph pitcher with 7.6 ft of extension reaches the hitter like a 95.8 mph
-pitcher. **Which of the two columns a velocity claim uses is a real choice**,
+In the first example, a 93.5 mph fastball released with 7.6 ft of extension
+plays like a 95.8 mph fastball. **Which of the two columns a velocity claim
+uses is a real choice**,
 and [fastball velocity](../metrics/borrowed/fastball-velocity.md) records which
 one this project made.
 
-## Reliability: the most extreme numbers in this vault
+## Velocity, release geometry and swinging-strike rate reliability
 
 **Measured** on `statcast_2025.parquet`, each pitcher's fastballs (FF, SI,
 FT) with recorded release speed and extension, alternated into two halves in
@@ -75,8 +77,8 @@ sample sizes: 709 pitchers at 25 per half, 620 at 50, 400 at 150. Recall that
 | 150 | +0.999 | +1.000 | +1.000 | +0.610 | +0.437 |
 | **k** (pitches) | **0.10** | 0.07 | 0.03–0.05 | **82 / 102 / 96** | **197 / 164 / 194** |
 
-The all-pitch column is the rate the project actually uses, measured on every
-pitch rather than fastballs only, so its pitchers are 782, 726 and 572. `k` is
+The project uses the all-pitch swinging-strike rate. That column includes
+782, 726 and 572 pitchers at the listed sample sizes. `k` is
 solved from each unrounded r, so it varies a little with the sample size; the
 velocity, extension and arm-angle values are the same at all three to the
 precision shown.
@@ -84,8 +86,8 @@ precision shown.
 **A pitcher's fastball velocity is essentially known after a single pitch.**
 Its `k` of about 0.1 against roughly 190 for the all-pitch swinging-strike rate
 is a sample-efficiency ratio near **2000×**; against the swinging-strike rate
-on the same fastballs it is still roughly 850–1,100×. Either way the two are
-measured on the same pitches by the same system. Alternating in stored row
+on the same fastballs it is still roughly 850–1,100×. The fastball comparison
+uses the same pitches for both measurements. Alternating in stored row
 order instead of thrown order gives higher swinging-strike r (+0.504 at 150
 all pitches per half) — the split design is part of the number, as
 [reliability](../method/reliability.md) records.

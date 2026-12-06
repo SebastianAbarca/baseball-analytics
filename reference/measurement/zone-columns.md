@@ -5,13 +5,16 @@ updated: 2026-12-05
 tags:
   - measurement/statcast
   - measurement/zone
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Zone columns
 
-The fields that decide whether a pitch was a strike. There are two independent
-ways to answer that in this data, and **this project uses both** — a different
-one on each side of the ball.
+The project uses two definitions of whether a pitch crossed the strike zone.
+Hitter metrics use Statcast's grid. Pitcher metrics use the ball's position
+and the zone edges.
 
 | column | what it is | provenance |
 |---|---|---|
@@ -19,13 +22,12 @@ one on each side of the ball.
 | `plate_x`, `plate_z` | ball position at the front of the plate, feet | **recorded** |
 | `sz_top`, `sz_bot` | that batter's vertical zone edges | **adjudicated** |
 
-`zone` is not a measurement. It is Statcast's own verdict, computed from the
-same tracking that produces `plate_x`/`plate_z`, and it arrives already
-bucketed — so using it means accepting someone else's edge.
+Statcast assigns each `zone` bucket from the same tracking that produces
+`plate_x` and `plate_z`. The bucket embeds Statcast's choice of zone edges.
 
 ## The two definitions, in one file
 
-Both live in `pitch_aggregates.py`, under the same local name `_in_zone`:
+Both paths in `pitch_aggregates.py` call their zone flag `_in_zone`:
 
 | path | definition |
 |---|---|
@@ -45,7 +47,7 @@ The module records 0.833 as **99.8% agreement against the 2,350 verdicts**
 the constant, so chase rate and zone-swing rate inherit Statcast's `zone`
 instead, and nothing here validates that choice.
 
-## How much the choice moves
+## Agreement on pitches and the effect on hitter rates
 
 **Measured** on `statcast_2025.parquet`, 711,897 regular-season pitches; the
 agreement and in-zone rows use the 709,284 with a non-null `zone` and complete
@@ -59,8 +61,8 @@ agreement and in-zone rows use the 709,284 with a non-null `zone` and complete
 | in-zone share, `zone` 1–9 | **50.59%** |
 | in-zone share, 0.833 ft | **46.79%** |
 
-So Statcast's zone is the *larger* of the two by nearly four points, and they
-disagree on about one pitch in 25.
+Statcast's definition puts nearly four percentage points more pitches in the
+zone. The two definitions disagree on about one pitch in 25.
 
 Per batter, **measured** on the same file: 483 batters with 150+ in-zone and
 150+ out-of-zone pitches under each definition (684,591 pitches, only those
@@ -72,16 +74,14 @@ with both definitions available), batters weighted equally:
 | [zone-swing rate](../metrics/borrowed/zone-swing-rate.md) | **0.991** | .670 | .678 |
 | [discrimination](../metrics/ours/discrimination.md) | **0.971** | .386 | .373 |
 
-**The levels move and the ordering does not.** Chase rate is 2.07 points lower
-under the wider zone, which matters to anyone quoting the rate; the batter
-ranking is preserved at r ≈ 0.99, which is all the tags consume, because they
-gate on percentiles. So the open question the plate discipline essay raised
-about which edge is used has a reassuring answer for tags and an unresolved one
-for rates.
+**The choice shifts the rates and largely preserves the rankings.** Chase
+rate is 2.07 points lower under the wider zone. Chase and zone-swing rates
+track closely across batters (r ≈ 0.99), so the choice matters less to tags,
+which use percentile cutoffs. The plate discipline essay's question about
+which zone edge to use remains open for the rates themselves.
 
-What is *not* reassuring is the asymmetry: hitter and pitcher discipline numbers
-in this project are measured against different zones, so a hitter's zone-swing
-rate and a pitcher's zone rate are not complements of one another.
+The hitter and pitcher paths use different zone edges. That rules out
+reading a hitter's zone-swing rate and a pitcher's zone rate as complements.
 
 ## Traps
 

@@ -5,15 +5,23 @@ updated: 2026-12-05
 tags:
   - measurement/statcast
   - measurement/pitching
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Release columns
 
-Where the ball left the hand, in three coordinates, and the slot the arm was
-in when it did — the measurement behind
+Three coordinates locate the ball as it leaves the hand. The arm angle gives
+the release slot. These are the measurements behind
 [release point](../knowledge/pitching/release-point.md) and
 [extension](../knowledge/pitching/extension.md). Five fields, on essentially
-every pitch, and two of them are the same number.
+every pitch, and two describe the same distance from different origins.
+
+**Measured** on `statcast_2025.parquet`, 711,897 regular-season pitches
+(`game_type == 'R'`, the two Tokyo Series games absent), by
+`extension-release_measure.py`. Each field's distribution uses its own
+non-null values.
 
 | column | what it is | unit | non-null / 711,897 | min / median / max | class |
 |---|---|---|---:|---:|---|
@@ -23,16 +31,12 @@ every pitch, and two of them are the same number.
 | `release_extension` | how far forward of the rubber the ball was let go | ft | 709,248 (99.63%) | 2.80 / 6.40 / 9.60 | **recorded**, or derived from Y upstream — not knowable here |
 | `arm_angle` | the release slot | degrees | 708,271 (99.49%) | −67.4 / +38.4 / +87.1 | delivered per pitch; measured or modelled upstream is not knowable here |
 
-**Measured** on `statcast_2025.parquet`, 711,897 regular-season pitches
-(`game_type == 'R'`, the two Tokyo Series games absent), each field's
-distribution over its own non-null values, by `extension-release_measure.py`.
-
 What extension does to the speed a hitter sees is in
 [velocity columns](velocity-columns.md), and how the project turns it into
 a number is [release extension](../metrics/borrowed/release-extension.md).
 This note gives its relation to Y, which is the part no other note covers.
 
-## Y is sixty and a half feet minus extension, to the hundredth
+## Y is nearly sixty and a half feet minus extension
 
 `release_pos_y` is distance from the plate; `release_extension` is distance
 from the rubber, which stands 60.5 ft from the plate. The two are near-exact
@@ -50,10 +54,10 @@ complements:
 **Measured** on `statcast_2025.parquet`, 711,897 regular-season pitches.
 
 All but four rows agree within 0.05 ft, and the largest disagreement is
-0.06 ft, under an inch. **Whether
-Statcast computes one field from the other, or rounds one shared measurement
-twice, cannot be told from the file.** Either way they are one quantity in two
-units, and a model that takes both as inputs takes the same thing twice.
+0.06 ft, under an inch. **The file cannot tell whether Statcast computes one
+field from the other or rounds one shared measurement twice.** Both fields
+measure the same distance along the mound-to-plate line from different
+origins. A model that uses both counts the same quantity twice.
 
 The project uses Y as the source when the column exists, and falls back to
 the complement only when it does not
@@ -95,7 +99,7 @@ right-handers threw 516,432 of the 709,340 pitches with an X. **A raw X means
 nothing until it is read with `p_throws`**: −1.9 ft is a typical right-hander
 and nothing like a typical left-hander.
 
-The project handles this the way the column demands. `wide release` takes the
+The `wide release` tag takes the
 absolute value of each pitcher's mean X and ranks it **within handedness**
 ([`pitcher_traits.py:115`](../../baseball_construction/modules/pitcher_traits.py#L115),
 [`pitcher_traits.py:119–122`](../../baseball_construction/modules/pitcher_traits.py#L119)).
@@ -122,8 +126,8 @@ with an angle (708,205 for the 2+ games). No pitcher has an SD of zero. Of
 the 20,837 pitcher-games, 68 show a single value; of the 20,771 with at least
 two tracked pitches, only two do.
 
-So the typical pitcher's slot wanders by about 3.5° from pitch to pitch, and
-a season-mean angle is an average of readings, not a reading.
+The typical pitcher's release slot has a pitch-to-pitch standard deviation of
+about 3.5°. A season mean averages those individual readings.
 
 **What the file cannot say is how the angle was produced.** It arrives as a
 per-pitch number with no provenance field. It could be a direct reading of
@@ -141,7 +145,7 @@ the pitcher threw — see [arm angle](../metrics/borrowed/arm-angle.md).
 `pitcher_traits.py:51` and `team_portrait.py:3033` both say Statcast supplies
 the field only from 2020; only 2025 is on disk, so that is unchecked here.
 
-## Reliability
+## Release-measurement reliability
 
 **Measured** on `statcast_2025.parquet`, each pitcher's fastballs (`FF`, `SI`,
 `FT`) with a measured release speed and the field in question, alternated into

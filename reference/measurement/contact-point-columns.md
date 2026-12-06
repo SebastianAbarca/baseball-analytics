@@ -11,7 +11,7 @@ tags:
 
 Where the bat met the ball, and — when it did not — by how much it missed.
 Three fields that sit beside the [swing columns](swing-columns.md) and were
-unexamined until now.
+unexamined until now. The table shows which swings can carry each field.
 
 | column | populated on |
 |---|---|
@@ -19,12 +19,12 @@ unexamined until now.
 | `intercept_ball_minus_batter_pos_y_inches` | **every kind of swing** |
 | `miss_distance` | **whiffs only** |
 
-## The populations are not the same, and it matters
+## Coverage by pitch outcome
 
 **Measured** on `statcast_2025.parquet`, 338,883 swings: 85,561 whiffs,
-128,965 other contact (non-whiff swings that are not classified batted balls,
-which includes the fouls), 124,357 batted balls (those with a `bb_type` and a
-`launch_speed`) and 373,014 non-swings:
+128,965 other contact swings (including fouls), 124,357 classified batted
+balls and 373,014 non-swings. Classified batted balls have both a `bb_type`
+and a `launch_speed`.
 
 | | whiffs | other contact | batted balls | non-swings |
 |---|---|---|---|---|
@@ -44,7 +44,7 @@ them the only **continuous, unconditioned, per-swing** description of
 bat-to-ball in the feed — and that turns out to be worth more than the
 quantity they describe.
 
-## They are the control in the reliability experiment
+## Intercept depth is the control in the reliability experiment
 
 Because intercept position and whiff rate are properties of the *same swings* at
 the same causal depth, differing only in being continuous rather than binary,
@@ -77,7 +77,7 @@ unchanged.
 84,203 whiffs, 126,540 other contact swings and 118,950 classified batted
 balls — in inches:
 
-| | whiff | foul | batted ball |
+| | whiff | other contact | batted ball |
 |---|---|---|---|
 | intercept x, median | 38.48 | 36.16 | 36.88 |
 | intercept y, median | 31.91 | 27.52 | 29.82 |
@@ -87,10 +87,11 @@ balls — in inches:
 **1.53**, p95 11.71, max 57.45 — a heavily skewed quantity, with half of all
 misses inside an inch and a half.
 
-**The sign conventions are not verified here.** Whiffs and fouls differ by about
-four inches in `y` and two in `x`, and the ordering is consistent, but nothing
-in this project establishes which direction is toward the pitcher or away from
-the plate. The physical reading — that missing happens at a different depth from
+**The sign conventions are not verified here.** Whiffs and other contact differ
+by about four inches in `y` and two in `x`, and the ordering is consistent.
+This project has yet to establish which direction is toward the pitcher or
+away from the plate. The physical reading — that missing happens at a
+different depth from
 fouling — is a guess until the convention is confirmed, so this note does not
 make it.
 
@@ -119,12 +120,12 @@ the spread is not**: on 387 batters the spread splits at only +0.572 even at
 are **recorded** by the tracking system and published as-is, like the
 [swing columns](swing-columns.md); nothing in this repo computes them, and the
 upstream definition of the intercept difference is not documented here — which
-is the same gap as the unverified sign conventions below. Everything built on
+is the same gap as the unverified sign conventions above. Everything built on
 them in this note is **derived** here: mean depth, per-batter SD, whiff rate on
 the same swings, the split halves. The population is **adjudicated**: whether
 a swing counts as a whiff, and so whether `miss_distance` is expected, comes
-from `description`, a label a human or the system decided, and the
-`miss_distance` population inherits that decision.
+from `description`. That label reflects a decision by a human or the system,
+and the `miss_distance` population inherits it.
 
 ## Status in this project
 

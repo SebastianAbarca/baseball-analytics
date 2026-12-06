@@ -9,10 +9,9 @@ tags:
 
 # Bat-tracking leaderboard
 
-Savant's season aggregate of the swing. A **second source** for the same swings
-the pitch-level feed carries in
-[swing columns](swing-columns.md) — and it does not agree with it, which is the
-reason this note exists.
+Savant's season aggregate of the swing: a **second source** for the swings the
+pitch-level feed carries in its [swing columns](swing-columns.md). The two
+disagree on average bat speed, and that disagreement is why this note exists.
 
 ```
 https://baseballsavant.mlb.com/leaderboard/bat-tracking
@@ -24,14 +23,16 @@ not stored locally, so every Savant-side figure in this note comes from a pull
 that cannot be re-run here; the pitch-file side can be. `dateStart` and
 `dateEnd` narrow it, which is the only way to split a season from this source.
 
-| column | |
+The CSV reports the swing population, swing measurements and outcomes.
+
+| column | what it describes |
 |---|---|
 | `swings_competitive`, `percent_swings_competitive` | the population, and what share of swings it is |
 | `avg_bat_speed`, `swing_length`, `hard_swing_rate` | the swing |
 | `squared_up_per_bat_contact`, `squared_up_per_swing` | [squared-up rate](../metrics/borrowed/squared-up-rate.md) |
 | `blast_per_bat_contact`, `blast_per_swing` | squared-up **and** fast, in one column |
 | `contact`, `whiffs`, `whiff_per_swing` | bat-to-ball |
-| `batted_ball_events`, `batted_ball_event_per_swing` | |
+| `batted_ball_events`, `batted_ball_event_per_swing` | batted balls |
 | `batter_run_value`, `swords` | outcome |
 
 ## Provenance: recorded, derived, adjudicated
@@ -72,7 +73,8 @@ difference re-ranks hitters** rather than shifting them together:
 Every one is a speed-and-contact hitter who bunts and checks often. A hitter who
 never does either is barely moved.
 
-The poles, reconciled:
+At the top and bottom of the leaderboard, plus Judge and Soto, the swing
+populations produce these speeds:
 
 | | Savant | parquet | `percent_swings_competitive` |
 |---|---|---|---|
@@ -87,9 +89,9 @@ Soto and 1,169 for Arráez (the four hitters above carry 784, 202, 327 and 638).
 Judge's parquet cell was blank in an earlier version; 74.7 is recovered from
 the pitch file, which puts his gap near +2.2 mph.
 
-Those two percentages are different ratios and the note keeps them apart:
-Savant's own column divides by its count of all swings, while the table above
-divides by the parquet's tracked-swing count.
+Savant's `percent_swings_competitive` uses Savant's count of all swings as its
+denominator. The gap table divides Savant's swing count by the parquet's
+tracked-swing count.
 
 League (524 batters): min 62.54, p10 68.24, median 71.66, p90 74.64, max 80.61.
 
@@ -152,8 +154,8 @@ document them and nothing in this vault has verified what they count. The mean
 `batter_run_value` is −10.66 with a p90 of −0.46 (the 524-batter season pull,
 not stored locally), so it is almost certainly the
 value of the *swings* rather than of the hitter's whole season — which would
-mean it cannot see walks. That inference is not a verification, and neither
-column should be quoted until it is one.
+mean it cannot see walks. That inference is not a verification, and both
+columns need verification before they can be quoted.
 
 ## Open questions
 

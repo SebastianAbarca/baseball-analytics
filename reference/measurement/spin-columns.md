@@ -5,6 +5,9 @@ updated: 2026-12-05
 tags:
   - measurement/statcast
   - measurement/pitching
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: gpt-6.2-sol
 ---
 
 # Spin columns
@@ -17,9 +20,9 @@ Magnus movement. [Savant CSV documentation](https://baseballsavant.mlb.com/csv-d
 
 ## Statcast supplies both fields on nearly every pitch
 
-Both fields are **recorded** in the local file. The regular-season ingest
-writes the upstream values to parquet as supplied. The file cannot verify how
-Savant produced the axis for an individual pitch.
+The regular-season ingest **records** both fields as Savant supplies them.
+The local parquet file cannot verify how Savant produced the axis for an
+individual pitch.
 [`ingest.py:419–420`](../../baseball_construction/modules/ingest.py#L419)
 
 Spin and axis describe the tracked ball. Outcome rates can also depend on
@@ -40,9 +43,9 @@ separately for each field. Ranges use that field's non-null pitches.
 ## Typical spin rate depends on pitch type
 
 **Measured** on `statcast_2025.parquet`, 711,897 regular-season pitches with
-the Tokyo Series absent, by `spin_2025.py`. Each denominator counts every
-pitch of that type. The numerator counts pitches with `release_spin_rate`
-present and is the sample for the median and middle half.
+the Tokyo Series absent, by `spin_2025.py`. The table reports the
+median and middle half for pitches with `release_spin_rate` present. The
+denominator includes every pitch of that type.
 
 | Pitch type | Pitches with rpm / all pitches of type | Median rpm | Middle half (rpm) |
 |---|---:|---:|---:|
@@ -71,8 +74,9 @@ pitch type remains unmeasured in this report.
 | Curveball (`CU`) | Left | 14,689 | 322° |
 
 The projected axis describes the direction of movement implied by spin
-under a Magnus-only model. The pitch file supplies that projection and net
-induced break. Their angular difference can flag a mismatch. Separating
+under a Magnus-only model. The pitch file supplies both the
+projected axis and the net induced break. The angle between their directions
+can flag a mismatch. Separating
 the forces would require more information about the ball's spin and flight.
 [Can seam-shifted wake be separated?](../questions/can-seam-shifted-wake-be-separated.md)
 
@@ -94,8 +98,9 @@ lacks both active spin and spin efficiency. The physics estimate uses the
 mid-flight trajectory, removes gravity and the acceleration along the flight
 direction, and treats the remaining acceleration as Magnus lift. It estimates
 air density from park elevation and inverts the Sawicki lift curve to infer
-transverse spin. It compares that with total spin from `release_spin_rate`,
-applies the pitch-type scale factor and clips the fraction. `spin_axis` is a
+transverse spin. It divides the inferred
+transverse spin by total spin from `release_spin_rate`, applies the
+pitch-type scale factor and clips the fraction. `spin_axis` is a
 summary field in this path.
 [`spin_efficiency.py:130`](../../baseball_construction/modules/spin_efficiency.py#L130),
 [`spin_efficiency.py:144–146`](../../baseball_construction/modules/spin_efficiency.py#L144),
@@ -110,7 +115,7 @@ fails. [Spin efficiency percentile](../metrics/ours/spin-efficiency-percentile.m
 [`spin_efficiency.py:348–353`](../../baseball_construction/modules/spin_efficiency.py#L348),
 [`spin_efficiency.py:502–513`](../../baseball_construction/modules/spin_efficiency.py#L502)
 
-## Reliability
+## Spin-rate and spin-axis reliability
 
 **Measured** on `statcast_2025.parquet`, by `spin_2025.py`, using
 regular-season pitches of the listed type or group with the field present.
