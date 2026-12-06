@@ -6,6 +6,9 @@ tags:
   - knowledge/hitting
 depends_on:
   - "[[reference/metrics/ours/discrimination]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Swing decisions
@@ -36,19 +39,18 @@ difference is almost purely not. A hitter who swings at everything and a hitter
 who swings at nothing can have the same discrimination, which is what makes it
 a judgment measure rather than a temperament one.
 
-This generalises, and it is the reason to look for it elsewhere: **when two
-rates share a driver, the difference often carries the signal and each rate
-alone carries the driver.**
+This generalises: **when two rates share a driver, the difference often carries
+the signal and each rate alone carries the driver.**
 
 ## It is independent of bat-to-ball
 
 Chase rate and strikeout rate correlate **+0.02** (a code comment at
 `hitter_traits.py:103`; season and sample not recorded), so approach and
-contact are genuinely separate axes. That is unusual and worth keeping in
-mind — the contact axis has to be gated through strikeout rate precisely
-because those two correlate −0.88 (a code comment at `hitter_traits.py:112`,
-sample not recorded). Here there is no proxy problem, because there is
-nothing to proxy.
+contact are genuinely separate axes. That is unusual, because the contact axis
+has to be gated through strikeout rate: strikeout rate and contact rate
+correlate −0.88 (a code comment at `hitter_traits.py:112`, sample not
+recorded), so the strikeout gate stands in for contact. Chase rate needs no
+such stand-in, because it is not a proxy for anything else.
 
 A consequence for reading a player: `patient` and `rarely strikes out` carry
 independent information, while `high-K` and a low contact rate are close to the

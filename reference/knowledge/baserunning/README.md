@@ -3,6 +3,9 @@ type: index
 updated: 2026-11-17
 tags:
   - knowledge/baserunning
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Baserunning

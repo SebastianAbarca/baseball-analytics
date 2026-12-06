@@ -15,8 +15,8 @@ meets the ball; damage is everything downstream of that, and it is a separate
 skill measured on a separate denominator — **per batted ball**, not per swing
 and not per plate appearance.
 
-That denominator is the whole problem with the concept, and it is dealt with at
-the bottom of this note.
+That denominator is the whole problem with the concept, and it is dealt with in
+the conditioning section below.
 
 ## The three measures, and what each is worth
 
@@ -39,8 +39,8 @@ estimates behind the last row are 555 fewer than its balls.
 A barrel is worth **2.7 times** a hard-hit ball that is not a barrel
 (1.181 / .442), and a hard-hit ball just over twice an ordinary one. The gap
 between the top two rows is why barrel rate rather than hard-hit rate is the
-damage gate: hard-hit is common enough, 41.1% of batted balls counting the
-barrels, to be half-descriptive of anyone.
+damage gate: hard-hit is common enough to be only half-descriptive of anyone,
+at 41.1% of batted balls counting the barrels.
 
 Note that hard-hit's 95 mph and the barrel's 97.5 mph floor are close but the
 metrics are not — the barrel also requires the angle, and that is nearly all of
@@ -73,9 +73,9 @@ The chain is monotone from input to outcome — bat speed +0.974, contact rate
 from [bat speed](bat-speed.md), on 387 and 389 batters). **The further
 downstream a quantity sits, the less of it is the hitter.**
 
-Compare [bat speed](bat-speed.md) at +0.974. The tool is far better measured
-than the result it produces, and at a matched observation count the gap widens
-rather than closing. **The implication is practical: to judge a hitter's power
+[Bat speed](bat-speed.md), the tool, at +0.974 is far better measured than the
+result it produces, and at a matched observation count the gap widens rather
+than closing. **The implication is practical: to judge a hitter's power
 early, read the swing, not the batted balls.**
 
 Exit velocity is the most reliable of the three because it is an average of a

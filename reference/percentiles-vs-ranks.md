@@ -68,8 +68,9 @@ leaderboard (`ingest.py:558-560`, `:471-484`, `:689-691`, `:761-763`).
   patient — and in a similarity metric there is no obviously right answer to
   check against, so it would have gone unnoticed.
 - **Pooling across pitch types ranks the pitch mix, not the skill.** See
-  [Spin efficiency percentile](metrics/ours/spin-efficiency-percentile.md) for the case where this produced a
-  metric that measured how few sliders a pitcher throws.
+  [Spin efficiency percentile](metrics/ours/spin-efficiency-percentile.md) for
+  the case where this produced a metric that measured how few sliders a
+  pitcher throws.
 - **A median near 49–50 is the tell.** Any column whose median sits there is a
   rank until proven otherwise.
 

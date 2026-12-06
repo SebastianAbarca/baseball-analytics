@@ -15,7 +15,7 @@ Hawk-Eye, not inferred from the ball. Like [attack angle](attack-angle.md),
 swing length, swing-path tilt and the intercept columns, it measures what the
 *hitter* did rather than what happened to the ball. Among them it is one of the
 most reliably measured — only tilt and swing length repeat better — and, of the
-three with a measured link to barrel rate, the tightest. That distinction turns
+three with a measured link to barrel rate, the tightest. That reliability turns
 out to matter more than anything else about it.
 
 Measured from [`bat_speed`](../../measurement/swing-columns.md).
@@ -78,8 +78,7 @@ swing columns, 150+ swings for contact rate and 50+ batted balls per half for
 the batted-ball rows. Split halves here are chronological: each batter's
 observations are sorted by `game_date`, `game_pk`, `at_bat_number` and
 `pitch_number` and alternated into two halves, as in
-[reliability](../../method/reliability.md).
-
+[reliability](../../method/reliability.md). Reliability by quantity:
 
 | quantity | split-half r | Spearman-Brown | n |
 |---|---|---|---|
@@ -159,7 +158,7 @@ because the swing matters more, but because it is the part that can be known.
 Two honest limits. This is within one season, not year over year, so it tests
 reliability more than it tests aging or development. And every number in the
 column is dragged down by the target's own noise; what survives is the
-**ordering**, since all four predictors face the same noisy target.
+**ordering**, since every predictor faces the same noisy target.
 
 ## Traps
 

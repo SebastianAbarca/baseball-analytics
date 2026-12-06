@@ -6,6 +6,9 @@ tags:
   - knowledge/hitting
 depends_on:
   - "[[reference/measurement/swing-columns]]"
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Attack angle
@@ -28,15 +31,14 @@ batted balls:
 | [contact rate](../../metrics/borrowed/contact-rate.md) | −0.477 | **−0.424** |
 | xwOBA on contact | +0.367 | +0.285 |
 
-Almost nothing is lost, because attack angle correlates only **+0.241** with bat
-speed. Contrast `swing_length`, whose entire relationship to damage is bat speed
-wearing a different name: +0.461 against barrel rate raw, **+0.008** once speed
-is held constant.
+Holding speed fixed costs almost nothing, because attack angle correlates only
+**+0.241** with bat speed. Contrast `swing_length`, whose entire relationship
+to damage is bat speed wearing a different name: +0.461 against barrel rate
+raw, **+0.008** once speed is held constant.
 
-So a hitter has two dials, not one — how hard and how steep — and they trade
-against [contact](contact.md) for [damage](damage.md) in the same direction for
-different reasons; [the swing frontier](swing-frontier.md) is the curve they
-trade along.
+So a hitter has two dials, not one: how hard and how steep. Each buys
+[damage](damage.md) at the price of [contact](contact.md), for different
+reasons; [the swing frontier](swing-frontier.md) is the curve they trade along.
 
 ## The distribution and the bands
 
@@ -69,9 +71,9 @@ the band table hides hitters like that.
 ## The swing is not the ball
 
 **Measured** on 476 batters with 150+ swings and 50+ batted balls, attack
-angle correlates **+0.514** with a batter's mean launch angle. That is a
-real relationship and much weaker than the two being the same thing, which they
-are often treated as. The pitch's own plane, where on the barrel the ball meets,
+angle correlates **+0.514** with a batter's mean launch angle. That is a real
+relationship and much weaker than the two being the same thing, which they are
+often treated as. The pitch's own plane, where on the barrel the ball meets,
 and which pitches a hitter chooses to swing at all sit in between.
 
 `swing_path_tilt` is a third geometric field and correlates only +0.304 with
@@ -83,13 +85,12 @@ unexamined here.
 **Measured** on `statcast_2025.parquet`, tracked swings split chronologically
 (sorted by `game_date`, `game_pk`, `at_bat_number`, `pitch_number`, then
 alternated; see [reliability](../../method/reliability.md)): **+0.975**,
-Spearman-Brown
-**+0.987**, 387 batters with 150+ tracked swings per half. Capped at the first
-50 per half it is **+0.861** across 525 batters, ahead of bat speed's +0.854. At
-150 per half it is level with bat speed (+0.974); only `swing_path_tilt` and
-`swing_length` repeat better ([bat speed](bat-speed.md) has the table). The
-printed figures match the chronological split to within 0.01; the earlier
-n = 385 was 387.
+Spearman-Brown **+0.987**, 387 batters with 150+ tracked swings per half.
+Capped at the first 50 per half it is **+0.861** across 525 batters, ahead of
+bat speed's +0.854. At 150 per half it is level with bat speed (+0.974); only
+`swing_path_tilt` and `swing_length` repeat better ([bat speed](bat-speed.md)
+has the table). The figures printed earlier match the chronological split to
+within 0.01; the earlier n = 385 was 387.
 
 As with bat speed, this is a property of the average and not of the swing:
 within-batter sd is **11.42°** (668 batters with 2+ tracked swings) against a
@@ -103,8 +104,8 @@ you almost nothing about a hitter.
 - **Tracked on whiffs too.** **Measured** on `statcast_2025.parquet`: present
   on 98.8% of 85,561 whiffs, 98.2% of 128,965 other swings outside the
   batted-ball filter and 95.7% of 124,357 batted balls with exit velocity.
-  Restricting to contact would bias the
-  average, since the swings a hitter misses are not his typical swings.
+  Restricting to contact would bias the average, since the swings a hitter
+  misses are not his typical swings.
 - **Mean attack angle is not "his swing".** The spread within a hitter is more
   than twice the spread between hitters; hitters adjust by count, by pitch and
   by location. The mean is a summary of a distribution, and the distribution is

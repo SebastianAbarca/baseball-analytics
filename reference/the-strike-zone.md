@@ -64,27 +64,27 @@ definitional break at 2026.
 
 ## Umpires were already converging on it
 
-The 50% called-strike edge moved **0.945 → 0.843 ft**, against the ABS
-zone's fitted 0.833.
-Umpires closed on the rule's zone for years before ABS arrived. This is why
-framing skill was compressing *before* the system was introduced, and it is the
-reason the project kept framing tags with a data note rather than dropping them.
+The 50% called-strike edge moved **0.945 → 0.843 ft**, against the ABS zone's
+fitted 0.833. Umpires closed on the rule's zone for years before ABS arrived.
+That is why framing skill was compressing *before* the system was introduced,
+and the reason the project kept framing tags with a data note rather than
+dropping them.
 
 ## Why batter height is not in the portrait schema
 
-It looks like it belongs — ABS is defined per batter, so a league-average zone
-is the right average and the wrong individual. But `pitch_aggregates` already
-reads the **per-pitch** `sz_top`/`sz_bot`, which *is* that batter's zone, for
-zone%, chase%, CSW% and framing — the metrics that feed tags. Statcast omits
-them on a fraction of a percent of pitches, and those now fall back to the
-median of the same data, which makes the fallback era-correct without being
-told the era.
+Batter height looks like it belongs — ABS is defined per batter, so a
+league-average zone is the right average and the wrong individual. But
+`pitch_aggregates` already reads the **per-pitch** `sz_top`/`sz_bot`, which
+*is* that batter's zone, for zone%, chase%, CSW% and framing — the metrics that
+feed tags. Statcast omits them on a fraction of a percent of pitches, and those
+now fall back to the median of the same data, which makes the fallback
+era-correct without being told the era.
 
 How large a fraction depends on the season, and the figure first recorded here,
-**0.27%**, did not say which. **Measured** on `statcast_2025.parquet`, all
-711,897 pitches: `sz_top` and `sz_bot` are null on **2,613, 0.37%** — the same
-rows that lack `plate_x`, `plate_z` and `zone`, so a pitch either has its whole
-geometry or none of it.
+**0.27%**, did not say which season it covered. **Measured** on
+`statcast_2025.parquet`, all 711,897 pitches: `sz_top` and `sz_bot` are null on
+**2,613, 0.37%** — the same rows that lack `plate_x`, `plate_z` and `zone`, so
+a pitch either has its whole geometry or none of it.
 
 The only two consumers of `charts.strike_zone()` legitimately want a league
 average: the era note, and the 3D arsenal chart, which draws one pitcher's

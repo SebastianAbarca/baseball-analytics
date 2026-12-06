@@ -3,6 +3,9 @@ type: index
 updated: 2026-12-05
 tags:
   - knowledge
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-opus-5-5
 ---
 
 # Knowledge
@@ -21,7 +24,7 @@ repository is public and a link to a note that does not exist renders broken.
 | domain | tags it backs | written |
 |---|---|---|
 | [Hitting](hitting/README.md) | 18 | **6** |
-| [Pitching](pitching/README.md) | 35 | 1 |
+| [Pitching](pitching/README.md) | 35 | **8** |
 | [Defense](defense/README.md) | 10 | 0 |
 | [Baserunning](baserunning/README.md) | 7 | 0 |
 | [Roles](roles/README.md) | 10 | 0 |
@@ -79,11 +82,11 @@ a folder and it is not frontmatter.
 Eight of the 18 hitting tags have a written concept behind them and two more
 have one partly — [the hitting map](hitting/README.md) lists all eighteen.
 Pitching adds thirteen: [velocity](pitching/velocity.md) is what `elite velo`,
-`plus velo` and `soft tosser` read, [extension](pitching/extension.md) the two
-extension tags, [release point](pitching/release-point.md) the four slot and
-width tags, [spin efficiency](pitching/spin-efficiency.md)
-`high spin efficiency`, [movement](pitching/movement.md) `ride four-seam` and
-[tunnelling](pitching/tunneling.md) `tunneler` and
+`plus velo` and `soft tosser` read; [extension](pitching/extension.md) explains
+the two extension tags; [release point](pitching/release-point.md) the four
+slot and width tags; [spin efficiency](pitching/spin-efficiency.md) `high spin
+efficiency`; [movement](pitching/movement.md) `ride four-seam`;
+[tunnelling](pitching/tunneling.md) `tunneler`; and
 [missing bats](pitching/missing-bats.md) `bat-misser`. Across the whole
 vocabulary that is **21 of 80**, or 23 counting the partial two.
 
@@ -102,7 +105,8 @@ Two caveats on that number, because it will be quoted:
   [the swing frontier](hitting/swing-frontier.md), which is the most useful note
   in the layer.
 
-Pitching is still the gap: **35 tags and one note**, with three subject essays
+Pitching is still the largest gap: **35 tags and eight notes**, and 22 of
+those tags have no written concept behind them. No subject essay is left
 waiting to be atomized into it.
 
 ---

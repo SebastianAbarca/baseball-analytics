@@ -12,9 +12,9 @@ depends_on:
 
 Putting the bat on the ball, once you have already decided to swing. It sits
 between two things it is often confused with: the decision to swing, which is
-[swing decisions](swing-decisions.md), and what happens after the
-collision, which is [damage](damage.md). Conditioning on the swing is what makes
-it a separate skill — a hitter who never swings has no contact rate at all.
+[swing decisions](swing-decisions.md), and what happens after the collision,
+which is [damage](damage.md). Conditioning on the swing is what makes it a
+separate skill — a hitter who never swings has no contact rate at all.
 
 Measured with [contact rate](../../metrics/borrowed/contact-rate.md).
 
@@ -29,13 +29,13 @@ Measured with [contact rate](../../metrics/borrowed/contact-rate.md).
 | corr(bat speed, extra-base hits per swing) | +0.417 |
 | contact by bat-speed tercile | .782 → .746 → .712 |
 
-An earlier version printed −0.545 and terciles .806 → .737 → .699 from a run
-whose exact aggregation could not be reproduced; the figures above are the
-re-measurement, and the steep, monotone cost they show is unchanged. The +0.417
-reproduces as printed. Re-measured 16 November 2026 on 389 hitters at the same
-300+ swing threshold: **−0.550**, so the figure reproduces. [Attack
-angle](attack-angle.md) costs contact on its own axis too, −0.424 after bat
-speed is held constant.
+The figures above are a re-measurement. An earlier version printed −0.545 and
+terciles .806 → .737 → .699 from a run whose exact aggregation could not be
+reproduced; the steep, monotone cost is unchanged. The +0.417 reproduces as
+printed. Re-measured 16 November 2026 on 389 hitters at the same 300+ swing
+threshold, the correlation is **−0.550**, so that figure reproduces too.
+[Attack angle](attack-angle.md) costs contact on its own axis as well, −0.424
+after bat speed is held constant.
 
 The curve those two trade along is [the swing frontier](swing-frontier.md),
 which owns the synthesis and the league-level comparison.
@@ -67,7 +67,9 @@ no outcome information at all. **The original sample for this table was not
 recorded.** A reconstruction on 2025 (407 batters with 250+ tracked swings and
 250+ PA faced; 291 pitchers; pitcher velocity averaged over all measured
 pitches) recovers the same crossing, with contact-tercile means .680 / .748 /
-.816, but not the cell values below, which are as first printed:
+.816, but not the cell values below, which are as first printed. "Retained" is
+the wOBA against the hardest third as a share of the wOBA against the
+softest:
 
 | contact tercile | vs softest third | vs hardest third | retained |
 |---|---|---|---|

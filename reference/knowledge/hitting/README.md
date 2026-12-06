@@ -3,6 +3,9 @@ type: index
 updated: 2026-12-05
 tags:
   - knowledge/hitting
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Hitting
@@ -25,8 +28,8 @@ vocabulary rest on this material: 3 attributes, 8 behaviors, 7 results.
 
 Maintained by hand, and it will rot — nothing checks it. A tag counts as
 **written** when a note above explains the quantity its gate reads
-(`hitter_traits.py`), **partly** when the gate reads two things and only one is
-explained. Read from the gates on 5 December 2026.
+(`hitter_traits.py`), **partly** when the gate reads several things and only
+some are explained. Read from the gates on 5 December 2026.
 
 | tag | kind | gate reads | concept |
 |---|---|---|---|

@@ -51,9 +51,9 @@ thinner than chance — which is what it means for a tradeoff to be real rather
 than merely observed.
 
 It is not *empty*, and that matters. Seventy-four hitters are above median in
-both, and the best of them are the best hitters in baseball (swings and batted
-balls in the sample: Soto 1,055 and 446, Carroll 1,220 and 413, Rice 887 and
-368, Alvarez 353 and 138, Suzuki 1,088 and 411):
+both, and the best of them are the best hitters in baseball. Five of them, with
+swings and batted balls in the sample: Soto 1,055 and 446, Carroll 1,220 and
+413, Rice 887 and 368, Alvarez 353 and 138, Suzuki 1,088 and 411:
 
 | | bat speed | contact | barrel | xwOBAcon |
 |---|---|---|---|---|
@@ -110,14 +110,16 @@ than 74/164.
 | low speed, high contact | 159 | .327 | .309 | 17.2% |
 | low speed, low contact | 70 | .353 | .299 | 26.0% |
 
-Both rows flip. At each speed level the **higher**-contact group is worth more
-per plate appearance and worth less per batted ball, because the sold-out
+Within each speed level the order flips. The **higher**-contact group is worth
+more per plate appearance and less per batted ball, because the sold-out
 hitter's extra strikeouts are finally in the denominator — 26.4% against 19.1%
-in the top row. The corner wins, as it should.
+in the top two rows. The corner wins, as it should.
 
 This is the conditioning prediction tested rather than asserted, and it held.
 
 ## Both axes carry value, and neither shows it alone
+
+Correlation with xwOBA per plate appearance, on the per-PA sample above:
 
 | | raw | holding the other fixed |
 |---|---|---|

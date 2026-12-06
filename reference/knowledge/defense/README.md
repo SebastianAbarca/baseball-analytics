@@ -3,6 +3,9 @@ type: index
 updated: 2026-12-05
 tags:
   - knowledge/defense
+review: ready-for-human
+review_date: 2026-12-05
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Defense
@@ -20,6 +23,7 @@ pop`. Six of the ten tags are catcher tags, so this domain is mostly about one
 position. A seventh, `controls runners`, is the other half of the same contest
 and belongs here for that reason, but it is a **pitcher** tag —
 `compute_runner_control` ranks pitchers, not catchers.
+
 `compute_catcher_framing` and `load_catcher_poptime` are implemented, and
 framing carries the highest stabilization threshold in the whole project at
 **1000** — more than three times any other metric. The
