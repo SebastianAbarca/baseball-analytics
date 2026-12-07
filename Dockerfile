@@ -29,6 +29,10 @@ EXPOSE 8050
 # Threaded, not sync. A page load fires ~20 callbacks at once and each can wait
 # on a database round trip; a sync worker answered them one at a time and the
 # first page took ~30s. store.py is thread-safe (one lock per cache key).
-CMD ["gunicorn", "-w", "1", "--threads", "8", "--worker-class", "gthread", \
-     "--timeout", "120", "--bind", "0.0.0.0:8050", "--log-level", "info", \
-     "dashboard.app:server"]
+#
+# Shell form so the port can come from $PORT: Railway, like most hosts, assigns
+# one at runtime. 8050 when nothing sets it, as locally. `exec` keeps gunicorn
+# as PID 1 so it receives the stop signal on redeploy.
+CMD exec gunicorn -w 1 --threads 8 --worker-class gthread \
+    --timeout 120 --bind "0.0.0.0:${PORT:-8050}" --log-level info \
+    dashboard.app:server

@@ -66,7 +66,7 @@ baseball_construction/
   data/processed/  derived pools + portraits/
 docs/            architecture, operations, decisions
 Dockerfile       web tier
-render.yaml      deployment
+railway.json     deployment (Railway; the Dockerfile is host-agnostic)
 ```
 
 Python 3.12. Supabase credentials go in `.env`: `SUPABASE_URL` and
