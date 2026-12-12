@@ -122,8 +122,30 @@ Spearman–Brown estimates repeatability at the combined sample size as
 | CSW, league without a full-season floor | 150 | 572 | 171,600 | 0.140064 | 0.245713 | 920.939 |
 | SwStr, fastball-qualified | 150 | 544 | 163,200 | 0.427903 | 0.599345 | 200.547 |
 
-The negative estimates show how little repeatability the short splits
-resolve. The fitted `k` at the largest split is specific to that design.
+**The negative estimates come from the design, not the pitchers.**
+Alternating single pitches puts neighbours from the same plate appearance
+in opposite halves, and CSW is negatively dependent within a plate
+appearance. On the same 711,897 rows, `csw_split_design.py` measured
+P(CSW) = 0.231657 after a CSW pitch (n = 160,336), 0.254524 after any other
+pitch (n = 368,287) and 0.382853 on a plate appearance's first pitch
+(n = 183,274). The same script reproduces the league rows above exactly.
+It then alternates whole plate appearances instead, for all pitchers:
+
+| Batters faced per half | n pitchers | Pitches per half per pitcher | Pearson r | Spearman–Brown |
+| ---: | ---: | ---: | ---: | ---: |
+| 7 | 788 | 27.5 | 0.146679 | 0.255832 |
+| 13 | 729 | 51.0 | 0.184563 | 0.311613 |
+| 38 | 572 | 148.2 | 0.237446 | 0.383768 |
+| 75 | 445 | 291.9 | 0.470560 | 0.639974 |
+| 150 | 187 | 579.7 | 0.525584 | 0.689027 |
+
+At about the same pitch volume, keeping plate appearances whole turns
+−0.022 into +0.147 at 25–28 pitches, −0.012 into +0.185 at about 50, and
++0.140 into +0.237 at about 150. CSW still repeats less than swinging-strike
+rate: under the same design and the same 445 pitchers at 75 batters faced
+per half, `swstr_bf_split.py` gives swinging-strike rate r = 0.664952.
+The fitted `k` in the first table is specific to the pitch-alternation
+design and understates CSW's repeatability.
 
 ## Traps
 
