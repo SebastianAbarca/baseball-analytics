@@ -235,8 +235,16 @@ day from March to October. With a season in progress it:
 - pulls that season's 40-man rosters through yesterday, for service time
   (30 requests a night; `scripts/pull_rosters.py`);
 - force-rebuilds its 30 portraits and league identity;
-- publishes that season's portraits, league data and Scout rows — only if
-  every step before succeeded; a failed build leaves production as it was.
+- publishes that season's portraits, league data and Scout rows — unless a
+  portrait failed or is still stale, or another season's portrait went stale;
+  then production stays as it was.
+
+That gate covers the portraits, not every step. A step that raises stops the
+run before anything is written. But a failed season-totals pull only logs a
+warning and keeps the old cache (`refresh.py:347-352`), and the run goes on to
+publish. A portrait that publish itself refuses does not stop the league data
+and Scout rows going out either. Both are open as
+[TODO](TODO.md) P1 #2.
 
 The scheduled run never rebuilds finished seasons; a manual `--season` can.
 With no season in progress it exits in seconds. It fails the run, and GitHub
