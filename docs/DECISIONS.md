@@ -196,8 +196,8 @@ the pooled percentile measured one thing — how few sliders a pitcher throws
 (Spearman −0.58 with slider share, on a population nobody recorded — the
 retired formula replayed on 2025's 544 qualified pitchers gives −0.319, see
 [What is it really measuring](../reference/method/what-is-it-really-measuring.md);
-half of `high spin efficiency` pitchers threw none). Against Savant's measured active spin it ranked four-seamers at
-Spearman 0.20.
+half of `high spin efficiency` pitchers threw none). Against Savant's
+measured active spin it ranked four-seamers at Spearman 0.20.
 
 Now:
 
