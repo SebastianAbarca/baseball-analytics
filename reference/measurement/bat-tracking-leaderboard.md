@@ -1,10 +1,13 @@
 ---
 type: measurement
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - measurement/savant
   - measurement/hitting
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Bat-tracking leaderboard
@@ -85,9 +88,9 @@ populations produce these speeds:
 
 Parquet speeds are the mean over every non-null bat speed in
 `statcast_2025.parquet`: 495 swings for Stanton, 1,127 for Judge, 1,023 for
-Soto and 1,169 for Arráez (the four hitters above carry 784, 202, 327 and 638).
-Judge's parquet cell was blank in an earlier version; 74.7 is recovered from
-the pitch file, which puts his gap near +2.2 mph.
+Soto and 1,169 for Arráez (the four hitters in the earlier table carry 784,
+202, 327 and 638). Judge's parquet cell was blank in an earlier version; 74.7
+is recovered from the pitch file, which puts his gap near +2.2 mph.
 
 Savant's `percent_swings_competitive` uses Savant's count of all swings as its
 denominator. The gap table divides Savant's swing count by the parquet's
@@ -135,7 +138,11 @@ Two consequences:
 - **`batter_run_value` is barely a property of the hitter** at all — +0.119
   across half-seasons. Any correlation computed against it is severely
   attenuated: an observed r of 0.24 against a target this noisy is a floor, not
-  an estimate.
+  an estimate. The 0.24 is a worked example, not a measurement and not tied to
+  a sample; for scale, bat speed and blast rate reach +0.237 and +0.248 against
+  `batter_run_value` in [squared-up
+  rate](../metrics/borrowed/squared-up-rate.md) (whose complete-pair n is
+  unverified).
 - **The per-contact version of squared-up is the *less* reliable one** (+0.533
   against +0.725 per swing), because conditioning on contact strips out whiff
   avoidance, which is the reliable part. See

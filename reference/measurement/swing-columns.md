@@ -1,10 +1,13 @@
 ---
 type: measurement
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - measurement/statcast
   - measurement/hitting
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Swing columns
@@ -85,11 +88,30 @@ per half and 50+ batted balls, uncapped, halves alternated in thrown order
 | `attack_angle` | +0.975 | +0.987 |
 | `bat_speed` | +0.974 | +0.987 |
 
-Nothing else measured in this vault comes close; the outcome metrics computed
-*from* these swings sit between +0.630 (xwOBA on contact) and +0.780 (exit
-velocity) on 389 batters, with barrel rate at +0.702. An earlier version
-printed +0.675 to +0.794 from a stored-order split; the thrown-order figures
-are the ones [bat speed](../knowledge/hitting/bat-speed.md) and
+A thrown-order re-run on the same 387 batters gives +0.994, +0.986, +0.969 and
++0.970 (Spearman-Brown +0.997, +0.993, +0.984, +0.985); the table's figures
+stand within 0.01.
+
+Among hitter measures nothing else in this vault comes close. The pitch-side
+columns split higher still: see [velocity](velocity-columns.md) and
+[release](release-columns.md). The outcome metrics computed *from* these swings
+sit lower.
+
+**Measured** on `statcast_2025.parquet`, same thrown-order design, 389 batters
+in each row. Contact rate counts canonical swings (`SWING_EVENTS`) and needs
+150+ per half. The batted-ball rows count classified batted balls (`bb_type`
+and `launch_speed` both present) and need 50+ per half:
+
+| outcome metric | split-half r | Spearman-Brown |
+|---|---|---|
+| contact rate | +0.856 | +0.922 |
+| exit velocity | +0.780 | +0.876 |
+| barrel rate | +0.702 | +0.825 |
+| xwOBA on contact | +0.630 | +0.773 |
+
+An earlier version (commit 7f4fdec) printed +0.675 to +0.794 for the three
+batted-ball rows from a stored-order split; the thrown-order figures are the
+ones [bat speed](../knowledge/hitting/bat-speed.md) and
 [damage](../knowledge/hitting/damage.md) use. The comparison and the
 matched-sample control are in bat speed.
 

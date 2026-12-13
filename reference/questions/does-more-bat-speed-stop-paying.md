@@ -1,7 +1,7 @@
 ---
 type: question
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 depends_on:
   - "[[reference/knowledge/hitting/swing-frontier]]"
 tags:
@@ -12,9 +12,12 @@ tags:
 
 In basketball the three-point shot has a break-even: below roughly 34% it stops
 being worth taking, and a team that keeps shooting past that point is overtuned
-rather than optimised. [The swing frontier](../knowledge/hitting/swing-frontier.md)
-has the same structure — speed buys damage and costs contact — so it should have
-the same kind of limit. Where is it?
+rather than optimised. (The break-even is where three times the three-point
+rate equals two times the two-point rate. The 34% is a rule-of-thumb figure
+quoted from basketball, not sourced or computed here, and nothing below depends
+on it.) [The swing frontier](../knowledge/hitting/swing-frontier.md) has the
+same structure — speed buys damage and costs contact — so it should have the
+same kind of limit. Where is it?
 
 ## The stack beneath it
 
@@ -63,10 +66,12 @@ The cost of bat speed is now visible and it is large: strikeout rate runs
 | 10 | 74.3 | **25.9%** | **.349** |
 
 The last step is **+0.016**, one of the largest gains on the curve, against a
-league value of .316 (all 2025 plate appearances; this note first printed .320,
-which did not reproduce). Ten points of strikeouts bought .058 of xwOBA from
-the first decile to the last (first printed as .055), and the trade was still
-worth making at every rung.
+league value of .316 (mean over the 181,167 plate appearances with a positive
+wOBA denominator in the 2025 regular season, Statcast's estimate on batted
+balls and the actual wOBA value on everything else; this note first printed
+.320, which did not reproduce). Ten points of strikeouts bought .058 of xwOBA
+from the first decile to the last (first printed as .055), and the trade was
+still worth making at every rung.
 
 Part of why: **walk rate rises with bat speed as well**, 7.4% to 9.5%. The
 threat of damage is itself worth something, so the cost of selling out is not

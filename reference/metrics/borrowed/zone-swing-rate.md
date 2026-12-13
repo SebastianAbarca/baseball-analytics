@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - metrics/hitting
   - metrics/borrowed
@@ -9,6 +9,9 @@ depends_on:
   - "[[reference/measurement/zone-columns]]"
 implemented_in:
   - "[[baseball_construction/modules/pitch_aggregates.py]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Zone-swing rate
@@ -52,7 +55,12 @@ and is not recorded anywhere in the project.
 
 What it becomes instead: the positive term in
 [discrimination](../ours/discrimination.md), where differencing against chase
-drops the aggression correlation to +0.26.
+drops the aggression correlation to +0.26. That figure is history, from the
+`team_portrait.py:3434-3438` comment: the same 2,040 qualified batter-seasons,
+2021–25, correlation with first-pitch swing rate, floor not recorded. On
+`statcast_2025.parquet`, 484 batters with 150+ pitches on each side of Statcast
+zone 1-9, canonical swings, null `zone` excluded, discrimination correlates
+**+0.290** with first-pitch swing rate.
 
 ## Reliability
 
@@ -66,7 +74,9 @@ each plate appearance:
 | Spearman-Brown | **+0.771** |
 
 **The weakest of the swing metrics**, below chase rate's +0.796 (368 batters)
-and contact rate's +0.862 (376, canonical whiffs), same split. Part of why
+and contact rate's +0.862 (376, canonical whiffs), same split. Contact rate's
+whiff set matters at the third decimal: the legacy three-event set gives +0.864
+on the same 376 batters, as [contact rate](contact-rate.md) prints. Part of why
 discrimination is noisy is that this term is.
 
 ## What consumes it

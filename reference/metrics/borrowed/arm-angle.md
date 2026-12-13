@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - metric/borrowed
   - metric/pitching
@@ -10,6 +10,9 @@ depends_on:
 implemented_in:
   - "[[baseball_construction/modules/pitcher_traits.py]]"
   - "[[baseball_construction/modules/reliability.py]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Arm angle
@@ -190,7 +193,9 @@ pitcher means correlated at a fixed count per half (measured by
 Adjusted release X — right-handers multiplied by −1 — is the same on the same
 pitchers: +0.999 at 25 per half, +1.000 at 50 and at 150. The
 [velocity columns](../../measurement/velocity-columns.md) note puts arm
-angle's `k` at 0.03–0.05 pitches.
+angle's `k`, the observations needed for r = 0.5, at 0.04, 0.03 and 0.05
+fastballs at 25, 50 and 150 per half, solved from the unrounded r on the same
+709, 620 and 400 pitchers.
 
 Two consequences. The 150-pitch pool floor is not a reliability floor for the
 slot; it is far more than the angle needs. And the gate exemption is honest:

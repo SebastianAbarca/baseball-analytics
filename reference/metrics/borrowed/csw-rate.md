@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - metric/borrowed
   - metric/pitching
@@ -13,6 +13,9 @@ implemented_in:
   - "[[baseball_construction/modules/talent.py]]"
   - "[[baseball_construction/modules/pitcher_archetypes.py]]"
   - "[[baseball_construction/modules/philosophy.py]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # CSW rate

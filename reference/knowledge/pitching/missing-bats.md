@@ -1,13 +1,16 @@
 ---
 type: knowledge
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - knowledge/pitching
 depends_on:
   - "[[reference/metrics/borrowed/whiff-rate]]"
   - "[[reference/metrics/borrowed/swinging-strike-rate]]"
   - "[[reference/metrics/borrowed/csw-rate]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Missing bats
@@ -117,12 +120,12 @@ the next pitch in the same plate appearance less likely to be one, so
 neighbours land in opposite halves and pull the halves apart. Alternating
 whole plate appearances instead gives CSW +0.184563 at about 51 pitches per
 half (729 pitchers, all pitchers rather than this cohort). The design and
-the numbers are in [CSW rate](../../metrics/borrowed/csw-rate.md#reliability). The
-whiff-rate split requires more pitches to collect the same number of
-observations and retains fewer pitchers at the longer count. The halves cover
-the same stretch of play, so their agreement describes within-season
-repeatability. A short burst of misses is weak evidence for a pitcher's
-ranking.
+the numbers are in
+[CSW rate](../../metrics/borrowed/csw-rate.md#reliability). The whiff-rate
+split requires more pitches to collect the same number of observations and
+retains fewer pitchers at the longer count. The halves cover the same stretch
+of play, so their agreement describes within-season repeatability. A short
+burst of misses is weak evidence for a pitcher's ranking.
 
 ---
 

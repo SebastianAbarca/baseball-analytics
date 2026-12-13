@@ -1,11 +1,14 @@
 ---
 type: knowledge
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - knowledge/hitting
 depends_on:
   - "[[reference/measurement/swing-columns]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Bat speed
@@ -34,7 +37,7 @@ batted balls:
 | xwOBA on contact | +0.649 |
 | `swing_length` | +0.647 |
 | [contact rate](../../metrics/borrowed/contact-rate.md) | **−0.494** |
-| xwOBA **per plate appearance** | +0.396 |
+| xwOBA **per plate appearance**, 458 batters (100+ PA in the wOBA denominator) | +0.396 |
 
 At the 300+ swing threshold the contact cost is **−0.550** on 389 batters,
 which is within 0.005 of the −0.545 first recorded in
@@ -53,12 +56,14 @@ and contact down eleven points. This is the measured core of
 [the swing frontier](swing-frontier.md).
 
 **The trade is worth making, measured on a denominator that keeps the
-strikeouts.** xwOBA per plate appearance runs .294 in the slowest decile to
-**.349** in the fastest, while strikeout rate goes 15.8% to 25.9% — so the lost
-contact is real and it is paid for. Bat speed's correlation with per-PA value
-*rises* from +0.396 to **+0.516** once contact rate is held fixed, because the
-two confound each other. [The swing frontier](swing-frontier.md) has the full
-table and the quadrant reversal it produces.
+strikeouts.** xwOBA per plate appearance, pooled over each decile's plate
+appearances among the 458 batters with 100+ PA in the wOBA denominator, runs
+.294 in the slowest decile to **.349** in the fastest, while strikeout rate per
+plate appearance goes 15.8% to 25.9% — so the lost contact is real and it is
+paid for. Bat speed's correlation with per-PA value *rises* from +0.396 to
+**+0.516** once contact rate is held fixed, because the two confound each
+other. [The swing frontier](swing-frontier.md) has the full table and the
+quadrant reversal it produces.
 
 Poles: Giancarlo Stanton at **79.0 mph** with .626 contact and a .221 barrel
 rate; Luis Arráez at **60.4 mph** with .947 contact and a .011 barrel rate.
@@ -93,10 +98,12 @@ observations are sorted by `game_date`, `game_pk`, `at_bat_number` and
 | xwOBA on contact | +0.630 | +0.773 | 389 |
 
 The chronological split reproduces the figures first printed here to within
-0.01, except launch speed, barrel rate and xwOBA on contact, whose earlier
-figures (+0.794, +0.766, +0.675) did not reproduce on 2025 and are replaced. The
-ordering — bat-tracking columns far above outcome columns — is unchanged, which
-is the argument.
+0.01 for the top five rows, which keep their printed values (a 2025 re-run
+gives +0.994, +0.986, +0.969, +0.970 and +0.856). The exceptions are launch
+speed, barrel rate and xwOBA on contact: their earlier figures (+0.794, +0.766,
++0.675) did not reproduce on 2025 and are replaced by the re-run values shown.
+The ordering — bat-tracking columns far above outcome columns — is unchanged,
+which is the argument.
 
 **The swing is far more measurable than its outcomes**, and the gap is not a
 sample-size artifact. Capped at an identical **50 observations per half**, the
@@ -124,6 +131,8 @@ speed / barrel rate):
 | 100 | +0.925 | **+0.664** | 445 / 273 |
 
 The earlier bat-speed figure at 10 (+0.583) did not reproduce and is replaced.
+The other cells are the earlier figures; a 2025 re-run matches them to within
+0.011 (barrel rate at 100 is the widest: +0.675 against the +0.664 shown).
 
 **Bat speed after 25 swings is a better-known quantity than barrel rate after
 100 batted balls.** A batter's swing is legible in about a week;

@@ -1,11 +1,14 @@
 ---
 type: knowledge
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - knowledge/hitting
 depends_on:
   - "[[reference/metrics/borrowed/barrel-rate]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Damage
@@ -67,8 +70,10 @@ xwOBA per plate appearance row was not in that check:
 
 The earlier exit velocity, barrel rate and xwOBA on contact figures (+0.794,
 +0.766, +0.675) did not reproduce on 2025 and are replaced; the ordering — the
-argument — is unchanged. The xwOBA per plate appearance figure is as first
-printed; an odd/even stored-row-order recomputation gave +0.615.
+argument — is unchanged. The xwOBA per plate appearance figure
+is the first-printed one and does not reproduce here: an odd/even
+stored-row-order recomputation on the same 215 batters gives +0.615, and no
+chronological run exists for it.
 
 The chain is monotone from input to outcome — bat speed +0.974, contact rate
 +0.857, barrel rate +0.702, xwOBAcon +0.630, xwOBA/PA +0.611 (the first two

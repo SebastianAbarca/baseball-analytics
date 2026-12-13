@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - metric/borrowed
   - metric/pitching
@@ -10,6 +10,9 @@ depends_on:
 implemented_in:
   - "[[baseball_construction/modules/pitch_aggregates.py]]"
   - "[[baseball_construction/modules/pitcher_traits.py]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Fastball velocity
@@ -75,7 +78,8 @@ the same 544 pitchers while **moving the typical one 36 rank places and the
 extreme one 201** ([velocity columns](../../measurement/velocity-columns.md)).
 
 So a pitcher who releases at 7.6 ft and reaches hitters like a 95.8 mph arm is
-tagged on his 93.5. Whether that is wrong depends on what the tag is for: a
+tagged on his 93.5 (his means over 215 fastballs, the largest rank move among
+the 544). Whether that is wrong depends on what the tag is for: a
 scouting claim about the arm, or a claim about what the hitter faces. The
 project has not stated which, and the choice is invisible at the dashboard.
 

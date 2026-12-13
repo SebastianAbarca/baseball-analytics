@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - metric/ours
   - metric/pitching
@@ -11,6 +11,9 @@ implemented_in:
   - "[[baseball_construction/modules/spin_efficiency.py]]"
   - "[[baseball_construction/modules/pitcher_traits.py]]"
   - "[[baseball_construction/modules/reliability.py]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Spin efficiency percentile
@@ -123,10 +126,12 @@ The old estimate piled up at the ceiling before the project ranked pitchers
 across pitch types. Pitchers who threw fewer sliders tended to rank higher.
 Ranking within pitch type addresses that failure, and mostly fixes it.
 **Measured** on `statcast_2025.parquet` by `movement_2025.py`, on the 544
-default-cohort pitchers (654,982 pitches with a valid spin estimate; 143,132
-of 660,351 pitches were sliders or sweepers): the current physics-fallback
-rank has Spearman −0.111 with slider-plus-sweeper share. A replay of the
-retired clipped, pooled formula on the same pitchers gives −0.319. That is
+pitchers with 300+ regular-season pitches and 150+ `FF`/`SI`/`FT` with
+recorded release speed (the default cohort; 660,351 pitches, of which 143,132
+were sliders or sweepers): the current physics-fallback rank, on 654,982
+pitches with a valid spin estimate, has Spearman −0.111 with
+slider-plus-sweeper share. A replay of the retired clipped, pooled formula on
+the same pitchers (654,849 valid-estimate pitches) gives −0.319. That is
 not the −0.58 Decisions records, whose population is undocumented, and the
 current figure uses the physics fallback because Savant's measured active spin
 is not stored locally. See

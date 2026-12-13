@@ -1,12 +1,15 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - metric/borrowed
   - metric/hitting
 implemented_in:
   - "[[baseball_construction/modules/pitch_aggregates.py]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Barrel rate
@@ -96,13 +99,20 @@ three lines apart in `pitch_aggregates.py` and measure different things:
 
 Hard-hit at 95 mph is MLB's own definition and the constant in the code is
 right. Hard-hit is five times as common as a barrel, and a hard-hit ball that is
-not a barrel is worth little over a third as much:
+not a barrel is worth little over a third as much. **Measured** on
+`statcast_2025.parquet`, all 124,357 batted balls, split into three groups that
+partition them (mean of `estimated_woba_using_speedangle`):
 
 | | n | xwOBA |
 |---|---|---|
 | barrel | 10,732 | **1.181** |
 | hard-hit, not a barrel | 40,319 | 0.442 |
-| every other batted ball | 73,300 | 0.208 |
+| every other batted ball | 73,306 | 0.208 |
+
+The three groups sum to 124,357. The "every other" mean is over the 72,751 of
+its 73,306 balls that carry an xwOBA estimate; the other 555 have none. Every
+barrel and every hard-hit ball carries one. An earlier version printed 73,300
+for the third row, which made the table look six balls short of the total.
 
 ## What consumes it
 

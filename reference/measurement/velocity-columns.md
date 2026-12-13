@@ -1,10 +1,13 @@
 ---
 type: measurement
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - measurement/statcast
   - measurement/pitching
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Velocity columns
@@ -88,8 +91,10 @@ Its `k` of about 0.1 against roughly 190 for the all-pitch swinging-strike rate
 is a sample-efficiency ratio near **2000×**; against the swinging-strike rate
 on the same fastballs it is still roughly 850–1,100×. The fastball comparison
 uses the same pitches for both measurements. Alternating in stored row
-order instead of thrown order gives higher swinging-strike r (+0.504 at 150
-all pitches per half) — the split design is part of the number, as
+order instead of thrown order gives higher swinging-strike r on the same
+pitchers and pitches: +0.233, +0.339 and +0.504 at 25, 50 and 150 all pitches
+per half (782, 726 and 572 pitchers), against +0.113, +0.234 and +0.437 in
+thrown order. The split design is part of the number, as
 [reliability](../method/reliability.md) records.
 
 This is the same continuous-versus-binary result found on the hitter side, and

@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - metrics/hitting
   - metrics/ours
@@ -12,6 +12,9 @@ implemented_in:
   - "[[baseball_construction/modules/team_portrait.py]]"
   - "[[baseball_construction/modules/talent.py]]"
   - "[[baseball_construction/modules/hitter_traits.py]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Swing discrimination
@@ -83,18 +86,19 @@ a real thing whose consequences are unmeasured, beyond one preliminary split:
 ## Known limits
 
 **It is the least reliable of the four swing metrics.** **Measured** on
-`statcast_2025.parquet`, odd against even `pitch_number` within each plate
-appearance, canonical swings, null `zone` excluded, 358 batters with 150+
-pitches on each side per half:
+`statcast_2025.parquet`, odd against even `pitch_number` (the pitch's number
+within its plate appearance), canonical swings, null `zone` excluded, 358
+batters with 150+ in-zone pitches and 150+ out-of-zone pitches in each half:
 
 | | split-half r | Spearman-Brown |
 |---|---|---|
 | discrimination | **+0.564** | **+0.722** |
 
-Compare contact rate's +0.862 (376 batters) and chase rate's +0.796 (368),
-same split. Differencing buys
-independence from aggression and pays for it in noise, because the errors of
-both terms survive the subtraction. A single season's value is a weak signal.
+Compare contact rate's +0.862 (376 batters with 150+ canonical swings in each
+half) and chase rate's +0.796 (368 batters with 150+ out-of-zone pitches in
+each half), same split. Differencing buys independence from aggression and pays
+for it in noise, because the errors of both terms survive the subtraction. A
+single season's value is a weak signal.
 
 It also inherits the zone question. **Measured** on `statcast_2025.parquet`,
 483 batters with complete zone data and geometry and 150+ pitches on each side

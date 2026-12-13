@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - metrics/hitting
   - metrics/borrowed
@@ -10,6 +10,9 @@ depends_on:
 implemented_in:
   - "[[baseball_construction/modules/talent.py]]"
   - "[[baseball_construction/modules/hitter_traits.py]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Contact rate
@@ -44,9 +47,16 @@ tip counts as **contact**. `missed_bunt` is a whiff there, which the stated
 convention does not mention either way.
 
 So two contact rates exist in this project and they are not the same number.
-Everything measured in this note and in [contact](../../knowledge/hitting/contact.md)
-uses the Decisions convention — `{swinging_strike, swinging_strike_blocked,
-foul_tip}` — which means **those figures are not the ones `talent.py` would
+Decisions itself records the difference as open: `talent.py` keeps private sets
+whose `_WHIFF` omits `foul_tip` (`TODO.md` § 1, "Found since"). This note does
+not resolve it; it states it.
+
+Everything measured in this note and in
+[contact](../../knowledge/hitting/contact.md) counts a foul tip as a whiff, per
+the Decisions convention, with the three-event set `{swinging_strike,
+swinging_strike_blocked, foul_tip}` (bunts not counted). The canonical
+`WHIFF_EVENTS` (`pitch_aggregates.py:54-57`) add `missed_bunt` and
+`bunt_foul_tip`. Either way **those figures are not the ones `talent.py` would
 produce.** Neither is wrong; they are different metrics wearing one name, which
 is the thing a metric register exists to catch.
 
@@ -93,9 +103,11 @@ design, the claim is unchanged: high.
 That repeatability is why contact rate is usable as a *positive
 control* when testing whether some other hitter property carries signal. In the
 velocity-gap work it was the control that proved the design had power while the
-gap itself came back at ~0; the linked question prints +0.073 / +0.136 (SB)
-for that gap, without a per-half PA floor, so the "~0" is not reproduced
-here.
+gap itself came back at ~0. The linked question prints +0.073 / +0.136 (SB)
+for that gap; the sample behind it was not recorded, so it is unverified. A
+rebuild on the same 387 batters, with pitcher cohorts of 1+ to 150+ fastballs,
+gives r between −0.057 and −0.007 on tracked swings: the gap is not
+repeatable, which is the claim, but the +0.073 itself does not reproduce.
 
 ## What consumes it
 
@@ -130,9 +142,8 @@ in [Decisions](../../../docs/DECISIONS.md).
 ## Open questions
 
 - Which convention should win, and should `talent.py` change or should
-  [Decisions](../../../docs/DECISIONS.md) record two named rates? This belongs
-  in [TODO](../../../docs/TODO.md) § 2, documentation that contradicts
-  implementation.
+  [Decisions](../../../docs/DECISIONS.md) record two named rates? The defect is
+  already tracked in [TODO](../../../docs/TODO.md) § 1 ("Found since", OPEN).
 - Is `missed_bunt` a whiff? It is one in `talent.py` and in the canonical
   `WHIFF_EVENTS`, beside `bunt_foul_tip` (`pitch_aggregates.py:54-57`), but
   the stated convention does not mention bunts. See

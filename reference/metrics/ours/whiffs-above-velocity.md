@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - metric/ours
   - metric/pitching
@@ -10,6 +10,9 @@ depends_on:
 implemented_in:
   - "[[baseball_construction/modules/pitch_mix.py]]"
   - "[[baseball_construction/modules/pitcher_traits.py]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Whiffs above velocity
@@ -113,17 +116,20 @@ stated count per half:
 | 150 pitches | 572 | +0.437 |
 
 `k` is 196.8, 164.0 and 193.6 pitches at the three sizes — roughly 190.
-Alternating in stored row order instead gives +0.233, +0.339 and +0.504; the
-thrown order is the honest one, because it keeps each half spread across the
-season rather than relying on how the file happens to be sorted. See
+Alternating in stored row order instead gives +0.233, +0.339 and +0.504 on the
+same 782, 726 and 572 pitchers and the same pitches; the thrown order is the
+honest one, because it keeps each half spread across the season rather than
+relying on how the file happens to be sorted. See
 [reliability](../../method/reliability.md).
 
-Velocity contributes essentially nothing to the uncertainty — it is measured
-at `k ≈ 0.1` — so **the residual is nearly as unreliable as the raw rate, and
-a little worse**. On the 400 pitchers with 150 pitches and 150 fastballs per
-half, using half-specific fastball speed and the full-season slope, the
-residual's r is +0.417 against the raw rate's +0.476. Neither reaches r = 0.5
-at 150 pitches per half.
+Velocity contributes essentially nothing to the uncertainty. Its `k` is about
+0.1 fastballs (**measured** on the same file, each pitcher's fastballs with
+speed and extension recorded, alternated in thrown order: r = +0.996 on 709
+pitchers at 25 per half, +0.998 on 620 at 50, +0.999 on 400 at 150). So **the
+residual is nearly as unreliable as the raw rate, and a little worse**. On the
+400 pitchers with 150 pitches and 150 fastballs per half, using half-specific
+fastball speed and the full-season slope, the residual's r is +0.417 against
+the raw rate's +0.476. Neither reaches r = 0.5 at 150 pitches per half.
 
 The project gates the tag at the 90th percentile of this. `reliability.py`
 assigns `SwStr_pct` a stabilization sample of **150**, and a tag fires above

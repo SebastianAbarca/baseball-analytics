@@ -1,10 +1,13 @@
 ---
 type: measurement
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - measurement/statcast
   - measurement/hitting
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Contact-point columns
@@ -65,6 +68,15 @@ about **27**. This is the experiment that
 [reliability](../method/reliability.md) is built on, and the intercept columns
 earn their place in this vault mostly because they made it possible.
 
+A thrown-order re-run of the same design gives, for the y column, +0.701,
++0.829 and +0.936 for depth against +0.442, +0.528 and +0.720 for whiff rate
+(582, 525 and 387 batters); the x column gives +0.714, +0.851 and +0.938. The
+**27** is a crossover: the smallest cap per half at which depth's split-half r
+reaches whiff rate's at 150 per half. It first came from a stored-order run on
+swings with the y intercept populated, where whiff rate at 150 per half was
++0.757 and depth matched it at 27 swings per half (581 batters). In the
+thrown-order re-run, where whiff rate at 150 is +0.720, the crossover is 28 for
+y (579 batters) and 26 for x (581). So "about 27" holds to within one swing.
 `miss_distance`, conditioned, is much weaker: **+0.425** at 25 whiffs per half
 (438 batters with that many populated whiffs per half) and **+0.584** at 50
 (308 batters), same design. An earlier version printed +0.570 at 50; it did not
@@ -91,9 +103,8 @@ misses inside an inch and a half.
 by about four inches in `y` and two in `x`, and the ordering is consistent.
 This project has yet to establish which direction is toward the pitcher or
 away from the plate. The physical reading — that missing happens at a
-different depth from
-fouling — is a guess until the convention is confirmed, so this note does not
-make it.
+different depth from fouling — is a guess until the convention is confirmed,
+so this note does not make it.
 
 ## Consistency of contact point is not a skill — this was predicted and failed
 
@@ -109,11 +120,13 @@ version is no better. An earlier version printed −0.507, −0.003 and −0.046
 they did not reproduce exactly on this filter, and the conclusion — nothing
 survives conditioning — holds with the corrected values.
 
-So it is re-measuring contact rate and nothing else. **The mean is reliable and
-the spread is not**: on 387 batters the spread splits at only +0.572 even at
-150 swings per half (a thrown-order re-run gives +0.580), against the mean's
-+0.934.
-
+So the spread is re-measuring contact rate and nothing else. **The mean is
+reliable and the spread is not**: on 387 batters the spread splits at only
++0.572 even at 150 swings per half, against the mean's +0.934. The +0.572 is
+the figure first printed (commit 7f4fdec); its split design was not recorded.
+The reproducible version is a thrown-order re-run on canonical swings with both
+intercepts populated, first 150 swings per half, spread being the per-batter
+standard deviation of the y intercept: +0.580 on 387 batters (+0.597 for x).
 ## Provenance: recorded, derived, adjudicated
 
 `intercept_ball_minus_batter_pos_x_inches`, `..._y_inches` and `miss_distance`

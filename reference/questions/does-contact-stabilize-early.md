@@ -1,10 +1,13 @@
 ---
 type: question
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - questions/reliability
   - questions/hitting
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Does contact stabilize earlier than outcome metrics?
@@ -31,7 +34,9 @@ about a player with 150 plate appearances.
 **Measured** on `statcast_2025.parquet`, 387 batters with 150+ tracked swings
 per half, uncapped, halves alternated in thrown order (game date, game, at-bat,
 pitch). Contact rate counts swinging strike, blocked swinging strike and foul
-tip as whiffs; the second row's sample was not recorded:
+tip as whiffs. The second row is history: it was first printed in commit
+7f4fdec (17 November 2026) with no sample, plate-appearance split or pitcher
+cohort recorded:
 
 | quantity | split-half r | Spearman-Brown |
 |---|---|---|
@@ -214,12 +219,16 @@ halves in thrown order, 582 / 525 / 387 batters at 25 / 50 / 150:
 
 At equal sample size the continuous measure wins throughout, by about three
 times the data at the low end and more than five at the high — whiff rate needs
-150 swings to reach what intercept depth reaches in about 27. So measurement
-type is a separate lever from causal depth, and the original ordering was right
-for partly the wrong reason. The arithmetic behind both is in
-[reliability](../method/reliability.md), which also makes stabilization points
-computable rather than borrowed — the thing this question has been circling
-since it was written.
+150 swings to reach what intercept depth reaches in about 27. (The 27 is a
+crossover: the smallest cap per half at which depth's split-half r reaches
+whiff rate's at 150. In a thrown-order re-run on canonical swings with both
+intercepts it is 28 swings for the y column on 579 batters and 26 for x on 581;
+see [contact-point columns](../measurement/contact-point-columns.md).) So
+measurement type is a separate lever from causal depth, and the original
+ordering was right for partly the wrong reason. The arithmetic behind both is
+in [reliability](../method/reliability.md), which also makes stabilization
+points computable rather than borrowed — the thing this question has been
+circling since it was written.
 
 One caveat that applies to the whole table: these reliabilities are properties
 of *averages*. Within a batter, single swings vary more than batters do — bat

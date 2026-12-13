@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-13
 tags:
   - metric/borrowed
   - metric/hitting
@@ -55,7 +55,8 @@ Squaring up **trades against** swinging hard. It is a third leg of
 from it, and the corner is thin again: 90 of 524 batters are above median on
 both, **17.2%** against 25% under independence.
 
-The leaders make the trade obvious:
+The leaders make the trade obvious. Which of the two squared-up columns the
+first figure is, per contact or per swing, was not recorded:
 
 | | squared-up | bat speed | blast/swing |
 |---|---|---|---|
