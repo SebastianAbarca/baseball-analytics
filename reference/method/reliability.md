@@ -6,6 +6,9 @@ tags:
   - method/measurement
 implemented_in:
   - "[[baseball_construction/modules/reliability.py]]"
+review: ready-for-human
+review_date: 2026-12-13
+reviewed_by: claude-opus-5-5
 ---
 
 # Reliability
@@ -135,7 +138,8 @@ explanation was half an explanation.
 
 `reliability.py` already uses stabilization points, and uses them well: each tag
 declares the metric its claim rests on, `STABILIZATION` supplies that metric's
-sample, and a tag fires only above `RELIABILITY_FLOOR` (0.5) of it. One knob
+sample, and a tag fires only at or above `RELIABILITY_FLOOR` (0.5,
+`reliability.py:108`, `:271`) of it. One knob
 instead of ninety cutoffs. The floor itself was calibrated against outcomes —
 20.4% of hitter tags once fired on fewer than 50 plate appearances, and the
 median carrier of `free swinger` had **nine** — from a pre-gate sample of 360
@@ -144,9 +148,12 @@ portraits recorded in a comment at `reliability.py:7–10`, not stored locally.
 Three gaps, all now actionable:
 
 - **The table's numbers are published, not measured here.** `K_pct` 60,
-  `Contact_pct` 150, `OSwing_pct` 100, `Barrel_pct` 300 — mostly in plate
-  appearances, from sources the module does not name (their samples are not
-  recorded). Different sources use different designs and different definitions
+  `Contact_pct` 150, `OSwing_pct` 100, `Barrel_pct` 300
+  (`reliability.py:57-76`), from sources the module does not name (their
+  samples are not recorded). The gate reads every entry in plate appearances
+  for hitters (`hitter_traits.py:483`) and in batters faced for pitchers
+  (`pitcher_traits.py:859`); whether each source meant that unit is not
+  recorded. Different sources use different designs and different definitions
   of "stabilized", so the entries are not comparable to each other. Measuring
   `k` in-house under one stated design would make them comparable for the
   first time.
@@ -208,10 +215,11 @@ Three gaps, all now actionable:
   numbers with a measured one.
 - Why does `k` grow with `n` for binary rates? Heterogeneous per-player rates
   and the sample filter are both candidates and they are separable.
-- The published entries are in plate appearances and these measurements are in
-  swings. At about 1.85 swings per plate appearance (338,883 canonical swings
+- The gate reads the entries in plate appearances and these measurements are
+  in swings. At about 1.85 swings per plate appearance (338,883 canonical swings
   over 183,092 completed plate appearances, 2025) the two can be converted, but
-  no entry in the table states its unit, so the conversion is a guess.
+  no source states the unit it measured in, so the conversion may not match
+  the number the source meant.
 
 ---
 
