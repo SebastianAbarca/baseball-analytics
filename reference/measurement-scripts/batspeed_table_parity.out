@@ -1,0 +1,19 @@
+150+/half floor (swings) or 50+/half (BBE):
+  tilt           371 +0.991/+0.995
+  swing length   371 +0.984/+0.992
+  attack angle   371 +0.967/+0.983
+  bat speed      371 +0.962/+0.981
+  contact        376 +0.862/+0.926
+  exit velo      382 +0.738/+0.849
+  barrel         382 +0.719/+0.837
+  xwOBAcon       380 +0.639/+0.779
+first 50 per half:
+  attack angle   514 +0.844/+0.916
+  bat speed      514 +0.830/+0.907
+  contact        516 +0.509/+0.675
+  barrel         382 +0.557/+0.715
+  xwOBAcon       380 +0.439/+0.610
+first N per half, bat speed / barrel:
+  N= 10 bat  621 +0.476/+0.645   barrel  562 +0.137/+0.241
+  N= 25 bat  579 +0.709/+0.830   barrel  475 +0.405/+0.577
+  N=100 bat  430 +0.915/+0.956   barrel  263 +0.684/+0.812

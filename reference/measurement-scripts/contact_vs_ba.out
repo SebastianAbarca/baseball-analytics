@@ -1,0 +1,18 @@
+PA>=100: n=461
+  contact~ba r=+0.365959 rho=+0.337936
+  contact~k_rate r=-0.883753 rho=-0.872711
+  k_rate~ba r=-0.464859 rho=-0.449503
+  contact~babip r=-0.057837 rho=-0.088894
+  babip~ba r=+0.772610 rho=+0.724026
+PA>=300: n=277
+  contact~ba r=+0.333082 rho=+0.295178
+  contact~k_rate r=-0.892485 rho=-0.876451
+  k_rate~ba r=-0.462017 rho=-0.428580
+  contact~babip r=-0.116993 rho=-0.124975
+  babip~ba r=+0.724242 rho=+0.707188
+PA>=502: n=146
+  contact~ba r=+0.356064 rho=+0.332770
+  contact~k_rate r=-0.883330 rho=-0.864748
+  k_rate~ba r=-0.501474 rho=-0.475728
+  contact~babip r=-0.089252 rho=-0.105989
+  babip~ba r=+0.672818 rho=+0.664418

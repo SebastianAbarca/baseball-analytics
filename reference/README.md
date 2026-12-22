@@ -55,6 +55,10 @@ the talent estimate needs a definition, a fitting procedure, a validation state
 and known limits. Treating them as one species is how an unvalidated number
 gets quoted like a settled one.
 
+[`measurement-scripts/`](measurement-scripts/README.md) is not a layer. It
+holds the scripts behind the **Measured** figures, each with the output it
+printed, so a number in a note can be traced to the run that produced it.
+
 `knowledge/` splits by domain, and **[its own map](knowledge/README.md) is the
 place to start** — six domains, of which five partition the dashboard's 80-tag
 vocabulary exactly and one (environment) deliberately sits outside it. Hitting

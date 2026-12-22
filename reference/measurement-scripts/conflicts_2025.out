@@ -1,0 +1,53 @@
+Input `baseball_construction/data/raw/statcast_2025.parquet`. Loaded 711,897 rows and kept 711,897 regular-season rows with `game_type == 'R'`.
+
+Canonical swing rows = 338,883. Tracked swing rows = 330,146. Tracked rows outside canonical swings = 0.
+
+### Contact versus run value
+
+| Swing filter | Whiff set | Group | Batters | Swings | Missing RV | Bunt whiffs added by canonical set | Pearson r |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Tracked | Canonical | Pooled | 387 | 298180 | 0 | 176 | 0.007301410593847644 |
+| Tracked | Canonical | Slow | 129 | 83844 | 0 | 112 | 0.2132858051746713 |
+| Tracked | Canonical | Middle | 129 | 102782 | 0 | 29 | 0.2351359624345122 |
+| Tracked | Canonical | Fast | 129 | 111554 | 0 | 35 | 0.13036719369142927 |
+| Tracked | Legacy | Pooled | 387 | 298180 | 0 | 176 | 0.002010312354982717 |
+| Tracked | Legacy | Slow | 129 | 83844 | 0 | 112 | 0.20719470882532098 |
+| Tracked | Legacy | Middle | 129 | 102782 | 0 | 29 | 0.23404625622248842 |
+| Tracked | Legacy | Fast | 129 | 111554 | 0 | 35 | 0.12942197929761645 |
+| Canonical description | Canonical | Pooled | 389 | 306535 | 0 | 189 | 0.012908337366740234 |
+| Canonical description | Canonical | Slow | 130 | 86980 | 0 | 120 | 0.21917487418182596 |
+| Canonical description | Canonical | Middle | 129 | 104814 | 0 | 31 | 0.20279387606538954 |
+| Canonical description | Canonical | Fast | 130 | 114741 | 0 | 38 | 0.14775279763066093 |
+| Canonical description | Legacy | Pooled | 389 | 306535 | 0 | 189 | 0.007712504927933876 |
+| Canonical description | Legacy | Slow | 130 | 86980 | 0 | 120 | 0.21307123567401026 |
+| Canonical description | Legacy | Middle | 129 | 104814 | 0 | 31 | 0.20059836069779086 |
+| Canonical description | Legacy | Fast | 130 | 114741 | 0 | 38 | 0.14720924007713362 |
+
+### Contact split by odd and even pitch number
+
+| Swing filter | Whiff set | Batters | Odd swings | Even swings | Pearson r | Spearman–Brown |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tracked | Canonical | 371 | 154983 | 138162 | 0.8661409053883227 | 0.9282695673058928 |
+| Tracked | Legacy | 371 | 154983 | 138162 | 0.8686125433155779 | 0.9296871589809118 |
+| Canonical description | Canonical | 376 | 160004 | 142333 | 0.8617470618830186 | 0.9257402141528567 |
+| Canonical description | Legacy | 376 | 160004 | 142333 | 0.8637601755376959 | 0.9269005603561633 |
+
+### Pooled xwOBA by bat speed and contact
+
+Qualified batters before PA floor = 476. After PA floor = 458 under the summed denominator and 458 under the unit-row denominator. Same batter IDs = True. Median bat speed = 69.43759854682055 mph, median contact = 0.7476786616147814.
+
+wOBA denominator values, including missing, in loaded pitch rows: missing: 529,862, 1: 181,167, 0: 868
+
+| Speed / contact | Batters | Tracked BBE | BBE with xwOBA | Mean batter xwOBA/BBE | Summed wOBA denominator | Unit PA rows | All non-null denom numerator | Unit PA numerator | Zero-denom rows | Zero-denom numerator | xwOBA/PA (all non-null denoms) | xwOBA/PA (unit PA only) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| High / High | 70 | 23516 | 23476 | 0.37318170165031755 | 32886 | 32886 | 11019.131393976559 | 11009.03139397656 | 104 | 10.100000000000001 | 0.3350705891253591 | 0.3347634675538697 |
+| High / Low | 159 | 39611 | 39547 | 0.3998008380509347 | 62122 | 62122 | 20354.54432050344 | 20336.54432050344 | 156 | 17.999999999999996 | 0.32765436271374776 | 0.3273646102910956 |
+| Low / High | 159 | 43638 | 43351 | 0.3267505659802369 | 59075 | 59075 | 18280.664576686453 | 18202.864576686457 | 400 | 77.80000000000001 | 0.3094484058685815 | 0.3081314359151326 |
+| Low / Low | 70 | 12186 | 12091 | 0.35331167111501965 | 18530 | 18530 | 5535.1963516187125 | 5509.196351618712 | 119 | 26.0 | 0.29871539943975783 | 0.29731226938039457 |
+
+Zero-denominator rows among qualifying batters by event.
+
+| Event | Rows | Rows with nonzero numerator | Numerator sum |
+| --- | --- | --- | --- |
+| sac_bunt | 481 | 481 | 131.90000000000003 |
+| truncated_pa | 298 | 0 | 0.0 |

@@ -1,0 +1,19 @@
+regular-season rows 711897
+CSW rate 0.282412
+
+1. pitch alternation, first N pitches per half
+  N=25 pitches/half: pitchers=782 r=-0.022134 SB=-0.045270
+  N=50 pitches/half: pitchers=726 r=-0.011803 SB=-0.023887
+  N=150 pitches/half: pitchers=572 r=0.140064 SB=0.245713
+
+2. plate-appearance alternation, first N batters faced per half
+  N=7 BF/half: pitchers=788 pitches=43318 pitches/half/pitcher=27.5 r=0.146679 SB=0.255832
+  N=13 BF/half: pitchers=729 pitches=74348 pitches/half/pitcher=51.0 r=0.184563 SB=0.311613
+  N=38 BF/half: pitchers=572 pitches=169569 pitches/half/pitcher=148.2 r=0.237446 SB=0.383768
+  N=75 BF/half: pitchers=445 pitches=259827 pitches/half/pitcher=291.9 r=0.470560 SB=0.639974
+  N=150 BF/half: pitchers=187 pitches=216824 pitches/half/pitcher=579.7 r=0.525584 SB=0.689027
+
+3. lag-1 inside a plate appearance
+  previous pitch CSW=1: n=160336 P(CSW)=0.231657
+  previous pitch CSW=0: n=368287 P(CSW)=0.254524
+  first pitch of PA: n=183274 P(CSW)=0.382853

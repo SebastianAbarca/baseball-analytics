@@ -1,0 +1,23 @@
+floor 150/half swings, 50/half BBE  (printed: tilt .992 len .988 AA .975 BS .974 con .857 EV .794 brl .766 xw .675)
+  tilt            387 +0.994/+0.997
+  swing length    387 +0.986/+0.993
+  attack angle    387 +0.969/+0.984
+  bat speed       387 +0.970/+0.985
+  contact         389 +0.856/+0.922
+  contact(note)   387 +0.850/+0.919
+  exit velo       389 +0.780/+0.876
+  barrel          389 +0.702/+0.825
+  xwOBAcon        389 +0.630/+0.773
+first 50/half (printed AA .861 BS .854 con .530 brl .444 xw .399)
+  attack angle    525 +0.863/+0.926
+  bat speed       525 +0.860/+0.925
+  contact         530 +0.528/+0.691
+  barrel          389 +0.449/+0.619
+  xwOBAcon        389 +0.427/+0.599
+first N/half bat/barrel (printed 10: .583/.190, 25: .776/.341, 100: .925/.664)
+  N= 10 bat  630 +0.618/+0.764  barrel  576 +0.194/+0.325
+  N= 25 bat  582 +0.784/+0.879  barrel  486 +0.343/+0.511
+  N=100 bat  445 +0.916/+0.956  barrel  273 +0.675/+0.806
+barrel 50+ floor / cap50 / cap100 (printed .766 / .444 / .664)
+    389 +0.702/+0.825  389 +0.449/+0.619  273 +0.675/+0.806
+all-pitch swstr, capped (printed .113/.234/.437): [' 782 +0.113/+0.203', ' 726 +0.234/+0.379', ' 572 +0.437/+0.608']

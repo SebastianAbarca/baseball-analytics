@@ -1,0 +1,64 @@
+﻿statcast_test.parquet regular-season pitches 25714 pandas 3.0.5
+
+COVERAGE
+                       n          %    min  median    max
+release_extension  25649  99.747219    4.2     6.5    8.1
+release_pos_x      25651  99.754997  -4.85   -1.56   4.53
+release_pos_y      25651  99.754997  52.37    54.0  56.27
+release_pos_z      25651  99.754997   0.96    5.81   7.14
+arm_angle          25642  99.719997  -66.7    39.7   77.5
+Y identity n paired, exact floating, exact hundredths, max abs difference 25649 2595 2595 0.05000000000000426
+Y identity abs difference <= .05 ft, Y only, extension only 25649 2 0
+Release X by hand
+           count      mean
+p_throws                 
+L          5727  1.882679
+R         19924 -1.845982
+Arm within-pitcher n tracked pitches, n pitchers, n SD, zero SD, min/median/mean/max SD 25642 400 400 0 1.183215956619923 3.034555274715118 3.2214215040812566 12.086557298278176
+Arm distinct by pitcher-game all tracked n games/pitches; min/median/max distinct; exactly 1 720 25642 1 18.0 83 2
+Arm distinct by pitcher-game 2+ tracked pitches n games/pitches; min/median/max distinct; exactly 1 718 25640 2 18.0 83 0
+
+CHRONOLOGICAL SPLIT, odd/even per pitcher by ['game_date', 'game_pk', 'at_bat_number', 'pitch_number'] first N each
+fastballs with measured release speed release_extension per half 25 n pitchers 66 n pitches 3300 r +0.995732872 SB +0.997861874
+fastballs with measured release speed release_extension per half 50 n pitchers 4 n pitches 400 r +0.997898656 SB +0.998948223
+fastballs with measured release speed release_extension per half 150 n pitchers 0 n pitches 0 r +nan SB +nan
+fastballs with measured release speed release_pos_z per half 25 n pitchers 66 n pitches 3300 r +0.999380123 SB +0.999689965
+fastballs with measured release speed release_pos_z per half 50 n pitchers 4 n pitches 400 r +0.999886135 SB +0.999943064
+fastballs with measured release speed release_pos_z per half 150 n pitchers 0 n pitches 0 r +nan SB +nan
+fastballs with measured release speed arm_side_x per half 25 n pitchers 66 n pitches 3300 r +0.999125182 SB +0.999562400
+fastballs with measured release speed arm_side_x per half 50 n pitchers 4 n pitches 400 r +0.999554863 SB +0.999777382
+fastballs with measured release speed arm_side_x per half 150 n pitchers 0 n pitches 0 r +nan SB +nan
+fastballs with measured release speed arm_angle per half 25 n pitchers 66 n pitches 3300 r +0.998121301 SB +0.999059767
+fastballs with measured release speed arm_angle per half 50 n pitchers 4 n pitches 400 r +0.999256154 SB +0.999627938
+fastballs with measured release speed arm_angle per half 150 n pitchers 0 n pitches 0 r +nan SB +nan
+fastballs with measured release speed and extension release_speed per half 25 n pitchers 66 n pitches 3300 r +0.995981164 SB +0.997986536
+fastballs with measured release speed and extension release_speed per half 50 n pitchers 4 n pitches 400 r +0.999429042 SB +0.999714440
+fastballs with measured release speed and extension release_speed per half 150 n pitchers 0 n pitches 0 r +nan SB +nan
+fastballs with measured release speed and extension whiff per half 25 n pitchers 66 n pitches 3300 r +0.415989616 SB +0.587560264
+fastballs with measured release speed and extension whiff per half 50 n pitchers 4 n pitches 400 r +0.678844233 SB +0.808704250
+fastballs with measured release speed and extension whiff per half 150 n pitchers 0 n pitches 0 r +nan SB +nan
+prior fastball angle filter (skip null angle in capped halves) arm_angle per half 25 n pitchers 66 n pitches 3300 r +0.997983574 SB +0.998990770
+prior fastball angle filter (skip null angle in capped halves) arm_angle per half 50 n pitchers 4 n pitches 400 r +0.999256154 SB +0.999627938
+prior fastball angle filter (skip null angle in capped halves) arm_angle per half 150 n pitchers 0 n pitches 0 r +nan SB +nan
+all pitch types release_extension per half 25 n pitchers 215 n pitches 10750 r +0.993227058 SB +0.996602022
+all pitch types release_extension per half 50 n pitchers 56 n pitches 5600 r +0.994812733 SB +0.997399622
+all pitch types release_extension per half 150 n pitchers 0 n pitches 0 r +nan SB +nan
+all pitch types whiff per half 25 n pitchers 216 n pitches 10800 r +0.190954457 SB +0.320674659
+all pitch types whiff per half 50 n pitchers 56 n pitches 5600 r +0.251734412 SB +0.402216971
+all pitch types whiff per half 150 n pitchers 0 n pitches 0 r +nan SB +nan
+
+TAG RATES
+Full local season ranks pool rows 24 pitchers 24 by hand {'L': 3, 'R': 21} n cohort ranked 0 cohort denominator 0
+Cohort-only ranks pool rows 0 pitchers 0 by hand {} n cohort ranked 0 cohort denominator 0
+
+COHORT MEANS n pitchers/pitches/fastballs 0 0 0
+
+FOUR-SEAM BREAK
+Within the default cohort 100+ measured FF, n pitchers/FF/complete FF 0 0 0
+ivb_in arm_angle control None n pitchers 0 r unavailable
+ivb_in release_pos_z control None n pitchers 0 r unavailable
+Full local season 100+ measured FF, n pitchers/FF/complete FF 2 207 207
+ivb_in arm_angle control None n pitchers 2 r +1.000000000
+ivb_in release_pos_z control None n pitchers 2 r +1.000000000
+
+SEASON HALVES

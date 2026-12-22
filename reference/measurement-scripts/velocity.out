@@ -1,0 +1,75 @@
+﻿statcast_2025.parquet regular-season pitch rows 711897
+Field coverage, n pitches 711897 {'release_speed': 709343, 'effective_speed': 709128, 'release_extension': 709248, 'arm_angle': 708271} {'release_speed': 99.64124023559589, 'effective_speed': 99.61103923741777, 'release_extension': 99.62789560849392, 'arm_angle': 99.49065665398224}
+Paired speeds, n pitches 709128 gap mean, sd, quantiles, speed Pearson 0.14536430658498892 0.8154259543565803 {0.05: -1.2000000000000028, 0.95: 1.5} 0.991754964894714 extension complete n 709124
+Arm-angle ranges all pitches n pitchers 873 n valid pitches 708271 range and extremal pitchers -60.63900414937759 74.21621621621621 643511 664068
+Arm-angle ranges all pitches 300+ n pitchers 572 n valid pitches 672826 range and extremal pitchers -60.63900414937759 71.37021943573667 643511 688497
+Arm-angle ranges fastballs n pitchers 804 n valid pitches 335704 range and extremal pitchers -61.32214484679666 72.70168539325843 643511 688497
+Arm-angle ranges all pitches among 544 cohort n pitchers 544 n valid pitches 657163 range and extremal pitchers -60.63900414937759 71.37021943573667 643511 688497
+Arm-angle ranges fastballs among 544 cohort n pitchers 544 n valid pitches 316829 range and extremal pitchers -61.32214484679666 72.70168539325843 643511 688497
+Fit n pitchers 544 n fastballs 317244 n pitches 660351 slope/intercept/r/R^2 0.004285767618649867 -0.2828327354046838 0.39799530785897647 0.15840026507776145 speed min/max and implied points 83.48710562414266 101.19388560157792 7.5887144257849855 unweighted/weighted/all MLB mean percent 12.147135049203897 12.064644408806831 12.018733047055964 mean/median within-pitcher speed SD 1.1097506588789043 1.089043386613366
+Residual vs raw r, Spearman, shared top decile (average ranks) 0.9173874508201203 0.9004895321750405 44 55 55
+Rank comparisons on cohort, n pitchers 544
+all pitches r/mean mph difference/mean abs rank move/max 0.8919267937265757 4.654314816256638 57.54779411764706 285.0
+fastballs plus FC r/mean mph difference/mean abs rank move/max 0.9616494255891775 0.4626185016517499 34.338235294117645 185.0
+Rank-move examples (largest on each side)
+         release_speed  effective_speed  release_extension  arm_angle       gap  rank_move  n_fb  n_all
+pitcher                                                                                                
+664747       93.526047        95.787442           7.643721  16.292056  2.261395      201.0   215    362
+642207       94.091682        95.750662           7.476938  26.999622  1.658979      135.0   529   1119
+656240       93.383588        94.835115           7.147328   46.64771  1.451527      135.0   262    711
+669302       95.397414        97.641502           7.591626  42.035714  2.244089      132.0   812   2156
+676282       91.719651        93.750364           7.448035  52.815575  2.030713      128.0   687   1637
+622491       94.923541        93.248995           5.402894  16.151294 -1.674546     -162.0  2039   2988
+641656       94.924685        93.687657           5.719899  35.525693 -1.237028     -133.0   397    642
+680755        95.53587        94.196196           5.633696  49.352174 -1.339674     -133.0   184    839
+595014        95.68439        94.422927           5.603902  32.989268 -1.261463     -126.0   205    510
+593974       95.359532        94.112252           5.666906  47.613874  -1.24728     -124.0   556   1153
+Whiff splits: all pitches, stored row order
+25 per half, n players 782 n rows 39100 r {'whiff': 0.233125718726174, 'strict_swstr': 0.22176540458738042} k {'whiff': 82.23827528169309, 'strict_swstr': 87.73174031141298}
+50 per half, n players 726 n rows 72600 r {'whiff': 0.3390518387526889, 'strict_swstr': 0.32985633274391646} k {'whiff': 97.47007473530024, 'strict_swstr': 101.58114317246545}
+150 per half, n players 572 n rows 171600 r {'whiff': 0.5037818445248778, 'strict_swstr': 0.5063336785137678} k {'whiff': 147.7479272629736, 'strict_swstr': 146.24732931116162}
+Whiff splits: all pitches with recorded speed, stored row order
+25 per half, n players 782 n rows 39100 r {'whiff': 0.24053331037544956, 'strict_swstr': 0.23145669460094512} k {'whiff': 78.93570836811494, 'strict_swstr': 83.01156580544166}
+50 per half, n players 726 n rows 72600 r {'whiff': 0.3278748593415485, 'strict_swstr': 0.3220454497864227} k {'whiff': 102.49720609994928, 'strict_swstr': 105.2575887445685}
+150 per half, n players 572 n rows 171600 r {'whiff': 0.5064531959183903, 'strict_swstr': 0.5154515229681462} k {'whiff': 146.17741818766396, 'strict_swstr': 141.0069973918181}
+Whiff splits: all pitches, with matched fastball pitcher cohorts
+25 per half, n players 709 n rows 35450 r {'whiff': 0.1941003323218888, 'strict_swstr': 0.17560879344459382} k {'whiff': 103.79936732174639, 'strict_swstr': 117.3618915068039}
+50 per half, n players 620 n rows 62000 r {'whiff': 0.32342443210978, 'strict_swstr': 0.3128120383532653} k {'whiff': 104.59561812890033, 'strict_swstr': 109.84039573161802}
+150 per half, n players 400 n rows 120000 r {'whiff': 0.5448167705879972, 'strict_swstr': 0.5464016809097256} k {'whiff': 125.32192123621947, 'strict_swstr': 124.52331360009565}
+Whiff and physics splits on the same fastballs
+25 per half, n players 709 n rows 35450 r {'whiff': 0.27462875778265883, 'release_speed': 0.9964223514092349, 'release_extension': 0.9974154572332067, 'arm_angle': 0.9984946831473784} k {'whiff': 66.03198150786888, 'release_speed': 0.08976235292457169, 'release_extension': 0.06478099843075236, 'arm_angle': 0.03768965619017073}
+50 per half, n players 620 n rows 62000 r {'whiff': 0.37438530664030634, 'release_speed': 0.9982184713745164, 'release_extension': 0.9985997491150368, 'arm_angle': 0.9990860315546884} k {'whiff': 83.55224981635804, 'release_speed': 0.08923540670563446, 'release_extension': 0.07011071684146497, 'arm_angle': 0.04574022739008976}
+150 per half, n players 400 n rows 120000 r {'whiff': 0.6640242896755916, 'release_speed': 0.9994276608808926, 'release_extension': 0.99953307791219, 'arm_angle': 0.9996663821910401} k {'whiff': 75.89535101687673, 'release_speed': 0.08590003181463413, 'release_extension': 0.07007103088353395, 'arm_angle': 0.05005937204201061}
+All-pitch whiff residual split; half-specific fastball velocity and full-season slope
+25 per half, n pitchers 709 r raw/residual 0.1941003323218888 0.16957625994211373
+50 per half, n pitchers 620 r raw/residual 0.32342443210978 0.2953380906037937
+150 per half, n pitchers 400 r raw/residual 0.5448167705879972 0.4869498507883572
+Whiff splits: swinging_strike alone, fastballs then all pitches
+25 per half, n players 709 n rows 35450 r {'only_swstr': 0.2648423910412196} k {'only_swstr': 69.39576459687319}
+50 per half, n players 620 n rows 62000 r {'only_swstr': 0.3547115084889889} k {'only_swstr': 90.95962156117108}
+150 per half, n players 400 n rows 120000 r {'only_swstr': 0.6319921047544612} k {'only_swstr': 87.34473717559706}
+25 per half, n players 782 n rows 39100 r {'only_swstr': 0.20575424905640624} k {'only_swstr': 96.50417361804473}
+50 per half, n players 726 n rows 72600 r {'only_swstr': 0.303462464186486} k {'only_swstr': 114.76502335812324}
+150 per half, n players 572 n rows 171600 r {'only_swstr': 0.47321859265217003} k {'only_swstr': 166.97824711265}
+Bat-speed k: swings with tracked bat speed, stored row order
+25 per half, n players 582 n rows 29100 r {'bat_speed': 0.7245006920381056} k {'bat_speed': 9.50652328526017}
+50 per half, n players 525 n rows 52500 r {'bat_speed': 0.843934573424004} k {'bat_speed': 9.246298912888983}
+150 per half, n players 387 n rows 116100 r {'bat_speed': 0.9429695732467008} k {'bat_speed': 9.071940660334366}
+Zone counts IDs {np.int64(1): 30706, np.int64(2): 37825, np.int64(3): 27299, np.int64(4): 43520, np.int64(5): 55355, np.int64(6): 43841, np.int64(7): 34154, np.int64(8): 46691, np.int64(9): 39424, np.int64(11): 76553, np.int64(12): 58892, np.int64(13): 87732, np.int64(14): 127292, <NA>: 2613}
+Zone null masks equal True
+Both definitions n pitches 709284 agree 680300 agreement 0.959136255717033 grid share/box share/difference 0.5058833979054934 0.46791553171931133 0.037967866186182087
+grid minimum n batters 484 n pitches 684894
+                       r      grid       box      diff
+chase           0.991804  0.284172  0.304873  0.020701
+zone swing      0.990811  0.670157  0.678130  0.007972
+discrimination  0.970789  0.385985  0.373257 -0.012728
+box minimum n batters 487 n pitches 685893
+                       r      grid       box      diff
+chase           0.991567  0.284277  0.304896  0.020619
+zone swing      0.990701  0.669895  0.677929  0.008035
+discrimination  0.970242  0.385617  0.373033 -0.012584
+minimum under both n batters 483 n pitches 684591
+                       r      grid       box      diff
+chase           0.991914  0.284267  0.305010  0.020743
+zone swing      0.990813  0.670183  0.678149  0.007966
+discrimination  0.970903  0.385915  0.373139 -0.012777

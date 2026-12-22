@@ -1,0 +1,242 @@
+﻿Input: baseball_construction/data/raw/statcast_2025.parquet, n=711,897 pitches (all rows). Default cohort: n=544 pitchers, 660,351 pitches, 300+ total pitches and 150+ FF/SI/FT with recorded release speed.
+
+## 1. Movement column coverage and typical values
+Fields are listed as median [Q1, Q3], using each field's non-null pitches.
+
+| Pitch type | n total | pfx_x (ft) · non-null n | pfx_z (ft) · non-null n |
+| --- | --- | --- | --- |
+| CH | 73,239 | 73,215 · -1.040 [-1.310, 1.050] | 73,239 · 0.370 [0.100, 0.650] |
+| CS | 450 | 450 · 0.640 [-0.500, 1.228] | 450 · -0.400 [-0.630, 1.177] |
+| CU | 47,390 | 47,390 · 0.530 [-0.390, 0.920] | 47,390 · -0.885 [-1.170, -0.590] |
+| EP | 935 | 935 · -0.200 [-0.490, 0.070] | 935 · 1.480 [1.260, 1.710] |
+| FA | 901 | 901 · -0.710 [-1.010, -0.320] | 901 · 1.270 [1.020, 1.480] |
+| FC | 53,606 | 53,592 · 0.110 [-0.100, 0.300] | 53,606 · 0.680 [0.470, 0.890] |
+| FF | 226,130 | 226,084 · -0.490 [-0.780, 0.210] | 226,128 · 1.350 [1.180, 1.490] |
+| FO | 735 | 735 · -0.730 [-0.915, -0.415] | 735 · -0.020 [-0.240, 0.170] |
+| FS | 23,145 | 23,145 · -0.930 [-1.160, -0.620] | 23,145 · 0.250 [0.010, 0.540] |
+| KC | 12,651 | 12,651 · 0.430 [0.100, 0.840] | 12,651 · -0.850 [-1.130, -0.550] |
+| KN | 137 | 137 · -0.070 [-0.380, 0.270] | 137 · 0.020 [-0.210, 0.320] |
+| PO | 54 | 54 · -0.625 [-0.830, -0.398] | 54 · 1.215 [1.070, 1.445] |
+| SC | 7 | 7 · -1.030 [-1.235, -0.700] | 7 · 0.350 [-0.275, 0.690] |
+| SI | 110,060 | 110,042 · -1.160 [-1.370, 1.010] | 110,059 · 0.640 [0.370, 0.900] |
+| SL | 101,864 | 101,864 · 0.210 [-0.090, 0.430] | 101,864 · 0.160 [-0.060, 0.380] |
+| ST | 54,426 | 54,392 · 1.010 [-0.320, 1.310] | 54,426 · 0.070 [-0.160, 0.320] |
+| SV | 3,540 | 3,540 · 0.810 [-0.620, 1.212] | 3,540 · -0.400 [-0.620, -0.200] |
+| UN | 14 | 13 · -0.480 [-0.730, 0.340] | 13 · 0.580 [0.410, 0.830] |
+| (missing type) | 2,613 | 59 · -0.350 [-1.000, 0.455] | 59 · 0.800 [0.340, 1.375] |
+
+
+| Pitch type | n total | ax (ft/s²) · non-null n | ay (ft/s²) · non-null n | az (ft/s²) · non-null n |
+| --- | --- | --- | --- | --- |
+| CH | 73,239 | 73,239 · -12.005 [-15.371, 11.471] | 73,239 · 25.335 [23.359, 27.306] | 73,239 · -27.771 [-30.700, -24.730] |
+| CS | 450 | 450 · 3.379 [-3.121, 6.712] | 450 · 18.178 [12.700, 19.759] | 450 · -35.696 [-37.437, -28.921] |
+| CU | 47,390 | 47,390 · 4.277 [-2.863, 7.824] | 47,390 · 23.171 [21.461, 24.858] | 47,390 · -40.223 [-42.725, -37.449] |
+| EP | 935 | 935 · -0.736 [-2.100, 0.098] | 935 · 8.435 [6.364, 11.095] | 935 · -28.320 [-29.740, -26.475] |
+| FA | 901 | 901 · -5.221 [-7.984, -2.158] | 901 · 16.153 [13.608, 19.291] | 901 · -24.121 [-26.493, -22.060] |
+| FC | 53,606 | 53,606 · 0.687 [-1.440, 2.788] | 53,606 · 26.115 [24.402, 27.930] | 53,606 · -23.885 [-26.432, -21.133] |
+| FF | 226,130 | 226,128 · -7.512 [-11.464, 3.156] | 226,128 · 30.971 [29.029, 32.947] | 226,128 · -14.212 [-16.667, -12.094] |
+| FO | 735 | 735 · -8.139 [-10.048, -5.146] | 735 · 24.433 [22.759, 26.086] | 735 · -31.779 [-34.053, -29.902] |
+| FS | 23,145 | 23,145 · -10.829 [-13.920, -7.331] | 23,145 · 25.279 [23.545, 27.025] | 23,145 · -28.858 [-31.600, -25.731] |
+| KC | 12,651 | 12,651 · 3.485 [0.629, 7.316] | 12,651 · 24.390 [22.359, 26.450] | 12,651 · -40.293 [-42.977, -37.350] |
+| KN | 137 | 137 · -1.060 [-3.490, 1.099] | 137 · 22.539 [15.788, 24.513] | 137 · -32.032 [-34.025, -30.426] |
+| PO | 54 | 54 · -8.874 [-12.231, -5.209] | 54 · 29.567 [27.117, 32.433] | 54 · -17.258 [-19.854, -14.756] |
+| SC | 7 | 7 · -11.916 [-14.903, -8.536] | 7 · 23.905 [23.431, 25.275] | 7 · -27.768 [-34.996, -24.443] |
+| SI | 110,060 | 110,059 · -15.991 [-18.977, 13.739] | 110,059 · 30.352 [28.457, 32.231] | 110,059 · -23.435 [-26.994, -20.001] |
+| SL | 101,864 | 101,864 · 1.457 [-0.970, 3.790] | 101,864 · 24.753 [23.087, 26.517] | 101,864 · -29.958 [-32.465, -27.494] |
+| ST | 54,426 | 54,426 · 9.123 [-1.726, 11.951] | 54,426 · 24.785 [23.149, 26.447] | 54,426 · -31.417 [-33.677, -28.990] |
+| SV | 3,540 | 3,540 · 6.959 [-4.868, 10.777] | 3,540 · 24.025 [22.276, 25.766] | 3,540 · -35.976 [-38.103, -34.101] |
+| UN | 14 | 14 · -2.868 [-8.406, 1.963] | 14 · 19.052 [13.618, 21.248] | 14 · -28.784 [-30.045, -23.106] |
+| (missing type) | 2,613 | 59 · -4.659 [-12.862, 5.454] | 59 · 27.460 [23.225, 29.782] | 59 · -25.043 [-28.587, -15.267] |
+
+
+| Pitch type | n total | vx0 (ft/s) · non-null n | vy0 (ft/s) · non-null n | vz0 (ft/s) · non-null n |
+| --- | --- | --- | --- | --- |
+| CH | 73,239 | 73,239 · 4.632 [-4.710, 7.046] | 73,239 · -125.479 [-128.472, -121.806] | 73,239 · -3.675 [-5.346, -2.011] |
+| CS | 450 | 450 · 2.123 [-1.508, 4.169] | 450 · -104.536 [-107.461, -85.047] | 450 · 1.957 [0.634, 3.280] |
+| CU | 47,390 | 47,390 · 1.371 [-1.308, 3.429] | 47,390 · -116.302 [-119.285, -112.908] | 47,390 · -0.549 [-2.284, 1.065] |
+| EP | 935 | 935 · 1.845 [0.761, 2.880] | 935 · -71.659 [-81.586, -60.771] | 935 · 4.423 [1.818, 7.183] |
+| FA | 901 | 901 · 4.060 [2.048, 5.843] | 901 · -98.491 [-107.322, -90.756] | 901 · -0.202 [-2.183, 1.771] |
+| FC | 53,606 | 53,606 · 3.907 [-0.235, 6.057] | 53,606 · -130.444 [-133.133, -127.652] | 53,606 · -3.652 [-5.316, -2.002] |
+| FF | 226,130 | 226,128 · 4.972 [-2.421, 7.332] | 226,128 · -137.420 [-139.839, -135.005] | 226,128 · -5.018 [-6.760, -3.218] |
+| FO | 735 | 735 · 5.607 [4.199, 6.701] | 735 · -120.770 [-122.679, -119.168] | 735 · -3.905 [-5.482, -2.214] |
+| FS | 23,145 | 23,145 · 5.383 [3.219, 7.299] | 23,145 · -125.482 [-128.602, -121.994] | 23,145 · -3.906 [-5.629, -2.213] |
+| KC | 12,651 | 12,651 · 2.657 [-0.111, 4.681] | 12,651 · -120.813 [-124.707, -115.991] | 12,651 · -1.401 [-3.434, 0.471] |
+| KN | 137 | 137 · 2.642 [0.841, 3.788] | 137 · -112.922 [-116.194, -91.157] | 137 · 0.356 [-1.521, 2.015] |
+| PO | 54 | 54 · 3.344 [1.324, 9.655] | 54 · -132.933 [-136.765, -129.624] | 54 · -1.323 [-3.105, 0.700] |
+| SC | 7 | 7 · 7.046 [5.691, 8.979] | 7 · -124.395 [-125.164, -124.172] | 7 · -1.266 [-4.781, -0.421] |
+| SI | 110,060 | 110,059 · 5.952 [-4.613, 8.294] | 110,059 · -136.590 [-139.112, -133.900] | 110,059 · -4.181 [-5.878, -2.449] |
+| SL | 101,864 | 101,864 · 3.385 [-1.873, 5.556] | 101,864 · -125.793 [-128.345, -123.140] | 101,864 · -3.391 [-5.091, -1.717] |
+| ST | 54,426 | 54,426 · 2.566 [-0.884, 4.703] | 54,426 · -120.376 [-123.038, -117.608] | 54,426 · -1.571 [-3.135, -0.024] |
+| SV | 3,540 | 3,540 · 2.329 [-2.087, 4.618] | 3,540 · -119.122 [-121.340, -116.662] | 3,540 · -0.961 [-2.474, 0.364] |
+| UN | 14 | 14 · 6.528 [3.886, 8.853] | 14 · -107.604 [-116.085, -87.418] | 14 · -2.017 [-6.640, 2.929] |
+| (missing type) | 2,613 | 59 · 4.498 [0.019, 6.575] | 59 · -129.406 [-136.372, -121.351] | 59 · -2.437 [-4.657, -0.100] |
+
+
+| Pitch type | n total | plate_x (ft) · non-null n | plate_z (ft) · non-null n |
+| --- | --- | --- | --- |
+| CH | 73,239 | 73,239 · -0.076 [-0.651, 0.515] | 73,239 · 1.809 [1.253, 2.384] |
+| CS | 450 | 450 · 0.130 [-0.411, 0.744] | 450 · 2.300 [1.548, 3.056] |
+| CU | 47,390 | 47,390 · 0.031 [-0.512, 0.581] | 47,390 · 1.848 [1.187, 2.509] |
+| EP | 935 | 935 · -0.048 [-0.698, 0.590] | 935 · 3.027 [2.252, 3.796] |
+| FA | 901 | 901 · -0.047 [-0.751, 0.526] | 901 · 2.654 [2.124, 3.314] |
+| FC | 53,606 | 53,606 · 0.181 [-0.386, 0.723] | 53,606 · 2.521 [1.953, 3.086] |
+| FF | 226,130 | 226,130 · -0.007 [-0.500, 0.486] | 226,130 · 2.854 [2.311, 3.409] |
+| FO | 735 | 735 · -0.319 [-0.777, 0.176] | 735 · 1.455 [0.700, 2.157] |
+| FS | 23,145 | 23,145 · -0.198 [-0.703, 0.313] | 23,145 · 1.739 [1.124, 2.363] |
+| KC | 12,651 | 12,651 · 0.111 [-0.407, 0.636] | 12,651 · 1.689 [1.015, 2.358] |
+| KN | 137 | 137 · 0.104 [-0.719, 0.780] | 137 · 2.222 [1.375, 2.920] |
+| PO | 54 | 54 · -0.513 [-2.275, 1.983] | 54 · 4.115 [3.544, 4.671] |
+| SC | 7 | 7 · -0.316 [-0.550, 0.629] | 7 · 1.939 [1.264, 2.327] |
+| SI | 110,060 | 110,060 · -0.088 [-0.624, 0.456] | 110,060 · 2.390 [1.900, 2.890] |
+| SL | 101,864 | 101,864 · 0.216 [-0.357, 0.777] | 101,864 · 1.922 [1.330, 2.516] |
+| ST | 54,426 | 54,426 · 0.284 [-0.381, 0.927] | 54,426 · 2.003 [1.450, 2.546] |
+| SV | 3,540 | 3,540 · 0.162 [-0.492, 0.829] | 3,540 · 1.874 [1.261, 2.488] |
+| UN | 14 | 14 · 0.832 [-0.514, 2.421] | 14 · 1.466 [-1.137, 3.594] |
+| (missing type) | 2,613 | 0 · — | 0 · — |
+
+### Fit relationship
+
+| Candidate start plane | Field (ft) | n complete pitches | Pearson r | Median abs. error (ft) | P95 abs. error (ft) |
+| --- | --- | --- | --- | --- | --- |
+| 40 ft | pfx_x | 709,206 | 0.999984 | 0.3402 | 0.6579 |
+| 40 ft | pfx_z | 709,206 | 0.999799 | 0.3424 | 0.7164 |
+| 50 ft | pfx_x | 709,206 | 0.999993 | 0.1079 | 0.2086 |
+| 50 ft | pfx_z | 709,206 | 0.999968 | 0.1104 | 0.2301 |
+| 54 ft | pfx_x | 709,206 | 0.999993 | 0.0038 | 0.0096 |
+| 54 ft | pfx_z | 709,206 | 0.999985 | 0.0034 | 0.0093 |
+| 60.5 ft − extension | pfx_x | 709,206 | 0.999865 | 0.0067 | 0.0323 |
+| 60.5 ft − extension | pfx_z | 709,206 | 0.999717 | 0.0071 | 0.0346 |
+| 60.5 ft − extension | pfx_x | 709,112 | 0.999865 | 0.0067 | 0.0324 |
+| 60.5 ft − extension | pfx_z | 709,112 | 0.999716 | 0.0071 | 0.0347 |
+
+## 2. Reliability of pitcher mean induced break
+
+| Filter and convention | N per half | n pitchers | n pitches used | Pearson r | Spearman–Brown |
+| --- | --- | --- | --- | --- | --- |
+| FF valid pfx_z, hands pooled, thrown-order odd/even | 25 | 597 | 29,850 | 0.989557 | 0.994751 |
+| FF valid pfx_z, hands pooled, thrown-order odd/even | 50 | 499 | 49,900 | 0.994626 | 0.997306 |
+| FF valid pfx_z, hands pooled, thrown-order odd/even | 150 | 273 | 81,900 | 0.998320 | 0.999159 |
+| FF valid pfx_x, hands pooled, thrown-order odd/even | 25 | 597 | 29,850 | 0.998194 | 0.999096 |
+| FF valid pfx_x, hands pooled, thrown-order odd/even | 50 | 499 | 49,900 | 0.999127 | 0.999563 |
+| FF valid pfx_x, hands pooled, thrown-order odd/even | 150 | 273 | 81,900 | 0.999739 | 0.999870 |
+| SL+ST valid pfx_z, hands pooled, thrown-order odd/even | 25 | 566 | 28,300 | 0.979227 | 0.989505 |
+| SL+ST valid pfx_z, hands pooled, thrown-order odd/even | 50 | 439 | 43,900 | 0.988906 | 0.994422 |
+| SL+ST valid pfx_z, hands pooled, thrown-order odd/even | 150 | 200 | 60,000 | 0.996187 | 0.998090 |
+| SL+ST valid pfx_x, hands pooled, thrown-order odd/even | 25 | 566 | 28,300 | 0.995369 | 0.997679 |
+| SL+ST valid pfx_x, hands pooled, thrown-order odd/even | 50 | 439 | 43,900 | 0.997692 | 0.998845 |
+| SL+ST valid pfx_x, hands pooled, thrown-order odd/even | 150 | 200 | 60,000 | 0.999197 | 0.999598 |
+
+## 3. Four-seam ride and whiffs per swing
+
+| Filter | n pitchers | n FF | n tracked FF | n swings | n whiffs | Pearson r | Velocity-partial r |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Default cohort with jointly tracked FF ride/speed and at least one FF swing | 523 | 213,652 | 213,651 | 104,578 | 22,748 | 0.002351 | -0.011273 |
+
+## 4. Essay timing and movement checks
+Historical linear fraction (all non-null extension, n=709,248 pitches): mean 57.460369%.
+Historical linear movement term (absolute x, complete old inputs, n=709,112 pitches): mean 0.452919 in, median 0.445922 in.
+Historical linear movement term (absolute z, complete old inputs, n=709,112 pitches): mean 0.446191 in, median 0.421360 in.
+Historical linear movement term (Euclidean x/z, complete old inputs, n=709,112 pitches): mean 0.700045 in, median 0.775348 in.
+FF non-null pfx_z, n=226,128 pitches: mean 1.318409 ft / 15.820909 in; median 1.350000 ft / 16.200000 in.
+Mean per-pitch old/new movement-term correction, 50-ft fit clock and recorded extension, n=709,245 pitches: 6.204221x.
+50-ft fit clock, absolute difference in type mean late share: CU vs FF 0.066874 pp (n=47,390 CU, 226,128 FF valid pitches).
+Fit starts at 50 ft, plate y=1.416667 ft, pitchers with 300+ valid timing pitches: n=572 pitchers, 673,800 pitches, pitcher late-share means 70.290 [70.267, 70.319]%, min–max 70.128779–70.424123%.
+Release from extension, plate y=0.000000 ft, pitchers with 300+ valid timing pitches: n=572 pitchers, 673,709 pitches, pitcher late-share means 68.322 [68.068, 68.570]%, min–max 66.783364–69.310630%.
+
+| Clock start | Plate y (ft) | Type with valid timing for clock | n timing pitches | Before mean % | Late mean % | Late SD (pp) | Late median [Q1, Q3] % | Mean unit+timing correction × | Mean mph | n mph |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fit starts at 50 ft | 1.416667 | All | 709,340 | 29.706910 | 70.293090 | 0.114253 | 70.290 [70.218, 70.365] | 89.370025 | 90.200000 | 709,340 |
+| Fit starts at 50 ft | 1.416667 | CU | 47,390 | 29.633839 | 70.366161 | 0.129627 | 70.362 [70.278, 70.450] | 79.626590 | 79.900000 | 47,390 |
+| Fit starts at 50 ft | 1.416667 | ST | 54,426 | 29.640561 | 70.359439 | 0.112450 | 70.358 [70.286, 70.432] | 82.544104 | 82.700000 | 54,426 |
+| Fit starts at 50 ft | 1.416667 | FF | 226,128 | 29.700713 | 70.299287 | 0.102939 | 70.299 [70.234, 70.366] | 94.497292 | 94.500000 | 226,128 |
+| Fit starts at 50 ft | 1.416667 | SI | 110,059 | 29.707835 | 70.292165 | 0.100093 | 70.289 [70.228, 70.355] | 93.794878 | 94.000000 | 110,059 |
+| Fit starts at 50 ft | 1.416667 | FC | 53,606 | 29.780017 | 70.219983 | 0.097004 | 70.217 [70.156, 70.281] | 89.681153 | 89.600000 | 53,606 |
+| Release from extension | 0.000000 | All | 709,245 | 31.679283 | 68.320717 | 0.418006 | 68.328 [68.058, 68.594] | 89.370147 | 90.200000 | 709,245 |
+| Release from extension | 0.000000 | CU | 47,384 | 31.657775 | 68.342225 | 0.413322 | 68.349 [68.064, 68.628] | 79.626401 | 79.900000 | 47,384 |
+| Release from extension | 0.000000 | ST | 54,419 | 31.692683 | 68.307317 | 0.411176 | 68.328 [68.042, 68.584] | 82.544012 | 82.700000 | 54,419 |
+| Release from extension | 0.000000 | FF | 226,100 | 31.603922 | 68.396078 | 0.398940 | 68.396 [68.133, 68.658] | 94.497465 | 94.500000 | 226,100 |
+| Release from extension | 0.000000 | SI | 110,048 | 31.708283 | 68.291717 | 0.413232 | 68.307 [68.030, 68.564] | 93.794786 | 94.000000 | 110,048 |
+| Release from extension | 0.000000 | FC | 53,599 | 31.812859 | 68.187141 | 0.369006 | 68.191 [67.948, 68.436] | 89.680862 | 89.600000 | 53,599 |
+| Release from extension | 1.416667 | All | 709,245 | 33.494726 | 66.505274 | 0.424618 | 66.513 [66.238, 66.783] | 89.370147 | 90.200000 | 709,245 |
+| Release from extension | 1.416667 | CU | 47,384 | 33.475380 | 66.524620 | 0.419528 | 66.531 [66.242, 66.815] | 79.626401 | 79.900000 | 47,384 |
+| Release from extension | 1.416667 | ST | 54,419 | 33.510704 | 66.489296 | 0.417627 | 66.511 [66.219, 66.770] | 82.544012 | 82.700000 | 54,419 |
+| Release from extension | 1.416667 | FF | 226,100 | 33.418164 | 66.581836 | 0.405444 | 66.581 [66.314, 66.847] | 94.497465 | 94.500000 | 226,100 |
+| Release from extension | 1.416667 | SI | 110,048 | 33.524238 | 66.475762 | 0.419948 | 66.491 [66.210, 66.752] | 93.794786 | 94.000000 | 110,048 |
+| Release from extension | 1.416667 | FC | 53,599 | 33.628293 | 66.371707 | 0.374656 | 66.376 [66.128, 66.625] | 89.680862 | 89.600000 | 53,599 |
+
+Release scatter sensitivity (pitchers with 300+ complete release positions, all types, n=572 pitchers and 673,800 pitches): median pitcher mean radial deviation from own release centroid = 2.527677 in, median pitcher vertical SD = 1.553171 in, median pitcher horizontal SD = 2.251015 in.
+## 5. Tunnel score, release height and historical tag changes
+
+| Method, league arms with 10+ pairs | Value | n pitchers | n pairs | Min | Median [Q1, Q3] | Max |
+| --- | --- | --- | --- | --- | --- | --- |
+| Current | pair_count | 785 | 256,999 | 10.0000 | 231.000 [84.000, 439.000] | 1469.0000 |
+| Current | tunnel | 785 | 256,999 | 0.5823 | 0.919 [0.866, 0.968] | 3.2157 |
+| Current | plate | 785 | 256,999 | 1.2080 | 1.697 [1.613, 1.800] | 3.1497 |
+| Current | raw | 785 | 256,999 | 0.7266 | 1.869 [1.763, 1.971] | 2.5848 |
+| Current | weighted | 785 | 256,999 | 1.3517 | 1.867 [1.801, 1.948] | 2.3720 |
+| Current | pct | 785 | 256,999 | 0.1274 | 50.064 [25.096, 75.032] | 100.0000 |
+| Historical | pair_count | 785 | 257,014 | 10.0000 | 231.000 [84.000, 439.000] | 1469.0000 |
+| Historical | tunnel | 785 | 257,014 | 0.0918 | 0.223 [0.179, 0.287] | 1.4401 |
+| Historical | plate | 785 | 257,014 | 1.2080 | 1.697 [1.613, 1.801] | 3.1497 |
+| Historical | raw | 785 | 257,014 | 2.4680 | 9.859 [7.865, 12.107] | 22.1097 |
+| Historical | weighted | 785 | 257,014 | 3.0514 | 9.960 [8.650, 11.436] | 21.0671 |
+| Historical | pct | 785 | 257,014 | 0.1274 | 50.064 [25.096, 75.032] | 100.0000 |
+
+Current pairing across all pitchers: n=257,092 cross-family adjacent pairs, 806 pitchers before the 10-pair gate.
+
+| Filter and convention | N per half | n pitchers | n pairs used | Pearson r | Spearman–Brown |
+| --- | --- | --- | --- | --- | --- |
+| Current ratio of means, eligible cross-family pairs, thrown-order odd/even | 25 | 673 | 33,650 | 0.650129 | 0.787974 |
+| Mean of pair ratios, same current eligible pairs, thrown-order odd/even | 25 | 673 | 33,650 | 0.277657 | 0.434635 |
+| Current ratio of means, eligible cross-family pairs, thrown-order odd/even | 50 | 563 | 56,300 | 0.734169 | 0.846710 |
+| Mean of pair ratios, same current eligible pairs, thrown-order odd/even | 50 | 563 | 56,300 | 0.402255 | 0.573726 |
+| Current ratio of means, eligible cross-family pairs, thrown-order odd/even | 150 | 306 | 91,800 | 0.874820 | 0.933231 |
+| Mean of pair ratios, same current eligible pairs, thrown-order odd/even | 150 | 306 | 91,800 | 0.582393 | 0.736092 |
+
+
+| Method | Filter | Value vs release z | n pitchers | n pairs | n height pitches | Pearson r |
+| --- | --- | --- | --- | --- | --- | --- |
+| Current | all qualifying pitchers, score vs all-pitch release height | raw | 785 | 256,999 | 702,815 | 0.100281 |
+| Current | all qualifying pitchers, score vs all-pitch release height | weighted | 785 | 256,999 | 702,815 | 0.098096 |
+| Current | all qualifying pitchers, score vs all-pitch release height | pct | 785 | 256,999 | 702,815 | 0.099169 |
+| Current | default cohort, score vs all-pitch release height | raw | 540 | 240,278 | 654,951 | 0.111082 |
+| Current | default cohort, score vs all-pitch release height | weighted | 540 | 240,278 | 654,951 | 0.107748 |
+| Current | default cohort, score vs all-pitch release height | pct | 540 | 240,278 | 654,951 | 0.107780 |
+| Current | all matched pitches, pitch-level pooled | tunnel z | 873 | — | 709,281 | 0.381896 |
+| Current | all matched pitches, pitcher means of matched pitches | tunnel z | 873 | — | 709,281 | 0.640307 |
+| Current | default cohort, pitch-level pooled | tunnel z | 544 | — | 658,002 | 0.375612 |
+| Current | default cohort, pitcher means of matched pitches | tunnel z | 544 | — | 658,002 | 0.857881 |
+| Historical | all qualifying pitchers, score vs all-pitch release height | raw | 785 | 257,014 | 702,815 | 0.062554 |
+| Historical | all qualifying pitchers, score vs all-pitch release height | weighted | 785 | 257,014 | 702,815 | 0.029370 |
+| Historical | all qualifying pitchers, score vs all-pitch release height | pct | 785 | 257,014 | 702,815 | 0.024803 |
+| Historical | default cohort, score vs all-pitch release height | raw | 540 | 240,286 | 654,951 | 0.025686 |
+| Historical | default cohort, score vs all-pitch release height | weighted | 540 | 240,286 | 654,951 | 0.021149 |
+| Historical | default cohort, score vs all-pitch release height | pct | 540 | 240,286 | 654,951 | 0.014304 |
+| Historical | all matched pitches, pitch-level pooled | tunnel z | 873 | — | 709,112 | 0.997798 |
+| Historical | all matched pitches, pitcher means of matched pitches | tunnel z | 873 | — | 709,112 | 0.999655 |
+| Historical | default cohort, pitch-level pooled | tunnel z | 544 | — | 657,829 | 0.997759 |
+| Historical | default cohort, pitcher means of matched pitches | tunnel z | 544 | — | 657,829 | 0.999726 |
+
+
+| Filter, also 75+ local completed BF and both league scores | n pitchers | n BF | Kept tag | Lost | Gained | Changed | Rank Spearman |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Geometry/aggregation fix only, default cohort | 535 | 168,408 | 58 | 102 | 106 | 38.879% | 0.174775 |
+| Geometry/aggregation fix only, 150+ pairs under both versions | 492 | 164,135 | 49 | 94 | 95 | 38.415% | 0.188246 |
+| Geometry/aggregation fix only, all qualifying pitchers | 570 | 173,055 | 63 | 110 | 111 | 38.772% | 0.174936 |
+| Current including adjacency fix, default cohort | 535 | 168,408 | 58 | 102 | 106 | 38.879% | 0.174351 |
+| Current including adjacency fix, 150+ pairs under both versions | 492 | 164,135 | 49 | 94 | 95 | 38.415% | 0.187857 |
+| Current including adjacency fix, all qualifying pitchers | 570 | 173,055 | 63 | 110 | 111 | 38.772% | 0.174549 |
+
+## 6. Spin efficiency and slider share
+
+| Spin method, 10+ valid pitches/type | Pitcher filter | Spin measure | n pitchers | n valid spin pitches used | SL+ST n / total pitches | Pearson r | Spearman rho |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Current physics fallback | default cohort | weighted | 544 | 654,982 | 143,132/660,351 | -0.504695 | -0.500027 |
+| Current physics fallback | default cohort | pct | 544 | 654,982 | 143,132/660,351 | -0.103065 | -0.110772 |
+| Current physics fallback | All arms with eligible spin groups | weighted | 832 | 703,792 | 156,254/711,093 | -0.578035 | -0.558329 |
+| Current physics fallback | All arms with eligible spin groups | pct | 832 | 703,792 | 156,254/711,093 | -0.032804 | -0.044591 |
+| Historical clipped | default cohort | weighted | 544 | 654,849 | 143,132/660,351 | -0.393639 | -0.319034 |
+| Historical clipped | default cohort | pct | 544 | 654,849 | 143,132/660,351 | -0.330527 | -0.319034 |
+| Historical clipped | All arms with eligible spin groups | weighted | 832 | 703,659 | 156,254/711,093 | -0.338244 | -0.275812 |
+| Historical clipped | All arms with eligible spin groups | pct | 832 | 703,659 | 156,254/711,093 | -0.283256 | -0.275812 |
+

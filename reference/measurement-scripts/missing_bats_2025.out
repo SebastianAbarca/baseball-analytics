@@ -1,0 +1,205 @@
+﻿statcast_2025.parquet, n=711,897 regular-season pitch rows.
+
+## 1. Description values
+
+| Description | Filter | n rows | Swing | Whiff | CSW |
+| --- | --- | --- | --- | --- | --- |
+| automatic_ball | All local pitch rows | 2,342 | — | — | — |
+| automatic_strike | All local pitch rows | 96 | — | — | — |
+| ball | All local pitch rows | 237,986 | — | — | — |
+| blocked_ball | All local pitch rows | 15,122 | — | — | — |
+| bunt_foul_tip | All local pitch rows | 33 | Yes | Yes | Yes |
+| called_strike | All local pitch rows | 115,487 | — | — | Yes |
+| foul | All local pitch rows | 127,268 | Yes | — | — |
+| foul_bunt | All local pitch rows | 1,245 | Yes | — | — |
+| foul_pitchout | All local pitch rows | 0 | — | — | — |
+| foul_tip | All local pitch rows | 7,297 | Yes | Yes | Yes |
+| hit_by_pitch | All local pitch rows | 1,927 | — | — | — |
+| hit_into_play | All local pitch rows | 124,809 | Yes | — | — |
+| hit_into_play_no_out | All local pitch rows | 0 | Yes | — | — |
+| hit_into_play_score | All local pitch rows | 0 | Yes | — | — |
+| intent_ball | All local pitch rows | 0 | — | — | — |
+| missed_bunt | All local pitch rows | 208 | Yes | Yes | Yes |
+| pitchout | All local pitch rows | 54 | — | — | — |
+| swinging_pitchout | All local pitch rows | 0 | — | — | — |
+| swinging_strike | All local pitch rows | 74,033 | Yes | Yes | Yes |
+| swinging_strike_blocked | All local pitch rows | 3,990 | Yes | Yes | Yes |
+| (null) | All local pitch rows | 0 | — | — | — |
+
+| Pitch type | Filter | Description | n rows |
+| --- | --- | --- | --- |
+| PO | All local PO pitch rows | pitchout | 54 |
+
+| Description | Filter | n rows | n missing pitch type | n missing release speed | n terminal events |
+| --- | --- | --- | --- | --- | --- |
+| automatic_ball | All local rows for description | 2,342 | 2,342 | 2,282 | 584 |
+| automatic_strike | All local rows for description | 96 | 96 | 94 | 22 |
+| hit_by_pitch | All local rows for description | 1,927 | 0 | 0 | 1,927 |
+| pitchout | All local rows for description | 54 | 0 | 0 | 2 |
+
+## 2. Rates and splits
+
+All local regular-season pitch rows, n=873 pitchers and 711,897 pitch rows.
+
+| Rate | Filter and population | Numerator n | Denominator n | Rate |
+| --- | --- | --- | --- | --- |
+| Whiff per swing | All local regular-season pitch rows | 85,561 | 338,883 | 25.2479% |
+| Swinging strikes per pitch | All local regular-season pitch rows | 85,561 | 711,897 | 12.0187% |
+| CSW per pitch | All local regular-season pitch rows | 201,048 | 711,897 | 28.2412% |
+| Swings per pitch | All local regular-season pitch rows | 338,883 | 711,897 | 47.6028% |
+| Called strikes per pitch | All local regular-season pitch rows | 115,487 | 711,897 | 16.2224% |
+
+Local rows excluding automatic balls/strikes, n=873 pitchers and 709,459 pitch rows.
+
+| Rate | Filter and population | Numerator n | Denominator n | Rate |
+| --- | --- | --- | --- | --- |
+| Whiff per swing | Local rows excluding automatic balls/strikes | 85,561 | 338,883 | 25.2479% |
+| Swinging strikes per pitch | Local rows excluding automatic balls/strikes | 85,561 | 709,459 | 12.0600% |
+| CSW per pitch | Local rows excluding automatic balls/strikes | 201,048 | 709,459 | 28.3382% |
+| Swings per pitch | Local rows excluding automatic balls/strikes | 338,883 | 709,459 | 47.7664% |
+| Called strikes per pitch | Local rows excluding automatic balls/strikes | 115,487 | 709,459 | 16.2782% |
+
+Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers and 660,351 pitch rows.
+
+| Rate | Filter and population | Numerator n | Denominator n | Rate |
+| --- | --- | --- | --- | --- |
+| Whiff per swing | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 79,669 | 314,985 | 25.2930% |
+| Swinging strikes per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 79,669 | 660,351 | 12.0646% |
+| CSW per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 186,987 | 660,351 | 28.3163% |
+| Swings per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 314,985 | 660,351 | 47.6996% |
+| Called strikes per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 107,318 | 660,351 | 16.2517% |
+
+| Rate | Filter (one weight per pitcher) | n pitchers | n denominator | Min | P10 | Q1 | Median | Q3 | P90 | Max | Mean | SD (pp) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Whiff per swing | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 544 | 314,985 | 15.4762% | 19.6635% | 22.1394% | 25.1314% | 28.6326% | 31.4475% | 46.4706% | 25.5509% | 4.8851 |
+| Swinging strikes per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 544 | 660,351 | 6.6667% | 8.9986% | 10.2897% | 11.9046% | 13.6978% | 15.5393% | 22.3242% | 12.1471% | 2.5815 |
+| CSW per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 544 | 660,351 | 20.1354% | 25.0413% | 26.6832% | 28.2304% | 29.8544% | 31.7733% | 37.0744% | 28.3316% | 2.5648 |
+
+| Metric and population (each player has N+ units per half) | Split design | N/half | n pitchers | n units used | Pearson r | Spearman–Brown | k (same unit) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Whiff/swing, Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | Thrown-order odd/even, first N each | 25 | 544 | 27,200 swings | 0.192721 | 0.323161 | 104.721 |
+| Whiff/swing, Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | Thrown-order odd/even, first N each | 50 | 544 | 54,400 swings | 0.315562 | 0.479737 | 108.448 |
+| Whiff/swing, Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | Thrown-order odd/even, first N each | 150 | 404 | 121,200 swings | 0.609530 | 0.757401 | 96.091 |
+| SwStr/pitch, Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | Thrown-order odd/even, first N each | 25 | 544 | 27,200 pitch rows | 0.085756 | 0.157965 | 266.525 |
+| SwStr/pitch, Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | Thrown-order odd/even, first N each | 50 | 544 | 54,400 pitch rows | 0.198120 | 0.330718 | 202.373 |
+| SwStr/pitch, Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | Thrown-order odd/even, first N each | 150 | 544 | 163,200 pitch rows | 0.427903 | 0.599345 | 200.547 |
+| CSW/pitch, Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | Thrown-order odd/even, first N each | 25 | 544 | 27,200 pitch rows | -0.051080 | -0.107659 | — |
+| CSW/pitch, Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | Thrown-order odd/even, first N each | 50 | 544 | 54,400 pitch rows | -0.036817 | -0.076448 | — |
+| CSW/pitch, Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | Thrown-order odd/even, first N each | 150 | 544 | 163,200 pitch rows | 0.136485 | 0.240188 | 949.021 |
+| Whiff/swing, League (no full-season floor) | Thrown-order odd/even, first N each | 25 | 718 | 35,900 swings | 0.206826 | 0.342760 | 95.875 |
+| Whiff/swing, League (no full-season floor) | Thrown-order odd/even, first N each | 50 | 626 | 62,600 swings | 0.331371 | 0.497790 | 100.888 |
+| Whiff/swing, League (no full-season floor) | Thrown-order odd/even, first N each | 150 | 413 | 123,900 swings | 0.608691 | 0.756753 | 96.430 |
+| SwStr/pitch, League (no full-season floor) | Thrown-order odd/even, first N each | 25 | 782 | 39,100 pitch rows | 0.112714 | 0.202592 | 196.801 |
+| SwStr/pitch, League (no full-season floor) | Thrown-order odd/even, first N each | 50 | 726 | 72,600 pitch rows | 0.233624 | 0.378760 | 164.019 |
+| SwStr/pitch, League (no full-season floor) | Thrown-order odd/even, first N each | 150 | 572 | 171,600 pitch rows | 0.436516 | 0.607742 | 193.630 |
+| CSW/pitch, League (no full-season floor) | Thrown-order odd/even, first N each | 25 | 782 | 39,100 pitch rows | -0.022134 | -0.045270 | — |
+| CSW/pitch, League (no full-season floor) | Thrown-order odd/even, first N each | 50 | 726 | 72,600 pitch rows | -0.011803 | -0.023887 | — |
+| CSW/pitch, League (no full-season floor) | Thrown-order odd/even, first N each | 150 | 572 | 171,600 pitch rows | 0.140064 | 0.245713 | 920.939 |
+
+## 3. Relationship and rankings
+
+| Comparison | Filter and n | Pearson r | Spearman rho |
+| --- | --- | --- | --- |
+| Whiff per swing vs SwStr per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 0.942102 | 0.942256 |
+| Swing rate vs SwStr per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 0.445806 | 0.448426 |
+| Swing rate vs whiff per swing | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 0.127106 | 0.156151 |
+| Called strike rate vs SwStr per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | -0.413144 | -0.420867 |
+| CSW vs SwStr per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 0.669574 | 0.617752 |
+| CSW vs called strike rate | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 0.399762 | 0.386834 |
+| Strikeouts per completed PA vs whiff per swing | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings, 169,589 completed PA | 0.804699 | 0.779555 |
+| Strikeouts per completed PA vs SwStr per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings, 169,589 completed PA | 0.782688 | 0.746992 |
+| Strikeouts per completed PA vs CSW per pitch | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings, 169,589 completed PA | 0.786388 | 0.758611 |
+
+Whiff component share of SwStr variance via covariance with SwStr: 84.6136% (Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings).
+
+Swing component share of SwStr variance via covariance with SwStr: 14.2587% (Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings).
+
+Interaction share of SwStr variance via covariance with SwStr: 1.1277% (Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings).
+
+Holding swing rate at the unweighted pitcher mean 47.4625%, absolute difference from observed SwStr averages 0.6696 pp and ranges from -3.1726 to +3.4387 pp (Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings).
+
+Regression of SwStr on whiff per swing alone gives R²=0.887556, leaving 11.2444% outside the linear relationship (Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings).
+
+| Absolute shift in rank (average ranks for ties) | Filter and n | n pitchers |
+| --- | --- | --- |
+| 0 | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 7 |
+| >0–<10 | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 108 |
+| 10–<25 | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 124 |
+| 25–<50 | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 138 |
+| 50–<100 | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 133 |
+| 100+ | Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings | 34 |
+
+Absolute shift mean 39.45, median 30.00, max 235 ranks. Top-decile lists (ceil n/10, include ties at the cutoff) overlap at 44 pitchers out of 55 per-swing and 55 per-pitch leaders (Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 660,351 pitches, 314,985 swings).
+
+| Pitcher MLBAM and extreme | Filter | n pitches | n swings | n whiffs | Whiff/swing | Swing rate | SwStr/pitch | Rank per swing → per pitch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 668820 (most up) | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 529 | 294 | 61 | 20.7483% | 55.5766% | 11.5312% | 457 → 308 |
+| 663542 (most down) | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 326 | 119 | 32 | 26.8908% | 36.5031% | 9.8160% | 208 → 443 |
+
+## 5. Velocity and other predictors
+
+| Predictors of all-pitch SwStr | Filter, unweighted pitchers in default cohort | n pitchers | n predictor pitches | n outcome pitches | Base Pearson r | Base R² | Full R² | ΔR² | Partial r (one addition) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| release_speed | FF/SI/FT speed (velocity.md definition) | 544 | 317,244 | 660,351 | 0.397995 | 0.158400 | 0.158400 | 0.000000 | — |
+| release_speed | FF-only speed (at least one tracked FF) | 524 | 213,653 | 640,391 | 0.394704 | 0.155792 | 0.155792 | 0.000000 | — |
+| release_speed | FF-only speed (150+ tracked FF) | 413 | 204,598 | 550,480 | 0.432695 | 0.187225 | 0.187225 | 0.000000 | — |
+| release_speed | FF common tracked sample | 524 | 213,044 | 640,391 | 0.394901 | 0.155947 | 0.155947 | 0.000000 | — |
+| release_speed, release_spin_rate | FF common tracked sample | 524 | 213,044 | 640,391 | 0.394901 | 0.155947 | 0.216255 | 0.060309 | 0.267304 |
+| release_speed, release_extension | FF common tracked sample | 524 | 213,044 | 640,391 | 0.394901 | 0.155947 | 0.180677 | 0.024730 | 0.171170 |
+| release_speed, pfx_z | FF common tracked sample | 524 | 213,044 | 640,391 | 0.394901 | 0.155947 | 0.201364 | 0.045417 | 0.231967 |
+| release_speed, abs_pfx_x | FF common tracked sample | 524 | 213,044 | 640,391 | 0.394901 | 0.155947 | 0.155947 | 0.000000 | -0.000096 |
+| release_speed, release_spin_rate, release_extension, pfx_z, abs_pfx_x | FF common tracked sample | 524 | 213,044 | 640,391 | 0.394901 | 0.155947 | 0.276554 | 0.120607 | — |
+| release_speed, release_extension | FF/SI/FT common radar/effective/extension sample | 544 | 317,140 | 660,351 | 0.397990 | 0.158396 | 0.178404 | 0.020008 | 0.154187 |
+| effective_speed, release_extension | FF/SI/FT common radar/effective/extension sample | 544 | 317,140 | 660,351 | 0.410657 | 0.168639 | 0.169417 | 0.000778 | 0.030582 |
+
+Slope +0.428577 pp/mph, intercept -0.282833 (rate fraction). Mean speed 83.4871–101.1939 mph implies 7.5887 pp end to end. Residual vs raw SwStr Pearson 0.917387, Spearman 0.900490. Unexplained variance 84.1600%. FF/SI/FT speed (velocity.md definition), Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=544 pitchers, 317,244 speed pitches and 660,351 outcome pitches.
+
+FF vertical break vs FF whiff per swing: raw r=0.002351, partial r=-0.011273 controlling for mean FF speed. Default (300+ pitches, 150+ speed-tracked FF/SI/FT), n=523 pitchers with jointly tracked FF speed/ride and at least one FF swing, 213,652 FF, 213,651 jointly tracked FF, 104,578 FF swings.
+
+## 6. Local essay checks
+
+| Local sample | n pitcher × type rows | n swings | n tips | Rows affected | Pooled drop (pp) | Median row drop (pp) | Min–max row drop (pp) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| All typed groups with a swing | 3,774 | 338,788 | 7,295 | 2,045 | 2.1533 | 0.9456 | 0.0000–100.0000 |
+| Typed groups with 100+ swings | 1,150 | 254,322 | 5,723 | 1,084 | 2.2503 | 1.8904 | 0.0000–8.4848 |
+
+All local canonical swings, n=338,883: with foul tips 25.2479%, with foul tips as contact 23.0947% (7,297 foul tips).
+
+| Replay definition | Filter | n pitchers | n typed pitches | Ungated n (%) | Floor-only n (%) | Floor and BF evidence n (%) |
+| --- | --- | --- | --- | --- | --- | --- |
+| historical | Pitch-mix profiles with 150+ typed pitches and a type with 50+ | 679 | 696,974 | 645 (94.9926%) | 169 (24.8895%) | 147 (21.6495%) |
+| historical | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 544 | 657,952 | 538 (98.8971%) | 138 (25.3676%) | 138 (25.3676%) |
+| current | Pitch-mix profiles with 150+ typed pitches and a type with 50+ | 679 | 696,974 | 645 (94.9926%) | 173 (25.4786%) | 151 (22.2386%) |
+| current | Default (300+ pitches, 150+ speed-tracked FF/SI/FT) | 544 | 657,952 | 538 (98.8971%) | 142 (26.1029%) | 142 (26.1029%) |
+
+Chris Bassitt (historical selection, n=1 2025 pitch-mix profile): CU, n=458 of 2,829 typed pitches (16.1895%), 208 swings, 14.1921% whiffs/pitch, floor + BF fails (737 local BF).
+
+Chris Bassitt (current selection, n=1 2025 pitch-mix profile): CU, n=458 of 2,829 typed pitches (16.1895%), 208 swings, 14.1921% whiffs/pitch, floor + BF fails (737 local BF).
+
+The floor + BF replays disagree on 4 pitcher × selected-type tags, n=679 eligible 2025 pitch-mix profiles.
+
+| Pitch type | Filter | n pitcher × type rows | n pitches | Historical median | Historical P80 | Canonical P80 | Configured floor |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CH | 2025 pitch-mix profiles, 100+ of type | 226 | 63,038 | 14.8733% | 20.0000% | 20.0000% | 19.7000% |
+| CS | 2025 pitch-mix profiles, 100+ of type | 2 | 226 | 10.6046% | 11.6100% | 11.6100% | 19.6000% |
+| CU | 2025 pitch-mix profiles, 100+ of type | 154 | 40,795 | 12.2575% | 15.8880% | 15.8880% | 16.2000% |
+| FO | 2025 pitch-mix profiles, 100+ of type | 2 | 735 | 19.3780% | 21.3640% | 21.3640% | 19.6000% |
+| FS | 2025 pitch-mix profiles, 100+ of type | 75 | 20,592 | 17.8082% | 22.5940% | 22.8040% | 22.8000% |
+| KC | 2025 pitch-mix profiles, 100+ of type | 34 | 11,931 | 13.8426% | 19.5340% | 19.5340% | 18.3000% |
+| SL | 2025 pitch-mix profiles, 100+ of type | 299 | 90,920 | 15.6923% | 20.2720% | 20.3480% | 20.7000% |
+| ST | 2025 pitch-mix profiles, 100+ of type | 172 | 47,442 | 13.7806% | 18.1180% | 18.1700% | 18.6000% |
+| SV | 2025 pitch-mix profiles, 100+ of type | 10 | 3,062 | 13.9499% | 15.2380% | 15.3900% | 19.6000% |
+| Pooled non-fastballs | 2025 pitch-mix profiles, 100+ of type | 974 | 278,741 | 14.5403% | 19.3240% | 19.4120% | 19.6000% |
+
+## 7. Swing frontier
+
+| Population | Bat speed / contact group | n batters | n swings | n tracked BBE with xwOBA / n tracked BBE | n wOBA PA | n terminal PA | xwOBA/BBE (mean batter) | xwOBA/PA (pooled) | K% (terminal) | xwOBA/BBE (pooled) | xwOBA/PA (mean batter) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 150+ canonical swings, 50+ BBE, tracked speed | Low / Low | 74 | 36,491 | 12,275 / 12,373 | 18,850 | 19,063 | 0.348196 | 0.296984 | 26.1554% | 0.363557 | 0.284792 |
+| 150+ canonical swings, 50+ BBE, tracked speed | Low / High | 164 | 108,185 | 43,673 / 43,965 | 59,535 | 60,229 | 0.326111 | 0.309212 | 17.2508% | 0.332466 | 0.300782 |
+| 150+ canonical swings, 50+ BBE, tracked speed | High / Low | 164 | 120,540 | 39,875 / 39,941 | 62,606 | 63,191 | 0.398217 | 0.327316 | 26.4341% | 0.408254 | 0.315890 |
+| 150+ canonical swings, 50+ BBE, tracked speed | High / High | 74 | 60,441 | 23,748 / 23,791 | 33,259 | 33,597 | 0.370530 | 0.334650 | 19.1059% | 0.377680 | 0.328471 |
+| Same plus 100+ wOBA PA; medians refit | Low / Low | 70 | 35,837 | 12,091 / 12,186 | 18,530 | 18,739 | 0.353312 | 0.298715 | 26.0099% | 0.365315 | 0.289594 |
+| Same plus 100+ wOBA PA; medians refit | Low / High | 159 | 107,319 | 43,351 / 43,638 | 59,075 | 59,760 | 0.326751 | 0.309448 | 17.2189% | 0.332624 | 0.301496 |
+| Same plus 100+ wOBA PA; medians refit | High / Low | 159 | 119,661 | 39,547 / 39,611 | 62,122 | 62,703 | 0.399801 | 0.327654 | 26.4469% | 0.408786 | 0.316810 |
+| Same plus 100+ wOBA PA; medians refit | High / High | 70 | 59,754 | 23,476 / 23,516 | 32,886 | 33,220 | 0.373182 | 0.335071 | 19.1150% | 0.378300 | 0.330243 |
