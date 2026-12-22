@@ -1,7 +1,7 @@
 ---
 type: index
 status: living
-updated: 2026-12-13
+updated: 2026-12-22
 tags:
   - vault/review-status
 ---
@@ -17,7 +17,7 @@ vault is of the content. `ready-for-human` means a machine editorial
 pass is finished and a person should now read the note. It is not an
 approval.
 
-**68 notes. 55 marked `ready-for-human`.**
+**68 notes. 56 marked `ready-for-human`.**
 Layered notes by confidence: hunch 1, measured 50.
 
 Not covered: the repo and code READMEs, the generated `TAGS.md` and
@@ -29,8 +29,8 @@ the dated reviews, which carry no frontmatter by design.
 | [docs/ARCHITECTURE.md](ARCHITECTURE.md) | architecture | — | — | 2026-12-05 | 454 |
 | [docs/DECISIONS.md](DECISIONS.md) | decisions | — | — | 2026-12-05 | 706 |
 | [docs/OPERATIONS.md](OPERATIONS.md) | runbook | — | — | 2026-12-05 | 338 |
-| [docs/REVIEW-STATUS.md](REVIEW-STATUS.md) | index | — | — | 2026-12-06 | 100 |
-| [docs/TODO.md](TODO.md) | todo | — | — | 2026-12-05 | 444 |
+| [docs/REVIEW-STATUS.md](REVIEW-STATUS.md) | index | — | — | 2026-12-13 | 100 |
+| [docs/TODO.md](TODO.md) | todo | — | — | 2026-12-05 | 457 |
 | [reference/README.md](../reference/README.md) | index | — | ready-for-human | 2026-12-05 | 264 |
 | [reference/knowledge/README.md](../reference/knowledge/README.md) | index | — | ready-for-human | 2026-12-05 | 115 |
 | [reference/knowledge/baserunning/README.md](../reference/knowledge/baserunning/README.md) | index | — | ready-for-human | 2026-11-17 | 62 |
@@ -39,7 +39,7 @@ the dated reviews, which carry no frontmatter by design.
 | [reference/knowledge/hitting/README.md](../reference/knowledge/hitting/README.md) | index | — | ready-for-human | 2026-12-05 | 89 |
 | [reference/knowledge/hitting/attack-angle.md](../reference/knowledge/hitting/attack-angle.md) | knowledge | measured | ready-for-human | 2026-12-05 | 130 |
 | [reference/knowledge/hitting/bat-speed.md](../reference/knowledge/hitting/bat-speed.md) | knowledge | measured | ready-for-human | 2026-12-13 | 217 |
-| [reference/knowledge/hitting/contact.md](../reference/knowledge/hitting/contact.md) | knowledge | measured | — | 2026-12-05 | 156 |
+| [reference/knowledge/hitting/contact.md](../reference/knowledge/hitting/contact.md) | knowledge | measured | ready-for-human | 2026-12-05 | 173 |
 | [reference/knowledge/hitting/damage.md](../reference/knowledge/hitting/damage.md) | knowledge | measured | ready-for-human | 2026-12-13 | 172 |
 | [reference/knowledge/hitting/swing-decisions.md](../reference/knowledge/hitting/swing-decisions.md) | knowledge | measured | ready-for-human | 2026-12-05 | 112 |
 | [reference/knowledge/hitting/swing-frontier.md](../reference/knowledge/hitting/swing-frontier.md) | knowledge | measured | — | 2026-12-05 | 252 |
