@@ -4,6 +4,9 @@ status: living
 updated: 2026-12-05
 tags:
   - project/architecture
+review: ready-for-human
+review_date: 2026-12-22
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Architecture
@@ -19,8 +22,9 @@ behind specific choices see [DECISIONS.md](DECISIONS.md).
 Raw pitch data is boiled down, once, into a 239 KB JSON **portrait** per
 team-season; the dashboard only ever reads portraits.
 
-That split is the whole design. Building a portrait touches ~1.2 GB of
-pitch-level Statcast. Serving one costs 200 MB of RAM and no raw data at all.
+That split is the whole design. Building a portrait loads a full season of
+pitch-level Statcast — 712k pitches in 2025, 1.23 GB resident per worker.
+Serving one costs 200 MB of RAM and no raw data at all.
 Everything below follows from keeping those two jobs apart.
 
 ---
@@ -36,8 +40,8 @@ silently poisons everything below.
 
 ```mermaid
 flowchart TD
-    A["pybaseball HTTP cache<br/>~/.pybaseball/cache<br/><i>not ours — 9,500 files</i>"]
-    B["raw Statcast<br/>data/raw/statcast_YYYY.parquet<br/>977 MB · 712k pitches per season"]
+    A["pybaseball HTTP cache<br/>~/.pybaseball/cache<br/><i>not ours — 5,577 files<br/>counted 2026-12-22</i>"]
+    B["raw Statcast<br/>data/raw/statcast_YYYY.parquet<br/>2025: 105 MB · 711,897 pitches"]
     C["season roots<br/>fg_batting · fg_pitching<br/>bwar · fielding_oaa · def_runs · il"]
     D["pooled history<br/>*_history_*.csv<br/><i>cross-season</i>"]
     E["prior slices<br/>*_prior_*.parquet"]
@@ -102,9 +106,12 @@ flowchart LR
     RAW --> once --> per --> OUT["30 portraits"]
 ```
 
-Measured on 2025: first team 16.3s, every team after 3.6–4.4s. The league-wide
-layer is memoised **in-process only**, so a fresh process pays for it again —
-which is why a full 12-season rebuild is ~18 minutes rather than 2.
+Measured on 2025: first team 16.3s, every team after 3.6–4.4s; the diagram's
+per-step times and counts come from the same build. (Today's Chadwick register
+loads 137,578 rows, counted 2026-12-22.) The league-wide layer is memoised
+**in-process only**, so a fresh process pays for it again — about 12s, the
+gap between the cold 16.3s and the warm 3.6–4.4s. A full 12-season rebuild
+with `--jobs 3` is ~18 minutes.
 
 The team-specific work is irreducible. The league-wide work is a function of
 that season's Statcast alone and, for a finished season, can never change.
@@ -195,12 +202,12 @@ included, and neither the frame nor the file is hashed
 (`team_portrait.py:3341-3350`, `:3383-3395`). Catcher pop time, blocking and
 pitcher tempo are read straight from their files (`team_portrait.py:3919-3922`),
 as are BRef WAR, fielding OAA, defensive runs and the Savant active-spin
-snapshot (`team_portrait.py:3324-3335`, `:3613-3616`). The projection prior and
-era history caches are preferred over the hashed database rows, and their bytes
-are not hashed (`team_portrait.py:1891-1899`, `:2052-2060`). The dashboard
-checks only the gate stamp and the schema (`dashboard/store.py:141`), never the
-build stamp, and a row without a build stamp is still served. These gaps are
-tracked in [TODO](TODO.md) § 1 and § 2.
+snapshot (`team_portrait.py:3324-3335`, `:3613-3616`, `:3711-3733`). The
+projection prior and era history caches are preferred over the hashed database
+rows, and their bytes are not hashed (`team_portrait.py:1891-1899`,
+`:2052-2060`). The dashboard checks only the gate stamp and the schema
+(`dashboard/store.py:141`), never the build stamp, and a row without a build
+stamp is still served. These gaps are tracked in [TODO](TODO.md) § 1 and § 2.
 
 **Per season, so a night of games re-ranks one season.** The fingerprint used
 to hash every pool file of every season, so topping up 2026 marked all 360
@@ -308,7 +315,7 @@ The ordering earns its keep when you read a roster. Three pitchers can all carry
 interesting case.
 
 **Population is the denominator.** `elite framer` means nothing without "among
-catchers with enough shadow-zone takes to measure". Nineteen populations exist
+catchers with enough shadow-zone takes to measure". Twenty populations exist
 so that a percentile can say which pool it came from.
 
 Tag definitions, gates and incidence counts live in
@@ -335,7 +342,7 @@ flowchart TD
     STORE["dcc.Store<br/><b>holds &quot;LAD|2025&quot;</b><br/>about 12 bytes"]
     LRU["store.py LRU<br/>8 portraits"]
     DB["Supabase · portraits table<br/>anon key, read-only"]
-    CBS["22 chart callbacks<br/>each resolves the key"]
+    CBS["15 callbacks<br/>each resolves the key"]
     FIG["figures"]
 
     U --> CB1 --> LRU
@@ -389,7 +396,7 @@ The two jobs want different machines, and the database sits between them.
 flowchart LR
     subgraph build["Build machine"]
         direction TB
-        RAW2["data/raw · 977 MB"]
+        RAW2["data/raw<br/>one Statcast parquet per season"]
         REF["refresh.py<br/>1.23 GB peak per worker"]
         PROC["data/processed · 171 MB"]
         PUB["publish.py<br/>service key"]

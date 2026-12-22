@@ -4,6 +4,9 @@ status: living
 updated: 2026-12-05
 tags:
   - project/operations
+review: ready-for-human
+review_date: 2026-12-22
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Operations
@@ -119,8 +122,8 @@ alone is 4.7s — which is memoised in-process and then free for the other 29.
 ## Memory
 
 Each worker holds a full season of Statcast: **1.23 GB** resident for 712k
-pitches. On a 17 GB machine `--jobs 3` sits at about 2.6 GB total with memory
-pressure around 33% free, which is comfortable. `--jobs 4` is tighter.
+pitches (2025). On a 17 GB machine `--jobs 3` sits at about 2.6 GB total with
+memory pressure around 33% free, which is comfortable. `--jobs 4` is tighter.
 
 Do not browse the dashboard while a rebuild runs. Doing so once took seasons
 from 220s to 1382s — a 6× slowdown from memory contention with the browser.
