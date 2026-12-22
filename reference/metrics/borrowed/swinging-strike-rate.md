@@ -81,8 +81,8 @@ at-bat and batter combinations.
 Both `<pitch> out pitch` and `whiffs above velo` use the `SwStr_pct`
 evidence gate. The pitcher profile supplies batters faced, and the gate
 opens at 75 batters faced, half the configured stabilization sample
-(`pitcher_traits.py:855–859`, `reliability.py:61`, `:108`, `:153`, `:231–232`,
-`:241–251`, `:256–277`). `bat-misser` uses the strikeout-rate percentile
+(`pitcher_traits.py:855–859`, `reliability.py:72`, `:119`, `:164`, `:242–243`,
+`:252–262`, `:267–288`). `bat-misser` uses the strikeout-rate percentile
 (`pitcher_traits.py:583–587`).
 
 ## The league rate pools pitches and the distribution weights pitchers equally

@@ -56,7 +56,7 @@ and clips the resulting fraction to `[0, 1]`. (`spin_efficiency.py:110–121`,
    pitcher rows of the same type in the input pool. The weight on the raw
    share is the valid pitch count for that type divided by 200, capped at
    full weight. The same count applies when Savant supplies the share.
-   (`spin_efficiency.py:380–395`, `ingest.py:1222–1245`, `reliability.py:84`.)
+   (`spin_efficiency.py:380–395`, `ingest.py:1222–1245`, `reliability.py:95`.)
 2. Rank those shrunken shares within pitch type. The code takes the ascending
    fractional rank with average ranks for ties and multiplies by 100.
    (`spin_efficiency.py:418–421`, `ingest.py:1252–1259`.)
@@ -82,7 +82,7 @@ and requires half of its configured 200-sample threshold. That means 100
 batters faced for the tag. The 10-valid-pitch type minimum admits rows to the
 pool, and 200 valid pitches per type gives full weight in shrinkage.
 (`pitcher_traits.py:377`, `:409–417`, `:813–817`, `:855–859`,
-`reliability.py:84`, `:105–108`, `:155`, `:241–277`.)
+`reliability.py:95`, `:116–119`, `:166`, `:252–288`.)
 
 ## Reliability
 

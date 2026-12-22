@@ -102,12 +102,12 @@ pool built from a frame that holds them could differ by a pitcher or two.
 ## Extension stabilizes before the pool's minimum pitch count
 
 Neither tag passes through the reliability gate. Both sit in `UNGATED_TAGS`
-(`reliability.py:177–181`) under the reason string
+(`reliability.py:188–192`) under the reason string
 `"release geometry; the mechanics pool requires 150 pitches"`
-(`reliability.py:168`). `build_pitcher_traits` still calls `filter_traits` on
+(`reliability.py:179`). `build_pitcher_traits` still calls `filter_traits` on
 them (`pitcher_traits.py:859`), but `tag_supported` returns `True` for any tag
-with no `TAG_EVIDENCE` entry (`reliability.py:264–270`), so the
-`RELIABILITY_FLOOR` of 0.5 (`reliability.py:108`) never applies. The pool's
+with no `TAG_EVIDENCE` entry (`reliability.py:275–281`), so the
+`RELIABILITY_FLOOR` of 0.5 (`reliability.py:119`) never applies. The pool's
 own 150-extension floor is the only sample requirement.
 
 **Measured** on `statcast_2025.parquet`, each pitcher's pitches alternated into

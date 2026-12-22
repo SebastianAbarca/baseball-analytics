@@ -201,9 +201,9 @@ Two consequences. The 150-pitch pool floor is not a reliability floor for the
 slot; it is far more than the angle needs. And the gate exemption is honest:
 all four tags are in `UNGATED_TAGS` with the reason
 *"release geometry; the mechanics pool requires 150 pitches"*
-(`reliability.py:168`, `:180-181`), so `filter_traits`
+(`reliability.py:179`, `:191-192`), so `filter_traits`
 (`pitcher_traits.py:859`) passes them, since a tag absent from `TAG_EVIDENCE`
-returns `True` (`reliability.py:264-270`).
+returns `True` (`reliability.py:275-281`).
 
 The reliability above is on fastballs; the tag averages every pitch type. The
 all-pitch angle was not split.

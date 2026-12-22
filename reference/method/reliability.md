@@ -139,7 +139,7 @@ explanation was half an explanation.
 `reliability.py` already uses stabilization points, and uses them well: each tag
 declares the metric its claim rests on, `STABILIZATION` supplies that metric's
 sample, and a tag fires only at or above `RELIABILITY_FLOOR` (0.5,
-`reliability.py:108`, `:271`) of it. One knob
+`reliability.py:119`, `:282`) of it. One knob
 instead of ninety cutoffs. The floor itself was calibrated against outcomes —
 20.4% of hitter tags once fired on fewer than 50 plate appearances, and the
 median carrier of `free swinger` had **nine** — from a pre-gate sample of 360
@@ -149,7 +149,7 @@ Three gaps, all now actionable:
 
 - **The table's numbers are published, not measured here.** `K_pct` 60,
   `Contact_pct` 150, `OSwing_pct` 100, `Barrel_pct` 300
-  (`reliability.py:57-76`), from sources the module does not name (their
+  (`reliability.py:68-87`), from sources the module does not name (their
   samples are not recorded). The gate reads every entry in plate appearances
   for hitters (`hitter_traits.py:483`) and in batters faced for pitchers
   (`pitcher_traits.py:859`); whether each source meant that unit is not

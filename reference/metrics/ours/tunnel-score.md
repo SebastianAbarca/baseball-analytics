@@ -75,7 +75,7 @@ the input pool. With `w = min(1, pair_count / 150)`, the weighted score is
 and converts weighted scores to ascending fractional ranks multiplied by
 100, with average ranks for ties.
 (`tunneling.py:335–349`, `tunneling.py:374–376`, `tunneling.py:412–444`,
-`reliability.py:85`, `ingest.py:1222–1245`, `ingest.py:1252–1262`.)
+`reliability.py:96`, `ingest.py:1222–1245`, `ingest.py:1252–1262`.)
 
 **Measured** on `statcast_2025.parquet`, by `movement_2025.py`, using the local
 regular season with the Tokyo Series games absent. Before the 10-pair gate,
@@ -101,8 +101,8 @@ configured 150-sample threshold, applied here to batters faced. The score
 itself uses pairs for eligibility and shrinkage.
 (`pitcher_traits.py:374`, `pitcher_traits.py:392–398`,
 `pitcher_traits.py:813–817`, `pitcher_traits.py:855–859`,
-`reliability.py:85`, `reliability.py:105–108`, `reliability.py:156`,
-`reliability.py:241–277`.)
+`reliability.py:96`, `reliability.py:116–119`, `reliability.py:167`,
+`reliability.py:252–288`.)
 
 ## Reliability
 

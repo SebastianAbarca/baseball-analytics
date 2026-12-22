@@ -82,7 +82,7 @@ The configured stabilization sample is 1,000 edge takes. Production ranks
 configured sample, using ascending percentile ranks with average ranks for
 ties. The portrait retains `framing_taken` below the floor. At the floor and
 above, it also carries `framing_pct` and `framing_above`.
-(`reliability.py:99`, `reliability.py:105–108`, `reliability.py:192–193`,
+(`reliability.py:110`, `reliability.py:116–119`, `reliability.py:203–204`,
 `pitch_aggregates.py:773–774`, `pitch_aggregates.py:825–827`,
 `team_portrait.py:3908–3918`.)
 

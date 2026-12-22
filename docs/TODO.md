@@ -1,9 +1,12 @@
 ---
 type: todo
 status: living
-updated: 2026-12-05
+updated: 2026-12-22
 tags:
   - project/todo
+review: ready-for-human
+review_date: 2026-12-22
+reviewed_by: claude-sonnet-5-5
 ---
 
 # TODO
@@ -12,12 +15,23 @@ Every open item collected in one place: the October 2026 reviews, the questions
 the reference notes raised, and anything found since.
 
 > **Every October row has now been checked against the code**, on 5 December
-> 2026, by reading it. The last code change was `070e534` on 15 November, so
-> the 15 November checks still stand. **None of it could be checked against
-> stored portraits**, which are absent on the machine that checked: anything
-> that depends on what a built portrait contains is still open to doubt, and
-> the cell says so. The evidence for each row — file and line — is in the cell;
-> the longer traces were working files and were not kept.
+> 2026, by reading it, and every citation was read again on 22 December. The
+> last change to code that a row depends on was `070e534` on 15 November;
+> since then only the ordinal fix landed (`99bb69f`, 22 December), which added
+> eleven lines to `reliability.py`; its citations from line 50 on were moved.
+> **None of it could be checked against stored portraits**,
+> which are absent on the machine that checked: anything that depends on what
+> a built portrait contains is still open to doubt, and the cell says so. The
+> evidence for each row — file and line — is in the cell; the longer traces
+> were working files and were not kept.
+>
+> **The rows describe the tree on `claude/obsidian-vault`, not GitHub's
+> `main`.** Pull requests #62–#67 are merged on GitHub and are not in this
+> tree. Two of them bear on rows below: #63 "Block publication after any build
+> failure" (P1 #2, the `tags` row) and #64 "Fix talent foul-tip whiff sets and
+> strip Savant rank columns on fallbacks" (P1 #1, the `talent.py` row). Those
+> rows stay as written until this branch takes the changes and the code is
+> read again.
 
 Status in this file means:
 
@@ -26,6 +40,7 @@ Status in this file means:
 | `OPEN` | checked and still true |
 | `PARTIAL` | checked on 5 Dec 2026: part fixed, part still true — the cell says which |
 | `CLOSED` | checked and fixed |
+| `FIXED` | fixed in code and read there; stored or published output not yet rebuilt |
 | `unverified` | asserted, not checked — the cell says why it cannot be |
 
 The codebase carries **no `TODO` or `FIXME` comments at all** — the convention
@@ -74,17 +89,18 @@ Not from the reviews — found by reading the code and the CI on 15 November 202
 
 | item | status |
 |---|---|
-| `validation` has not run on any PR since #57 — the Actions account is billing-locked | **OPEN** |
+| `validation` did not run on PRs #58–#62 — the Actions account was billing-locked | **CLOSED** on GitHub — checked 22 December 2026: it ran and passed on #63, #64, #65, #66 and #67 (41–51s each). Nothing in the repository fixed it; the five merges #58–#62 stayed unvalidated |
 | `refresh.py`'s `tags` stage cannot report failure — `stage_tags` is `-> None` | **OPEN** |
 | Whether `TAGS.md` is current cannot be checked on a fresh clone | **OPEN** — see below; the "88 against 80" reading was wrong |
-| `talent.py` defines private `_SWING`/`_WHIFF` sets instead of importing `pitch_aggregates`' canonical ones, and its `_WHIFF` omits `foul_tip` — so the talent path alone counts a foul tip as contact | **OPEN** |
+| `talent.py` defines private `_SWING`/`_WHIFF` sets instead of importing `pitch_aggregates`' canonical ones, and its `_WHIFF` omits `foul_tip` (`talent.py:57-59`; the canonical sets are `pitch_aggregates.py:47-60`) — so the talent path alone counts a foul tip as contact | **OPEN** |
 | The spin guard V13 never runs automatically: CI runs the suite `--offline`, which skips it, and no rebuild calls the suite | **OPEN** — `checks.yml:44-46`, `validation.py:53-56`, `:2397-2404`; `refresh.py` and `nightly.py` never invoke it |
 | The local `statcast_2025.parquet` lacks both 2025 Tokyo Series games | **OPEN** — the bound is now March 18 (`ingest.py:72`), but a corrected bound does not refill an existing cache; the file starts March 27 and holds 2,428 games. Every 2025 measurement in `reference/` is on this file |
-| Tag evidence hard-coded the ordinal suffix `th`, so the app printed "1th", "2th", "83th" — on 27 lines of `hitter_traits.py` and 23 of `pitcher_traits.py`. Found 22 December 2026 while regenerating the README examples | **FIXED in code, not yet published** — `reliability.ordinal()` (a gate module, so the build fingerprint does not move) now formats all 50, plus the spin-efficiency bar label in `charts.py`. Stored portraits, `tag_reference.json` and `TAGS.md` keep the old strings until `rederive_traits.py`, `tag_reference.py` and a publish run. The Plotly hover templates in `charts.py` (`:837-839`, `:1487`, `:5132`) still print `th`: d3 formatting has no ordinals |
+| Tag evidence hard-coded the ordinal suffix `th`, so the app printed "1th", "2th", "83th" — on 27 lines of `hitter_traits.py` and 23 of `pitcher_traits.py`. Found 22 December 2026 while regenerating the README examples | **FIXED in code, not yet published** — `reliability.ordinal()` (a gate module, so the build fingerprint does not move) now formats all 50, plus the spin-efficiency bar label in `charts.py`. Stored portraits and `dashboard/tag_reference.json` keep the old strings (the JSON holds three: `42th`, `61th`, `83th`) until `rederive_traits.py`, `tag_reference.py` and a publish run; `TAGS.md` carries no ordinal examples and is unaffected. The Plotly hover templates in `charts.py` (`:837-839`, `:1487`, `:5132`) still print `th`: d3 formatting has no ordinals |
 
-The first row is not a code defect, and nothing in the repository fixes it.
-GitHub Actions refuses the job outright: *"The job was not started because your
-account is locked due to a billing issue."* As found:
+The first row is not a code defect, and nothing in the repository fixed it.
+GitHub Actions refused the job outright: *"The job was not started because your
+account is locked due to a billing issue."* As found on 15 November, with the
+later runs added on 22 December:
 
 | PR | `validation` |
 |---|---|
@@ -93,10 +109,17 @@ account is locked due to a billing issue."* As found:
 | #59, opened 2026-11-13 | never started — billing |
 | #60, opened 2026-11-14 | never started — billing |
 | #61, opened 2026-11-15 (`claude/obsidian-vault`) | never started — billing |
+| #62, opened 2026-11-15 | failed in 2s |
+| #63, opened 2026-12-06 | ran 43s — **passed** |
+| #64, opened 2026-12-06 | ran 41s — **passed** |
+| #65, opened 2026-12-06 | ran 47s — **passed** |
+| #66, opened 2026-12-07 | ran 47s — **passed** |
+| #67, opened 2026-12-22 | ran 51s — **passed** |
 
 **#58 and #59 were merged to `main` anyway** — both are in the log as merge
-commits. So the last two changes to land, schema 29 among them, went in without
-the validation suite running on them at all.
+commits — and so were #60, #61 and #62 (GitHub reports all three merged). So
+the five changes that landed in that run, schema 29 among them, went in
+without the validation suite running on them at all.
 
 The lock went unnoticed because a never-started job reports as an ordinary check
 failure. Red either way, 2 seconds either way; the only difference is in the run
@@ -110,8 +133,10 @@ suite" is now true for a second and worse reason than when it was written. Not
 *there is no gate*, but *the gate cannot start, and says so only in a place
 nobody looks*.
 
-Clear the billing lock, then re-run the checks on #60 and #61 before merging
-either. Until then, treat every merge since #57 as unvalidated by CI.
+Written on 15 November: *clear the billing lock, then re-run the checks on #60
+and #61 before merging either.* Both were merged without it. The lock is
+evidently clear now, since #63 onward ran, but nothing re-ran the checks on
+#58–#62, and CI still runs the suite `--offline` (V13 row above).
 
 The whiff-set row is worse than it looks, because the guard cannot see it.
 `pitch_aggregates` now states that it holds *THE* pitch-outcome definitions,
@@ -209,16 +234,16 @@ settle, because each is a specific checkable claim.
 |---|---|---|
 | "Archetype modules are no longer on the portrait path" | `team_portrait.py:128` imports `build_starter_profile` and `build_bullpen_profile`; called at `:1406` | **OPEN** |
 | READMEs say 2.3 million pitches per season | both now say "about 680,000 pitches a season" | **CLOSED** |
-| `OPERATIONS` calls `build_fingerprint()` without its season argument | `OPERATIONS.md:210` now passes a season | **CLOSED** |
+| `OPERATIONS` calls `build_fingerprint()` without its season argument | `OPERATIONS.md:215` now passes a season | **CLOSED** |
 | "Regular-season-only" | cached spring games and BRef postseason totals remain; date bounds omit legitimate regular-season games | **PARTIAL** — ingest now filters cached Statcast to `R` and the BRef pulls use regular-season dates (`ingest.py:402-419`, `:642-648`), but direct readers skip the filter (`team_portrait.py:1756-1765`, `seed.py:227-241`, `service_time.py:466-470`, `refresh.py:213-218`), and a corrected date bound does not refill an existing cache |
 | "Every derived layer up to date" | only tunnel has raw-data-driven refresh orchestration; five league caches can go stale; refresh does not sync seeded DB totals | **PARTIAL** — all six league caches now rebuild when Statcast moves; the `league` stage checks method versions for five and leaves mechanics to its loader (`pitcher_traits.py:90-97`); DB totals sync only when the opt-in `seed` stage is chosen (`refresh.py:93-99`, `:448-451`) |
 | "A run must verify it achieved its goal" | checks exist, but general refresh discards their return values and still returns success | **OPEN** — confirmed for the `tags` stage, § 1 *Found since* |
-| "Publish refuses stale portraits" | applies to the portrait branch only; League and Scout can still publish after refusal | **PARTIAL** — preflight refuses all three branches and exits 1 on a stale expected portrait (`publish.py:112-118`); a per-portrait refusal *after* preflight skips that portrait and League and Scout still run (`publish.py:421-472`), then exit 1 (`:508-514`) |
+| "Publish refuses stale portraits" | applies to the portrait branch only; League and Scout can still publish after refusal | **PARTIAL** — preflight refuses all three branches and exits 1 on a stale expected portrait (`publish.py:112-118`); a per-portrait refusal *after* preflight skips that portrait and League and Scout still run (`publish.py:421-472`), then exit 1 (`:508-510`) |
 | "Fingerprints cover current data and current logic" | only a subset of inputs and selected public constants; missing fingerprints are accepted | **PARTIAL** — local checks and publish refuse a missing build stamp (`team_portrait.py:2697`, `publish.py:435`); the hash omits direct inputs (`team_portrait.py:2497`); the dashboard checks only the gate stamp and schema (`dashboard/store.py:141`). [Architecture](ARCHITECTURE.md) now says what the hash does not see |
-| "Reliability refuses rather than shrinks" | spin and tunneling inputs still shrink; the floor is 0.5 of configured stabilization, not the full point | **OPEN** — `RELIABILITY_FLOOR = 0.5` (`reliability.py:108`); spin and tunnelling shrink toward pool means before ranking (`spin_efficiency.py:388`, `tunneling.py:342`) |
-| "A league-average player carries no tags" | handedness attributes fire on essentially everyone — the claim only holds for non-attribute kinds | **CLOSED** — both READMEs now except handedness (`README.md:35`, `baseball_construction/README.md:35`); handedness fires on any qualifying profile with a recognised side (`hitter_traits.py:553`, `pitcher_traits.py:735`) |
+| "Reliability refuses rather than shrinks" | spin and tunneling inputs still shrink; the floor is 0.5 of configured stabilization, not the full point | **OPEN** — `RELIABILITY_FLOOR = 0.5` (`reliability.py:119`); spin and tunnelling shrink toward pool means before ranking (`spin_efficiency.py:388`, `tunneling.py:342`) |
+| "A league-average player carries no tags" | handedness attributes fire on essentially everyone — the claim only holds for non-attribute kinds | **CLOSED** — both READMEs now except handedness (`README.md:46`, `baseball_construction/README.md:46`); handedness fires on any qualifying profile with a recognised side (`hitter_traits.py:558-566`, `pitcher_traits.py:742-744`) |
 | "Generated references cannot drift" | the check validates vocabulary coverage, not formulas, freshness or denominators | **OPEN** — `tag_reference.py:195-213` compares portrait tag names with the live vocabulary and nothing else; no CI job runs it |
-| Player-season counts duplicate team stints | needs a stated policy for stints, side and cameo rows | **PARTIAL** — season-rate ranks use one observation per player-season, deployment ranks can use stints; the 16,936 "profiles" are qualifying team stints by side, and `TAGS.md` calls them player-seasons. No doc states the policy |
+| Player-season counts duplicate team stints | needs a stated policy for stints, side and cameo rows | **PARTIAL** — season-rate ranks use one observation per player-season, deployment ranks can use stints; the 16,936 "profiles" are qualifying team stints by side, which both READMEs now say (`README.md:6-8`: 15,587 distinct player-season-sides) but `TAGS.md:6` still calls them player-seasons. No doc states which ranks count stints |
 
 The "reliability refuses rather than shrinks" row matters more than it looks:
 it is the project's stated philosophy, and
@@ -403,9 +428,10 @@ either a line in [Decisions](DECISIONS.md) or a correction to the note.
   [the swing frontier](../reference/knowledge/hitting/swing-frontier.md) and
   [Decisions](DECISIONS.md) print figures spanning several seasons whose
   sample and filter were never recorded, so those notes stay unmarked in
-  [review status](REVIEW-STATUS.md). Statcast 2015–2021 and 2025 and the
-  `data/era` roots for every season are on disk; which figures can be
-  re-measured from them, and which need 2022–2024 pitch data first?
+  [review status](REVIEW-STATUS.md). Statcast pitch files for 2015–2023 and
+  2025 are on disk (2024 is not), as are 60 files under `data/era` covering
+  2015–2026; which figures can be re-measured from them, and which need 2024
+  pitch data first?
 
 ### Answered on 5 December 2026, from the code
 
