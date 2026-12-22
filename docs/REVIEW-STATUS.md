@@ -17,7 +17,7 @@ vault is of the content. `ready-for-human` means a machine editorial
 pass is finished and a person should now read the note. It is not an
 approval.
 
-**69 notes. 56 marked `ready-for-human`.**
+**69 notes. 60 marked `ready-for-human`.**
 Layered notes by confidence: hunch 1, measured 50.
 
 Not covered: the repo and code READMEs, the generated `TAGS.md` and
@@ -26,11 +26,11 @@ the dated reviews, which carry no frontmatter by design.
 | note | type | confidence | review | updated | lines |
 |---|---|---|---|---|---|
 | [HOME.md](../HOME.md) | index | — | ready-for-human | 2026-12-05 | 77 |
-| [docs/ARCHITECTURE.md](ARCHITECTURE.md) | architecture | — | — | 2026-12-05 | 458 |
-| [docs/DECISIONS.md](DECISIONS.md) | decisions | — | — | 2026-12-05 | 706 |
-| [docs/OPERATIONS.md](OPERATIONS.md) | runbook | — | — | 2026-12-05 | 338 |
-| [docs/REVIEW-STATUS.md](REVIEW-STATUS.md) | index | — | — | 2026-12-22 | 100 |
-| [docs/TODO.md](TODO.md) | todo | — | — | 2026-12-05 | 457 |
+| [docs/ARCHITECTURE.md](ARCHITECTURE.md) | architecture | — | ready-for-human | 2026-12-05 | 465 |
+| [docs/DECISIONS.md](DECISIONS.md) | decisions | — | — | 2026-12-22 | 707 |
+| [docs/OPERATIONS.md](OPERATIONS.md) | runbook | — | ready-for-human | 2026-12-05 | 341 |
+| [docs/REVIEW-STATUS.md](REVIEW-STATUS.md) | index | — | — | 2026-12-22 | 101 |
+| [docs/TODO.md](TODO.md) | todo | — | ready-for-human | 2026-12-22 | 483 |
 | [reference/README.md](../reference/README.md) | index | — | ready-for-human | 2026-12-05 | 268 |
 | [reference/knowledge/README.md](../reference/knowledge/README.md) | index | — | ready-for-human | 2026-12-05 | 115 |
 | [reference/knowledge/baserunning/README.md](../reference/knowledge/baserunning/README.md) | index | — | ready-for-human | 2026-11-17 | 62 |
@@ -53,7 +53,7 @@ the dated reviews, which carry no frontmatter by design.
 | [reference/knowledge/pitching/tunneling.md](../reference/knowledge/pitching/tunneling.md) | knowledge | measured | ready-for-human | 2026-12-05 | 77 |
 | [reference/knowledge/pitching/velocity.md](../reference/knowledge/pitching/velocity.md) | knowledge | measured | ready-for-human | 2026-12-05 | 127 |
 | [reference/knowledge/roles/README.md](../reference/knowledge/roles/README.md) | index | — | ready-for-human | 2026-12-05 | 70 |
-| [reference/measurement-scripts/README.md](../reference/measurement-scripts/README.md) | index | — | — | 2026-12-22 | 66 |
+| [reference/measurement-scripts/README.md](../reference/measurement-scripts/README.md) | index | — | ready-for-human | 2026-12-22 | 70 |
 | [reference/measurement/bat-tracking-leaderboard.md](../reference/measurement/bat-tracking-leaderboard.md) | measurement | measured | ready-for-human | 2026-12-13 | 182 |
 | [reference/measurement/contact-point-columns.md](../reference/measurement/contact-point-columns.md) | measurement | measured | ready-for-human | 2026-12-13 | 163 |
 | [reference/measurement/description-column.md](../reference/measurement/description-column.md) | measurement | measured | ready-for-human | 2026-12-05 | 105 |
