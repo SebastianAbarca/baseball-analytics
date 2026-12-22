@@ -27,8 +27,12 @@ Everything below follows from keeping those two jobs apart.
 
 ## The cache stack
 
-Five layers, and the outermost one is not ours. Each is derived from the one
-above, which is why a stale layer higher up silently poisons everything below.
+Nine stores, five deep along the main chain — the raw sources (pybaseball's
+HTTP cache, which is not ours, and raw Statcast), season roots, pooled
+history, prior slices, portraits. The league layer branches off raw
+Statcast; reference data and the serving tables hang off the portraits. Each
+store is derived from the ones above it, which is why a stale store higher up
+silently poisons everything below.
 
 ```mermaid
 flowchart TD
