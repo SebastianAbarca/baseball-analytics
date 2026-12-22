@@ -297,7 +297,7 @@ data:
    confirm the season is complete, regular-season only, and its caches
    current. Do not continue on a failure.
 3. `python baseball_construction/scripts/refresh.py --stages
-   portraits,tags,publish --jobs 3` (about 20 minutes). Every portrait
+   portraits,tags,publish --jobs 3` (~18 min; see Timings). Every portrait
    re-ranks, because the season just joined the era pool.
 4. `python baseball_construction/scripts/freeze_era.py`, then commit
    `data/era/`, `TAGS.md`, `dashboard/tag_reference.json` and

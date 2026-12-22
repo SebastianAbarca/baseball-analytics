@@ -100,7 +100,7 @@ flowchart LR
 
 Measured on 2025: first team 16.3s, every team after 3.6–4.4s. The league-wide
 layer is memoised **in-process only**, so a fresh process pays for it again —
-which is why a full 12-season rebuild is about 20 minutes rather than 2.
+which is why a full 12-season rebuild is ~18 minutes rather than 2.
 
 The team-specific work is irreducible. The league-wide work is a function of
 that season's Statcast alone and, for a finished season, can never change.

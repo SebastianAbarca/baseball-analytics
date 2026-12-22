@@ -6,6 +6,9 @@ tags:
   - knowledge/hitting
 depends_on:
   - "[[reference/metrics/borrowed/contact-rate]]"
+review: ready-for-human
+review_date: 2026-12-22
+reviewed_by: claude-opus-5-5
 ---
 
 # Contact
@@ -96,10 +99,15 @@ result there.
 ## The ceiling on contact alone
 
 A hitter whose only non-out outcome is the single needs **≈ .360** to reach
-league-average offence — wOBA = 0.89 × (1B/PA) against a league wOBA of ≈ .320.
-That is a .360 batting average with no walks and no extra bases. Arráez's best
+league-average offence — wOBA = 0.90 × (1B/PA) against a league wOBA of .325.
+**Measured** on `statcast_2025.parquet` with Statcast's own weights: every
+one of 26,101 singles carries 0.90, and the league is .325 over the 181,167
+plate appearances with a wOBA denominator (an earlier version printed 0.89 and
+≈ .320, source not recorded). .325 / .90 = .361: a .360 batting average with
+no walks and no extra bases. Arráez's best
 is .354 (2023, 203 hits in 574 at-bats, `fg_batting_2023.csv`); Ichiro's was
-.372, from his 2004 season, which is before the local files begin.
+.372, from his 2004 season — public record, not measured here: the local
+files begin in 2015.
 
 So the contact-only route to *average* runs along the outer edge of the best
 contact seasons of the last 25 years. Contact is not underrated by wOBA — wOBA
@@ -128,8 +136,10 @@ careers actually produced came from speed, defence and volume.
 - **No tag fires on contact rate.** The project gates the bat-to-ball axis on
   strikeout rate instead, which a code comment in `hitter_traits.py` (line 112)
   records as correlating −0.88 with contact rate; the season and sample behind
-  that figure are not recorded. So "contact" reaches the dashboard only through
-  a proxy.
+  that figure are not recorded. It reproduces: on `statcast_2025.parquet`,
+  `contact_vs_ba.py` measures −0.884 across 461 batters with 100+ PA (−0.892
+  at 300+ PA on 277, −0.883 at 502+ on 146). So "contact" reaches the
+  dashboard only through a proxy, but a close one.
 
 ## Open questions
 
@@ -144,7 +154,14 @@ careers actually produced came from speed, defence and volume.
   or the tail of the same distribution?
 - Contact is measured here as bat-to-ball. Is there a separable *quality* of
   contact that is not just damage?
-- how corralative is contact rate to BA?
+- How closely does contact rate track batting average? Answered: loosely.
+  **Measured** on `statcast_2025.parquet` by `contact_vs_ba.py` (contact = 1 −
+  canonical whiffs / canonical swings; BA = hits / at-bats from `events`):
+  r = **+0.366** across 461 batters with 100+ PA, +0.333 across 277 with 300+
+  and +0.356 across 146 with 502+. The link runs through strikeouts. Contact
+  against strikeout rate is −0.884 / −0.892 / −0.883, against BABIP −0.058 /
+  −0.117 / −0.089, and BABIP against BA +0.773 / +0.724 / +0.673. Contact
+  decides how often the ball is put in play, not what happens to it after.
 - Contact rate is measured far less reliably than the swing that produces it —
   +0.857 against bat speed's +0.974 (chronological split; see [bat
   speed](bat-speed.md)). Should the bat-to-ball axis be read off the swing

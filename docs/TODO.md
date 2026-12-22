@@ -80,6 +80,7 @@ Not from the reviews — found by reading the code and the CI on 15 November 202
 | `talent.py` defines private `_SWING`/`_WHIFF` sets instead of importing `pitch_aggregates`' canonical ones, and its `_WHIFF` omits `foul_tip` — so the talent path alone counts a foul tip as contact | **OPEN** |
 | The spin guard V13 never runs automatically: CI runs the suite `--offline`, which skips it, and no rebuild calls the suite | **OPEN** — `checks.yml:44-46`, `validation.py:53-56`, `:2397-2404`; `refresh.py` and `nightly.py` never invoke it |
 | The local `statcast_2025.parquet` lacks both 2025 Tokyo Series games | **OPEN** — the bound is now March 18 (`ingest.py:72`), but a corrected bound does not refill an existing cache; the file starts March 27 and holds 2,428 games. Every 2025 measurement in `reference/` is on this file |
+| Tag evidence hard-codes the ordinal suffix `th`, so the app prints "1th", "2th", "83th" — on 27 lines of `hitter_traits.py` (e.g. `:248`, `:255`) and 23 of `pitcher_traits.py`; `dashboard/tag_reference.json` shows "ISO 42th pct". Found 22 December 2026 while regenerating the README examples | **OPEN** |
 
 The first row is not a code defect, and nothing in the repository fixes it.
 GitHub Actions refuses the job outright: *"The job was not started because your
@@ -393,6 +394,18 @@ either a line in [Decisions](DECISIONS.md) or a correction to the note.
 - The ledger starts 2009 and the lists 2006. What is the honest uncertainty on a
   career beginning before 2006?
 - Are minor-league option days and the 20-day rule simply out of scope?
+
+**Multi-season figures with no recorded sample** (22 December 2026)
+- [Percentiles vs ranks](../reference/percentiles-vs-ranks.md),
+  [service time](../reference/service-time.md),
+  [the strike zone](../reference/the-strike-zone.md),
+  [conditioning](../reference/method/conditioning.md),
+  [the swing frontier](../reference/knowledge/hitting/swing-frontier.md) and
+  [Decisions](DECISIONS.md) print figures spanning several seasons whose
+  sample and filter were never recorded, so those notes stay unmarked in
+  [review status](REVIEW-STATUS.md). Statcast 2015–2021 and 2025 and the
+  `data/era` roots for every season are on disk; which figures can be
+  re-measured from them, and which need 2022–2024 pitch data first?
 
 ### Answered on 5 December 2026, from the code
 
