@@ -47,6 +47,17 @@ from typing import Optional
 
 log = logging.getLogger(__name__)
 
+def ordinal(x) -> str:
+    """A percentile as an English ordinal, rounded the way `:.0f` rounds:
+    1st, 2nd, 3rd, 11th, 83rd, 100th. Tag evidence used to hard-code `th`
+    and printed "1th" and "83th". Lives here because the build fingerprint
+    exempts the gate modules: a wording change in evidence is replayed by
+    rederive_traits.py, not a 360-portrait rebuild."""
+    n = int(f"{float(x):.0f}")
+    if 10 <= abs(n) % 100 <= 20:
+        return f"{n}th"
+    return f"{n}" + {1: "st", 2: "nd", 3: "rd"}.get(abs(n) % 10, "th")
+
 # ---------------------------------------------------------------------------
 # Stabilization points
 # ---------------------------------------------------------------------------

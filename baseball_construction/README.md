@@ -28,15 +28,15 @@ league-percentile gate, carrying the number that earned it.
 Juan Soto · NYY 2024
   power bat           barrel + hard-hit 98th pct — elite contact quality (ISO 98th pct)
   walk machine        walk rate 100th pct
-  patient             chase rate 1th pct — lays off pitches outside the zone
+  patient             chase rate 1st pct — lays off pitches outside the zone
 
 Luis Arráez · SD 2025
-  weak contact        barrel + hard-hit composite 2th pct
+  weak contact        barrel + hard-hit composite 2nd pct
   rarely strikes out  strikeout rate 0th pct of the season — elite bat-to-ball
 
 Julio Rodríguez · SEA 2025
-  power bat           barrel + hard-hit 86th pct — elite contact quality (ISO 83th pct)
-  free swinger        chase rate 93th pct — expands the zone
+  power bat           barrel + hard-hit 86th pct — elite contact quality (ISO 83rd pct)
+  free swinger        chase rate 93rd pct — expands the zone
   aggressive          attacks first pitches and expands the zone (high FPS% + high chase%)
 ```
 

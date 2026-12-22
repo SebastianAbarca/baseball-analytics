@@ -35,7 +35,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from reliability import filter_traits, LIMITED_SAMPLE_BF  # noqa: E402,F401
+from reliability import filter_traits, ordinal, LIMITED_SAMPLE_BF  # noqa: E402,F401
 
 log = logging.getLogger(__name__)
 
@@ -169,18 +169,18 @@ def mechanics_traits(row: pd.Series) -> list[dict]:
     if ext is not None and not pd.isna(ext) and ext_pct is not None:
         if ext_pct >= DEEP_EXTENSION_PCT:
             traits.append(_trait("deep extension", "mechanics", ext, ext_pct,
-                                 f"{ext:.2f} ft release extension ({ext_pct:.0f}th pct) — "
+                                 f"{ext:.2f} ft release extension ({ordinal(ext_pct)} pct) — "
                                  "perceived velo plays up"))
         elif ext_pct <= SHORT_EXTENSION_PCT:
             traits.append(_trait("short extension", "mechanics", ext, ext_pct,
-                                 f"{ext:.2f} ft release extension ({ext_pct:.0f}th pct) — "
+                                 f"{ext:.2f} ft release extension ({ordinal(ext_pct)} pct) — "
                                  "ball travels farther to the plate"))
 
     rx_pct = row.get("rel_x_abs_pct")
     if rx_pct is not None and not pd.isna(rx_pct) and rx_pct >= WIDE_RELEASE_PCT:
         traits.append(_trait("wide release", "mechanics", row["rel_x_abs"], rx_pct,
                              f"release {row['rel_x_abs']:.2f} ft off-center "
-                             f"({rx_pct:.0f}th pct for handedness) — cross-fire angle"))
+                             f"({ordinal(rx_pct)} pct for handedness) — cross-fire angle"))
 
     return traits
 
@@ -334,12 +334,12 @@ def sequencing_traits(
         if er_pct >= UNPREDICTABLE_PCT:
             traits.append(_trait("unpredictable", "sequencing", er, er_pct,
                                  f"pitch-to-pitch entropy ratio {er:.2f} "
-                                 f"({er_pct:.0f}th pct) — the current pitch "
+                                 f"({ordinal(er_pct)} pct) — the current pitch "
                                  "tells you almost nothing about the next"))
         elif er_pct <= PATTERNED_PCT:
             traits.append(_trait("patterned", "sequencing", er, er_pct,
                                  f"pitch-to-pitch entropy ratio {er:.2f} "
-                                 f"({er_pct:.0f}th pct) — strong repeatable "
+                                 f"({ordinal(er_pct)} pct) — strong repeatable "
                                  "sequences"))
 
     cs, cs_pct = row.get("count_shift"), row.get("count_shift_pct")
@@ -347,12 +347,12 @@ def sequencing_traits(
         if cs_pct >= COUNT_SHIFTER_PCT:
             traits.append(_trait("count-shifter", "sequencing", cs, cs_pct,
                                  f"pitch mix moves {cs:.0%} between ahead and "
-                                 f"behind counts ({cs_pct:.0f}th pct) — a "
+                                 f"behind counts ({ordinal(cs_pct)} pct) — a "
                                  "different pitcher at 0-2 than 2-0"))
         elif cs_pct <= ONE_LOOK_PCT:
             traits.append(_trait("steady mix", "sequencing", cs, cs_pct,
                                  f"pitch mix moves only {cs:.0%} between ahead "
-                                 f"and behind counts ({cs_pct:.0f}th pct) — "
+                                 f"and behind counts ({ordinal(cs_pct)} pct) — "
                                  "same arsenal in any count"))
 
     if discipline_row is not None:
@@ -360,7 +360,7 @@ def sequencing_traits(
         if fps_pct is not None and not pd.isna(fps_pct) and fps_pct >= FP_ATTACKER_PCT:
             traits.append(_trait("first-pitch attacker", "sequencing", fps, fps_pct,
                                  f"{fps:.0%} first-pitch strikes "
-                                 f"({fps_pct:.0f}th pct)"))
+                                 f"({ordinal(fps_pct)} pct)"))
 
     return traits
 
@@ -395,7 +395,7 @@ def deception_traits(
             raw = tunnel_row.get("tunnel_score_weighted")
             traits.append(_trait("tunneler", "deception",
                                  raw if raw is not None and not pd.isna(raw) else tp, tp,
-                                 f"league tunnel score {tp:.0f}th pct — release "
+                                 f"league tunnel score {ordinal(tp)} pct — release "
                                  "paths converge, plate locations diverge"))
 
     if discipline_row is not None:
@@ -404,7 +404,7 @@ def deception_traits(
             resid = discipline_row.get("swstr_resid")
             traits.append(_trait("whiffs above velo", "deception", resid, sp,
                                  f"whiff rate {resid:+.1%} above what velocity "
-                                 f"predicts ({sp:.0f}th pct)"))
+                                 f"predicts ({ordinal(sp)} pct)"))
 
     if spin_row is not None:
         ep = spin_row.get("spin_efficiency_pct")
@@ -412,7 +412,7 @@ def deception_traits(
             eff = spin_row.get("spin_efficiency_weighted")
             if float(ep) >= HIGH_SPIN_EFF_PCT:
                 traits.append(_trait("high spin efficiency", "deception", eff, ep,
-                                     f"spin efficiency {ep:.0f}th pct against the "
+                                     f"spin efficiency {ordinal(ep)} pct against the "
                                      "same pitch types — more of the spin becomes "
                                      "movement than on comparable pitches"))
             # `gyro-heavy` retired: P(slider out pitch | gyro-heavy) = 0.79 —
@@ -514,13 +514,13 @@ def arsenal_traits(
         if vp is not None and not pd.isna(vp):
             if vp >= ELITE_VELO_PCT:
                 traits.append(_trait("elite velo", "arsenal", vp, vp,
-                                     f"average velocity {vp:.0f}th pct"))
+                                     f"average velocity {ordinal(vp)} pct"))
             elif vp >= PLUS_VELO_PCT:
                 traits.append(_trait("plus velo", "arsenal", vp, vp,
-                                     f"average velocity {vp:.0f}th pct"))
+                                     f"average velocity {ordinal(vp)} pct"))
             elif vp <= SOFT_TOSSER_PCT:
                 traits.append(_trait("soft tosser", "arsenal", vp, vp,
-                                     f"average velocity {vp:.0f}th pct"))
+                                     f"average velocity {ordinal(vp)} pct"))
 
     return traits
 
@@ -584,40 +584,40 @@ def outcome_traits(metrics: Optional[dict]) -> list[dict]:
     if k is not None:
         if k >= BAT_MISSER_PCT:
             traits.append(_trait("bat-misser", "outcome", k, k,
-                                 f"strikeout rate {k:.0f}th pct"))
+                                 f"strikeout rate {ordinal(k)} pct"))
         elif k <= PITCH_TO_CONTACT_PCT:
             traits.append(_trait("pitch-to-contact", "outcome", k, k,
-                                 f"strikeout rate {k:.0f}th pct — outs come "
+                                 f"strikeout rate {ordinal(k)} pct — outs come "
                                  "from the defense"))
 
     gb = _get("GB_pct_pitch_pct")
     if gb is not None:
         if gb >= GROUND_BALLER_PCT:
             traits.append(_trait("ground-baller", "outcome", gb, gb,
-                                 f"ground-ball rate {gb:.0f}th pct"))
+                                 f"ground-ball rate {ordinal(gb)} pct"))
         elif gb <= FLY_BALL_PRONE_PCT:
             traits.append(_trait("fly-ball prone", "outcome", gb, gb,
-                                 f"ground-ball rate {gb:.0f}th pct — lives in "
+                                 f"ground-ball rate {ordinal(gb)} pct — lives in "
                                  "the air"))
 
     hh = _get("HardHit_allowed_pct")
     if hh is not None and hh >= CONTACT_SUPPRESS_PCT:
         br = _get("Barrel_allowed_pct")
         traits.append(_trait("contact suppressor", "outcome", hh, hh,
-                             f"hard-hit suppression {hh:.0f}th pct"
-                             + (f", barrel suppression {br:.0f}th" if br is not None else "")))
+                             f"hard-hit suppression {ordinal(hh)} pct"
+                             + (f", barrel suppression {ordinal(br)}" if br is not None else "")))
 
     bb = _get("BB_pct_pitch_pct")   # inverted: higher = fewer walks
     if bb is not None:
         if bb >= COMMAND_ELITE_PCT:
             traits.append(_trait("elite control", "outcome", bb, bb,
-                                 f"walk avoidance {bb:.0f}th pct"))
+                                 f"walk avoidance {ordinal(bb)} pct"))
         elif bb >= COMMAND_PLUS_PCT:
             traits.append(_trait("plus control", "outcome", bb, bb,
-                                 f"walk avoidance {bb:.0f}th pct"))
+                                 f"walk avoidance {ordinal(bb)} pct"))
         elif bb <= WALK_PRONE_PCT:
             traits.append(_trait("walk prone", "outcome", bb, bb,
-                                 f"walk avoidance {bb:.0f}th pct"))
+                                 f"walk avoidance {ordinal(bb)} pct"))
 
     # Ace badge — elite across the board, not one loud number
     vals = {key: _get(key) for key in ACE_KEYS}
