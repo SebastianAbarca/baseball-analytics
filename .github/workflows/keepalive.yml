@@ -2,16 +2,20 @@ name: Database keepalive
 
 # The free-tier Supabase project pauses after about a week without activity,
 # and the dashboard reads straight from it, so a paused project is a dead site.
-# The weekly seed job was not enough on its own: it ran on 2026-09-21 and the
-# project had paused (NXDOMAIN) by the 2026-09-28 run. Every two days leaves
-# room for GitHub's scheduling delays.
 #
-# It reads exactly what the dashboard reads, with the same anon key, so a
-# failure here means the site is broken too — GitHub emails on a failed run.
+# Reads do not count as activity. This job used to only read, every two days,
+# and the project paused anyway — by 2026-12-15, a week after the seed job's
+# write on 2026-12-07, with every read through 2026-12-14 succeeding. The
+# weekly seed alone was not enough either (written 2026-09-21, paused by the
+# 2026-09-28 run). So it now WRITES one row (the `keepalive` table in
+# schema.sql) daily, which leaves room for GitHub's scheduling delays.
+#
+# It still reads exactly what the dashboard reads, with the same anon key, so
+# a failure here means the site is broken too — GitHub emails on a failed run.
 
 on:
   schedule:
-    - cron: '17 9 */2 * *'   # 09:17 UTC every other day
+    - cron: '17 9 * * *'     # 09:17 UTC daily
   workflow_dispatch:
 
 # GitHub switches off every scheduled workflow in a public repository after 60
@@ -36,6 +40,19 @@ jobs:
             gh workflow enable "$wf"
             echo "$wf: $(gh api "repos/$GH_REPO/actions/workflows/$wf" -q .state)"
           done
+
+      - name: Write the keepalive row
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          curl -sS --fail-with-body --max-time 60 -X POST \
+            "$SUPABASE_URL/rest/v1/keepalive?on_conflict=id" \
+            -H "apikey: $SUPABASE_SERVICE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: resolution=merge-duplicates,return=representation" \
+            -d "{\"id\": 1, \"pinged_at\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}"
 
       - name: Read one published portrait key
         env:

@@ -35,7 +35,6 @@ import argparse
 import hashlib
 import json
 import logging
-import math
 import sys
 import time
 from collections import Counter, defaultdict
@@ -105,9 +104,22 @@ def publish_portraits(root: Path, seasons: set[int], client, dry: bool, force: b
         have = {(r["team"], r["season"]): r["content_hash"] for r in rows}
 
     sent = same = refused = 0
+    # Check the selected files before the first portrait write; inputs can
+    # change after preflight, and a refusal must stop the whole publish.
+    validated = []
     for f in files:
-        text = f.read_text()
+        text = f.read_text(encoding="utf-8")
         p = json.loads(text)
+        file_team, file_season = f.stem.rsplit("_", 1)
+        if (p.get("team") != file_team or p.get("season") != int(file_season)
+                or not tp.portrait_is_current(p)):
+            log.error("  ✗ %s: portrait changed or is not current", f.name)
+            refused += 1
+        else:
+            validated.append((f, text, p))
+    if refused:
+        return refused
+    for f, text, p in validated:
         team, season = p["team"], int(p["season"])
         if not tp.portrait_is_current(p):
             log.error("  ✗ %s %s is not current (schema %s, fingerprint %s; this "
@@ -157,23 +169,24 @@ def publish_league(root: Path, seasons: set[int], client, dry: bool, force: bool
 
     for season in sorted(seasons):
         ident_path = root / f"data/processed/league_identity_{season}.json"
-        identity = json.loads(ident_path.read_text()) if ident_path.exists() else None
+        identity = json.loads(ident_path.read_text(encoding="utf-8")) if ident_path.exists() else None
 
         mix_path = root / f"modules/processed/pitch_mix_{season}.parquet"
         pitch_mix = ({str(k): v for k, v in
                       charts.compute_pitch_mix(pd.read_parquet(mix_path)).items()}
                      if mix_path.exists() else None)
 
-        portraits = [json.loads(f.read_text()) for f in
+        portraits = [json.loads(f.read_text(encoding="utf-8")) for f in
                      sorted((root / "data/processed/portraits").glob(f"*_{season}.json"))]
         tunnel = charts.compute_tunnel_league_average(portraits) if portraits else None
 
-        missing = [n for n, v in (("identity", identity), ("pitch_mix", pitch_mix),
-                                  ("tunnel_average", tunnel)) if not v]
+        missing = [n for n, v in (("identity", identity), ("pitch_mix", pitch_mix)) if not v]
         if missing:
-            log.warning("  league %s: no %s on disk", season, ", ".join(missing))
-        if not (identity or pitch_mix or tunnel):
-            continue
+            # Inputs can disappear after preflight; never write a partial row.
+            raise RuntimeError(f"league {season}: missing {', '.join(missing)}")
+        # No arm may have reached the minimum pitch count yet in Opening Week.
+        if tunnel is None:
+            raise RuntimeError(f"league {season}: missing tunnel inputs")
 
         payload = {"identity": identity, "tunnel_average": tunnel, "pitch_mix": pitch_mix}
         h = _sha(json.dumps(payload, sort_keys=True))
@@ -228,8 +241,10 @@ def flatten_scout(portrait_dir: Path, seasons: Optional[set[int]] = None) -> dic
               dashboard renderers use), tags as [tag, pct, evidence] triples.
               List order is the `ord` every Scout sort breaks ties on.
     """
+    if seasons is not None and not seasons:
+        raise ValueError("Scout season scope cannot be empty")
     from team_portrait import kind_of
-    from team_similarity import player_vector
+    from team_similarity import player_vector, shape_percentiles
 
     GROUPS = (("hitters", "H"), ("starters", "P"), ("bullpen_arms", "P"))
     cat: dict[str, dict] = {}
@@ -237,16 +252,23 @@ def flatten_scout(portrait_dir: Path, seasons: Optional[set[int]] = None) -> dic
     pcts: defaultdict = defaultdict(list)
     sides: defaultdict = defaultdict(set)
     players: list[dict] = []
+    # Comp vectors wait for the whole season: pitch shape is ranked among
+    # every arm in it (team_similarity.player_vector).
+    pending: list[tuple[dict, dict, str]] = []
+    arms: defaultdict = defaultdict(list)
 
     for f in sorted(portrait_dir.glob("*_*.json")):
         if seasons and int(f.stem.rsplit("_", 1)[1]) not in seasons:
             continue
         try:
-            p = json.loads(f.read_text())
+            p = json.loads(f.read_text(encoding="utf-8"))
         except Exception as exc:
             log.warning("  scout: skipping %s (%s)", f.name, exc)
             continue
         team, season = p.get("team"), p.get("season")
+        file_team, file_season = f.stem.rsplit("_", 1)
+        if team != file_team or season != int(file_season):
+            raise ValueError(f"{f.name}: portrait team/season differs from filename")
         for grp_idx, (grp, side) in enumerate(GROUPS):
             for idx, pl in enumerate((p.get("players") or {}).get(grp) or []):
                 tg = []
@@ -278,9 +300,15 @@ def flatten_scout(portrait_dir: Path, seasons: Optional[set[int]] = None) -> dic
                     "tg": tg,
                     "m": {k: round(v, 1) for k, v in (pl.get("metrics_pct") or {}).items()
                           if isinstance(v, (int, float))},
-                    # Comp vector from the measurements (team_similarity).
-                    "cv": player_vector(pl, side),
                 })
+                pending.append((players[-1], pl, side))
+                if side == "P":
+                    arms[season].append(pl)
+
+    shapes = {s: shape_percentiles(pls) for s, pls in arms.items()}
+    for row, pl, side in pending:
+        # Comp vector from the measurements (team_similarity, dots-v1).
+        row["cv"] = player_vector(pl, side, shapes.get(row["s"]) if side == "P" else None)
 
     # Direction. A tag's percentile is the percentile of the METRIC behind it,
     # not of the trait's strength, and for 22 of them low IS the trait:
@@ -311,6 +339,8 @@ def flatten_scout(portrait_dir: Path, seasons: Optional[set[int]] = None) -> dic
 
 def _all_scout_rows(client, columns: str, seasons: Optional[set[int]] = None) -> list[dict]:
     """Every scout_players row (optionally only `seasons`), paging past the cap."""
+    if seasons is not None and not seasons:
+        raise ValueError("Scout season scope cannot be empty")
     out: list[dict] = []
 
     def fetch(start: int) -> list[dict]:
@@ -336,12 +366,14 @@ def publish_scout(root: Path, client, dry: bool,
     every other season's rows as stale. Season-scoped, the tag catalogue keeps
     its kind/family/side/direction and recounts `n` from the published rows.
     """
+    if seasons is not None and not seasons:
+        raise ValueError("Scout season scope cannot be empty")
     import charts
 
     ix = flatten_scout(root / "data/processed/portraits", seasons)
     cat, players = ix["tags"], ix["players"]
 
-    if seasons:
+    if seasons is not None:
         # Catalogue as published, so vectors and directions use the same
         # metadata as every other season's rows.
         published = {r["tag"]: r for r in _retry("list tags", lambda: client
@@ -358,10 +390,11 @@ def publish_scout(root: Path, client, dry: bool,
             "volume": p["v"], "war": p["w"], "limited": p["l"],
             "position": p["p"], "hand": p["h"], "populations": p["pop"],
             "metrics": p["m"], "tags": [g[0] for g in p["tg"]], "tag_detail": p["tg"],
-            "vec": vec, "vec_norm": math.sqrt(sum(x * x for x in vec.values())),
+            # vec_norm was the cosine's denominator; dots-v1 scores gaps.
+            "vec": vec, "vec_norm": 0.0,
         })
 
-    scope = f"season(s) {', '.join(map(str, sorted(seasons)))}" if seasons else "all seasons"
+    scope = f"season(s) {', '.join(map(str, sorted(seasons)))}" if seasons is not None else "all seasons"
     if dry:
         log.info("  scout: would publish %d player-seasons (%s)", len(rows), scope)
         return
@@ -403,7 +436,8 @@ def publish_scout(root: Path, client, dry: bool,
 
 # ---------------------------------------------------------------------------
 
-def preflight(root: Path, seasons: set[int]) -> list[str]:
+def preflight(root: Path, seasons: set[int],
+              parts: frozenset = frozenset({"portraits", "league", "scout"})) -> list[str]:
     """
     Everything a publish of `seasons` writes from, checked before the first
     write: all 30 portraits of every season, each readable, carrying a build
@@ -415,20 +449,34 @@ def preflight(root: Path, seasons: set[int]) -> list[str]:
     published row its local input lacks, so a missing portrait became a
     deleted season. Returns the problems; empty means publish.
     """
+    if not seasons:
+        return ["empty season scope"]
     import team_portrait as tp
     from build_league_identity import MLB_TEAMS
 
+    import pandas as pd
+    import charts
+    from pyarrow.lib import ArrowInvalid
+
     problems = []
     for s in sorted(seasons):
+        if not parts.intersection({"portraits", "league", "scout"}):
+            continue
         for team in MLB_TEAMS:
             f = root / "data/processed/portraits" / f"{team}_{s}.json"
             if not f.exists():
                 problems.append(f"{team} {s}: no portrait")
                 continue
             try:
-                p = json.loads(f.read_text())
-            except ValueError:
+                p = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, ValueError):
                 problems.append(f"{team} {s}: unreadable portrait")
+                continue
+            if not isinstance(p, dict):
+                problems.append(f"{team} {s}: portrait must be an object")
+                continue
+            if p.get("team") != team or p.get("season") != s:
+                problems.append(f"{team} {s}: payload team/season differs from filename")
                 continue
             # portrait_is_current accepts a portrait with no fingerprint
             # (pre-fingerprint builds); nothing published should lack one.
@@ -437,8 +485,39 @@ def preflight(root: Path, seasons: set[int]) -> list[str]:
             elif not tp.portrait_is_current(p):
                 problems.append(f"{team} {s}: not current (schema "
                                 f"{p.get('schema_version')}) — rebuild it first")
-        if not (root / f"data/processed/league_identity_{s}.json").exists():
-            problems.append(f"{s}: no league_identity_{s}.json")
+        # Scout and portrait publishing glob all files in the scope. An extra
+        # file with a mismatched payload could otherwise write another season.
+        for f in (root / "data/processed/portraits").glob(f"*_{s}.json"):
+            try:
+                p = json.loads(f.read_text(encoding="utf-8"))
+                team, file_season = f.stem.rsplit("_", 1)
+                if (team not in MLB_TEAMS or int(file_season) != s
+                        or p.get("team") != team or p.get("season") != s):
+                    problems.append(f"{f.name}: payload differs from filename or scope")
+            except (OSError, UnicodeError, ValueError, AttributeError):
+                problems.append(f"{f.name}: unreadable scoped portrait")
+        if "league" not in parts:
+            continue
+        ident_path = root / f"data/processed/league_identity_{s}.json"
+        try:
+            identity = json.loads(ident_path.read_text(encoding="utf-8"))
+            if not isinstance(identity, dict) or not identity:
+                problems.append(f"{s}: empty league identity")
+        except (OSError, UnicodeError, ValueError):
+            problems.append(f"{s}: missing or unreadable league identity")
+        mix_path = root / f"modules/processed/pitch_mix_{s}.parquet"
+        try:
+            mix = charts.compute_pitch_mix(pd.read_parquet(mix_path))
+            if not mix:
+                problems.append(f"{s}: empty pitch mix")
+        except (OSError, UnicodeError, ValueError, KeyError, AttributeError, ArrowInvalid):
+            problems.append(f"{s}: missing or unreadable pitch mix")
+        try:
+            portraits = [json.loads(f.read_text(encoding="utf-8")) for f in
+                         sorted((root / "data/processed/portraits").glob(f"*_{s}.json"))]
+            charts.compute_tunnel_league_average(portraits)
+        except (OSError, UnicodeError, ValueError, KeyError, AttributeError):
+            problems.append(f"{s}: unreadable tunnel inputs")
     return problems
 
 
@@ -451,8 +530,14 @@ def publish_all(root: Path, seasons: set[int], client, dry: bool, force: bool = 
     since whole mode deletes published rows absent locally.
     """
     from ingest import SEASON_DATES
+    from pyarrow.lib import ArrowInvalid
 
-    problems = preflight(root, seasons)
+    try:
+        problems = preflight(root, seasons, parts)
+    except (OSError, UnicodeError, ValueError, KeyError, AttributeError,
+            RuntimeError, ArrowInvalid) as exc:
+        log.error("  publish refused before any write: input validation failed (%s)", exc)
+        return 1
     if problems:
         log.error("  publish refused before any write — %d problem(s):", len(problems))
         for p in problems[:20]:
@@ -462,13 +547,21 @@ def publish_all(root: Path, seasons: set[int], client, dry: bool, force: bool = 
         return len(problems)
 
     refused = 0
-    if "portraits" in parts:
-        refused = publish_portraits(root, seasons, client, dry, force)
-    if "league" in parts:
-        publish_league(root, seasons, client, dry, force)
-    if "scout" in parts:
-        whole = seasons >= set(SEASON_DATES)
-        publish_scout(root, client, dry, seasons=None if whole else seasons)
+    try:
+        if "portraits" in parts:
+            refused = publish_portraits(root, seasons, client, dry, force)
+            if refused:
+                log.error("  publish stopped: %d portrait(s) refused", refused)
+                return refused
+        if "league" in parts:
+            publish_league(root, seasons, client, dry, force)
+        if "scout" in parts:
+            whole = seasons >= set(SEASON_DATES)
+            publish_scout(root, client, dry, seasons=None if whole else seasons)
+    except (OSError, UnicodeError, ValueError, KeyError, AttributeError,
+            RuntimeError, ArrowInvalid) as exc:
+        log.error("  publish stopped: input read or validation failed (%s)", exc)
+        return 1
     return refused
 
 
@@ -500,7 +593,13 @@ def main() -> int:
     args = ap.parse_args()
 
     a, _, b = args.seasons.partition("-")
-    seasons = set(range(int(a), int(b or a) + 1))
+    try:
+        first, last = int(a), int(b or a)
+    except ValueError:
+        ap.error("--seasons must be a year or ascending year range")
+    if first > last:
+        ap.error("--seasons range must be ascending")
+    seasons = set(range(first, last + 1))
     parts = set(args.only or ("portraits", "league", "scout"))
     root = args.data_root.resolve()
     _point_at(root)
@@ -510,5 +609,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # A Windows console is cp1252; logs carry arrows and dashes.
+    for _s in (sys.stdout, sys.stderr):
+        _s.reconfigure(encoding="utf-8", errors="replace")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     sys.exit(main())

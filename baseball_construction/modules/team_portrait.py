@@ -2586,7 +2586,7 @@ def _code_digest(paths: list[Path]) -> str:
     stmt_start = (tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT)
     parts = []
     for path in paths:
-        toks = [t for t in tokenize.generate_tokens(io.StringIO(path.read_text()).readline)
+        toks = [t for t in tokenize.generate_tokens(io.StringIO(path.read_text(encoding="utf-8")).readline)
                 if t.type not in skip]
         kept, prev = [], tokenize.NEWLINE
         for i, t in enumerate(toks):

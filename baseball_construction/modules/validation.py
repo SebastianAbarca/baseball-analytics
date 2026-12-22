@@ -1594,7 +1594,7 @@ def v22_complete_rosters() -> Result:
             f = portraits / f"{team}_{season}.json"
             if not f.exists():
                 continue
-            p = json.loads(f.read_text())["players"]
+            p = json.loads(f.read_text(encoding="utf-8"))["players"]
             on = {h.get("player_id") for g in ("hitters", "also_appeared")
                   for h in p.get(g, [])}
             need = bat[(bat["team"] == team) & (bat["pa"] >= tp.MIN_HITTER_PA)]
@@ -1617,10 +1617,11 @@ def v22_complete_rosters() -> Result:
 def v23_pitch_outcomes_pairing() -> Result:
     """
     Offline, on synthetic pitches:
-      1. a foul tip is a whiff (Savant's definition) in the shared sets, and
-         build_pitch_mix gives 150 foul tips + 150 balls swstr 0.5 and whiffs
-         per swing 1.0 — the review's case read csw 1.0 off an all-pitches
-         denominator under the name whiff_pct
+      1. a foul tip is a whiff (Savant's definition) in the shared sets,
+         talent and pitch_mix share the exact pitch_aggregates set objects
+         (no private copies), build_pitch_mix gives 150 foul tips + 150 balls
+         swstr 0.5 and whiffs per swing 1.0, and talent.season_counts counts
+         those 150 foul tips as 150 swings, whiffs and CSWs
       2. a tunnel pair needs back-to-back pitches: pitches 1 and 3 around an
          untracked pitch 2 make no pair
       3. the sequencing ratio uses one transition sample: a pitcher who opens
@@ -1631,6 +1632,7 @@ def v23_pitch_outcomes_pairing() -> Result:
     from pathlib import Path as _Path
     import pandas as pd
     import pitch_mix as pm
+    import talent
     from pitch_aggregates import CSW_EVENTS, SWING_EVENTS, WHIFF_EVENTS
     from pitcher_traits import _pitcher_sequencing
     from tunneling import build_pitch_pairs
@@ -1641,6 +1643,17 @@ def v23_pitch_outcomes_pairing() -> Result:
     if not ("foul_tip" in WHIFF_EVENTS and "foul_tip" in SWING_EVENTS
             and "foul_tip" in CSW_EVENTS):
         errors.append("foul_tip is not a whiff, swing and CSW event")
+    for mod_name, mod in (("talent", talent), ("pitch_mix", pm)):
+        for attr, canon in (("SWING_EVENTS", SWING_EVENTS),
+                            ("WHIFF_EVENTS", WHIFF_EVENTS),
+                            ("CSW_EVENTS", CSW_EVENTS)):
+            if getattr(mod, attr, None) is not canon:
+                errors.append(f"{mod_name}.{attr} is not pitch_aggregates.{attr}")
+    for priv in ("_SWING", "_WHIFF"):
+        if hasattr(talent, priv):
+            errors.append(f"talent retains private {priv}")
+    if pm._FPS_STRIKE_DESCRIPTIONS != (CSW_EVENTS | SWING_EVENTS):
+        errors.append("pitch_mix._FPS_STRIKE_DESCRIPTIONS differs from pitch_aggregates")
     n = 300
     sc = pd.DataFrame({
         "pitcher": 1, "game_year": 2099, "p_throws": "R", "pitch_type": "SL",
@@ -1657,6 +1670,21 @@ def v23_pitch_outcomes_pairing() -> Result:
     if abs(row["swstr_pct"] - 0.5) > 1e-9 or abs(row["whiff_per_swing"] - 1.0) > 1e-9:
         errors.append(f"150 foul tips + 150 balls: swstr {row['swstr_pct']}, "
                       f"whiff/swing {row['whiff_per_swing']} (want 0.5, 1.0)")
+    sc_talent = pd.DataFrame({
+        "game_type": "R", "batter": 10, "pitcher": 20, "stand": "R",
+        "events": None,
+        "description": ["foul_tip"] * (n // 2) + ["ball"] * (n // 2),
+        "zone": 5, "bb_type": None,
+        "launch_speed": np.nan, "launch_speed_angle": np.nan,
+        "estimated_woba_using_speedangle": np.nan,
+        "woba_value": np.nan, "woba_denom": 0.0, "iso_value": 0.0,
+        "hc_x": np.nan, "hc_y": np.nan, "pitch_number": 1,
+    })
+    tc = talent.season_counts(sc_talent).set_index("side")
+    for side in ("H", "P"):
+        for col in ("swing", "whiff", "csw"):
+            if tc.loc[side, col] != n // 2:
+                errors.append(f"talent.season_counts[{side}].{col}={tc.loc[side, col]} (want {n // 2})")
 
     # 2. adjacency
     three = pd.DataFrame({
@@ -1736,7 +1764,7 @@ def v24_league_steal_ranks() -> Result:
     for season in range(2015, 2027):
         ranks: dict = {}
         for f in sorted((PROCESSED_DIR / "portraits").glob(f"*_{season}.json")):
-            for h in json.loads(f.read_text())["players"].get("hitters", []):
+            for h in json.loads(f.read_text(encoding="utf-8"))["players"].get("hitters", []):
                 pct = (h.get("gate_inputs") or {}).get("attempt_rate_pct")
                 ranks.setdefault(h["player_id"], set()).add(
                     None if pct is None else round(float(pct), 6))
@@ -1874,7 +1902,7 @@ def v26_team_comps() -> Result:
     import team_similarity as ts
 
     rng = np.random.default_rng(3)
-    keys = sorted({k for doms in (ts.HITTER_DOMAINS, ts.H_APPROACH, ts.H_RESULTS)
+    keys = sorted({k for doms in (ts.H_APPROACH, ts.H_RESULTS)
                    for items in doms.values() for src, k in items if src == "m"})
 
     def hitter(pa, lean):
@@ -1910,8 +1938,7 @@ def v26_team_comps() -> Result:
 
     import team_portrait as tp
     invert = {**tp.BATTING_RANK_INVERT, **tp.PITCHING_RANK_INVERT}
-    feats = {k for doms in (ts.HITTER_DOMAINS, ts.PITCHER_DOMAINS, ts.H_APPROACH,
-                            ts.H_RESULTS, ts.P_APPROACH, ts.P_RESULTS)
+    feats = {k for doms in (ts.H_APPROACH, ts.H_RESULTS, ts.P_APPROACH, ts.P_RESULTS)
              for items in doms.values() for _, k in items}
     missing = sorted(feats - set(ts.PHRASES))
     if missing:
@@ -2034,7 +2061,7 @@ def v27_percentile_contracts() -> Result:
     pairs: dict[tuple, list] = collections.defaultdict(list)
     files = sorted((PROCESSED_DIR / "portraits").glob("*_*.json"))
     for f in files:
-        p = json.loads(f.read_text())
+        p = json.loads(f.read_text(encoding="utf-8"))
         season = p.get("season")
         for scope, vals in _portrait_scopes(p):
             for k, v in (vals or {}).items():
@@ -2101,16 +2128,21 @@ def v27_percentile_contracts() -> Result:
 def v28_player_comp_vectors() -> Result:
     """
     Offline (team_similarity.player_vector, which publish writes to
-    scout_players.vec for the scout_comps cosine):
-      1. every comp feature is a percentile metric_contracts declares, in the
-         scope its source reads
-      2. release geometry stays out of the pitcher vector (an attribute)
-      3. a player at the league midpoint on everything is the zero vector, and
-         two identical players are at cosine 1.0
-      4. each domain carries the same total weight however many metrics it has
+    scout_players.vec, and section_score, which the scout_comps SQL
+    function mirrors):
+      1. every scored player row is a percentile metric_contracts declares,
+         in the scope its source reads (pitch shape is ranked at publish)
+      2. show-only rows are drawn but never scored; pitcher extension is
+         scored (user decision, 2026-11-14)
+      3. identical players score 100 + 100; opposite extremes score 0
+      4. an even shift across a hitter's centred results rows leaves the
+         results score unchanged; pitchers are not centred
+      5. a candidate sharing under half the target's rows scores 0
+      6. shared phrases point the way the percentiles do
+      7. the SQL uses the same scale (100 / 3) as PLAYER_SCALE
     """
+    import re
     import sys as _sys
-    import numpy as np
     _sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
     import team_similarity as ts
     import metric_contracts as mc
@@ -2118,44 +2150,79 @@ def v28_player_comp_vectors() -> Result:
     errors = []
     scope = {("H", "m"): "H.metrics", ("P", "m"): "P.metrics",
              ("H", "gi"): "H.gi", ("H", "adv"): "H.adv"}
-    for side, doms in ts.PLAYER_DOMAINS.items():
-        for items in doms.values():
-            for src, key in items:
-                sc = scope.get((side, src)) or (f"P.pool.{src[5:]}" if src.startswith("pool:") else None)
-                if sc is None or mc.lookup(sc, key) is None:
-                    errors.append(f"{side} comp feature {src}:{key} is not a declared percentile")
-    p_keys = {k for items in ts.PLAYER_DOMAINS["P"].values() for _, k in items}
-    if "extension_pct" in p_keys:
-        errors.append("release extension is in the pitcher comp vector")
+    n_rows = 0
+    for side in ("H", "P"):
+        for r in ts.player_rows(side):
+            n_rows += 1
+            src, key = r["src"], r["key"]
+            if src == "shape":
+                continue
+            sc = scope.get((side, src)) or (f"P.pool.{src[5:]}" if src.startswith("pool:") else None)
+            if sc is None or mc.lookup(sc, key) is None:
+                errors.append(f"{side} comp row {src}:{key} is not a declared percentile")
 
-    def player(side, pct):
-        m, pools = {}, {}
-        for items in ts.PLAYER_DOMAINS[side].values():
-            for src, key in items:
-                if src == "m":
-                    m[key] = pct
-                elif src.startswith("pool:"):
-                    pools.setdefault(src[5:], {})[key] = pct
-        gi = {"metrics": m, "pool_rows": pools, "attempt_rate_pct": pct,
-              "advancement": {"xbt_pct": pct}}
-        return {"gate_inputs": gi}
+    def player(side, pct, over=None):
+        m, pools, shape = {}, {}, {}
+        for r in ts.player_rows(side):
+            v = (over or {}).get(r["key"], pct)
+            if r["src"] == "m":
+                m[r["key"]] = v
+            elif r["src"].startswith("pool:"):
+                pools.setdefault(r["src"][5:], {})[r["key"]] = v
+            elif r["src"] == "shape":
+                shape[r["key"]] = v
+        gi = {"metrics": m, "pool_rows": pools,
+              "attempt_rate_pct": (over or {}).get("attempt_rate_pct", pct),
+              "advancement": {"xbt_pct": (over or {}).get("xbt_pct", pct)}}
+        return ts.player_vector({"player_id": 1, "gate_inputs": gi}, side, {1: shape})
 
     for side in ("H", "P"):
-        mid = ts.player_vector(player(side, 50.0), side)
-        if any(abs(v) > 1e-9 for v in mid.values()):
-            errors.append(f"{side}: a midpoint player is not the zero vector")
-        hi = ts.player_vector(player(side, 90.0), side)
-        a = np.array(list(hi.values()))
-        if abs(a @ a / (np.linalg.norm(a) ** 2) - 1) > 1e-9:
-            errors.append(f"{side}: identical players are not at cosine 1")
-        for dom, items in ts.PLAYER_DOMAINS[side].items():
-            sq = sum(hi[k] ** 2 for _, k in items if k in hi)
-            if abs(sq - 0.8 ** 2) > 1e-3:      # vectors are rounded to 5 places
-                errors.append(f"{side} {dom}: squared weight {sq:.3f}, not one domain's share")
+        rows = ts.player_rows(side)
+        hi, lo = player(side, 95.0), player(side, 5.0)
+        shown = {r["key"] for r in rows if not r["scored"]}
+        if len(hi["d"]) != len(rows):
+            errors.append(f"{side}: {len(rows) - len(hi['d'])} rows missing from the drawn profile")
+        leaked = shown & (set(hi["a"]) | set(hi["r"]))
+        if leaked:
+            errors.append(f"{side}: show-only rows scored: {sorted(leaked)}")
+        sc = ts.player_scores(hi, hi)
+        if (sc["approach"], sc["results"]) != (100.0, 100.0):
+            errors.append(f"{side}: identical players score {sc}")
+        far = ts.player_scores(hi, lo)
+        if far["approach"] != 0.0 or (side == "P" and far["results"] != 0.0):
+            errors.append(f"{side}: opposite extremes score {far}")
+        thin = {"d": {}, "a": dict(list(hi["a"].items())[:len(hi["a"]) // 2 - 1]), "r": hi["r"]}
+        if ts.player_scores(hi, thin)["approach"] != 0.0:
+            errors.append(f"{side}: a candidate sharing under half the rows still scored")
+    if "extension_pct" not in player("P", 60.0)["a"]:
+        errors.append("pitcher extension is not scored")
+
+    # Centring: hitter results compare shape, not level.
+    rng = np.random.default_rng(28)
+    over = {r["key"]: float(rng.uniform(20, 80)) for r in ts.player_rows("H")}
+    base = player("H", 50.0, over)
+    cen = [r["key"] for r in ts.player_rows("H") if r["centred"]]
+    shifted = player("H", 50.0, {**over, **{k: over[k] + 12 for k in cen}})
+    other = player("H", 50.0, {k: float(rng.uniform(20, 80)) for k in over})
+    a, b = ts.player_scores(base, other)["results"], ts.player_scores(shifted, other)["results"]
+    if abs(a - b) > 0.11:
+        errors.append(f"an even shift in a hitter's results moved the score {a} -> {b}")
+    if any(r["centred"] for r in ts.player_rows("P")):
+        errors.append("pitcher rows are centred")
+
+    # Phrases follow the percentiles: two hitters who both avoid strikeouts.
+    k = player("H", 50.0, {"K_pct_pct": 92.0})
+    why = ts.explain_players(k, k, "H")
+    if ts.PHRASES["K_pct_pct"][1] not in why["shared"]:
+        errors.append(f"high K_pct_pct not phrased as {ts.PHRASES['K_pct_pct'][1]!r}: {why}")
+
+    sql = (Path(__file__).resolve().parent.parent / "schema_serving.sql").read_text(encoding="utf-8")
+    if not re.search(r"/\s*\(100\.0\s*/\s*3\.0\)", sql) or abs(ts.PLAYER_SCALE - 100 / 3) > 1e-12:
+        errors.append("scout_score's scale is not PLAYER_SCALE (100 / 3)")
 
     passed = not errors
-    detail = (f"{sum(len(i) for d in ts.PLAYER_DOMAINS.values() for i in d.values())} declared features; "
-              "geometry excluded; midpoint = zero vector; equal weight per domain"
+    detail = (f"{n_rows} rows declared; show-only unscored; identical 100+100, "
+              "opposites 0; hitter results centred; SQL scale matches"
               if passed else "; ".join(errors))
     return passed, detail
 
@@ -2214,7 +2281,7 @@ def v29_philosophy_directions(defs: Optional[dict] = None) -> Result:
     ]
     by_season = collections.defaultdict(list)
     for f in sorted((PROCESSED_DIR / "portraits").glob("*_*.json")):
-        p = json.loads(f.read_text())
+        p = json.loads(f.read_text(encoding="utf-8"))
         by_season[p["season"]].append(p)
     errors, checked = [], 0
     for code, family, side, raw_key, sign in CHECKS:
@@ -2296,7 +2363,7 @@ def v30_talent() -> Result:
     need = collections.Counter()
     pairs: dict[tuple, list] = collections.defaultdict(list)
     for f in sorted((PROCESSED_DIR / "portraits").glob("*_*.json")):
-        p = json.loads(f.read_text())
+        p = json.loads(f.read_text(encoding="utf-8"))
         if (p.get("schema_version") or 0) < 28:
             continue
         players = p.get("players") or {}
@@ -2349,6 +2416,277 @@ def v30_talent() -> Result:
 
 
 # ---------------------------------------------------------------------------
+# V31 — Savant rank fallback isolation
+# ---------------------------------------------------------------------------
+
+def v31_savant_rank_fallbacks() -> Result:
+    """
+    Offline, synthetic:
+      1. non-strict _bref_savant_batting_merge and _bref_savant_pitching_merge
+         strip Savant 1–100 percentile rank columns even when pitch aggregation
+         fails, while strict=True still raises
+      2. Savant-only fallbacks in pull_fg_batting and pull_fg_pitching never
+         leak rank columns (whiff_percent, fb_velocity, k_percent, bb_percent,
+         ...) into team_portrait._normalize_batting / _normalize_pitching when
+         pitch aggregation is unavailable, and promote true Statcast rates
+         when it succeeds
+    """
+    import shutil
+    import tempfile
+    from pathlib import Path as _Path
+    import pandas as pd
+    import pybaseball
+    import ingest
+    import pitch_aggregates as pa
+    import team_portrait as tp
+
+    tmp_dir = _Path(tempfile.mkdtemp())
+    orig_proc = ingest.PROCESSED_DIR
+    orig_bref = ingest.pull_bref_range
+    orig_agg = pa.compute_pitch_aggregates
+    orig_pyb = {
+        name: getattr(pybaseball, name)
+        for name in (
+            "batting_stats",
+            "pitching_stats",
+            "statcast_batter_expected_stats",
+            "statcast_batter_percentile_ranks",
+            "statcast_sprint_speed",
+            "statcast_pitcher_expected_stats",
+            "statcast_pitcher_percentile_ranks",
+        )
+    }
+
+    errors: list[str] = []
+    try:
+        ingest.PROCESSED_DIR = tmp_dir
+
+        bref_bat = pd.DataFrame({
+            "mlbID": [101, 102], "Name": ["A", "B"], "PA": [500, 450],
+            "SO": [100, 90], "BB": [50, 40], "SLG": [0.450, 0.400],
+            "BA": [0.270, 0.250], "OBP": [0.340, 0.320],
+        })
+        bref_pit = pd.DataFrame({
+            "mlbID": [201, 202], "Name": ["P1", "P2"], "BF": [700, 600],
+            "SO": [200, 150], "BB": [50, 55], "HR": [20, 18], "IP": [175.0, 150.0],
+        })
+
+        def fake_bref(season, kind):
+            return bref_bat.copy() if kind == "batting" else bref_pit.copy()
+
+        def fake_bat_exp(season, minPA=100):
+            return pd.DataFrame({
+                "player_id": [101, 102], "last_name, first_name": ["A, One", "B, Two"],
+                "pa": [500, 450], "ba": [0.270, 0.250], "est_woba": [0.350, 0.310],
+            })
+
+        def fake_bat_pct(season):
+            return pd.DataFrame({
+                "player_id": [101, 102], "player_name": ["A", "B"], "year": [season, season],
+                "exit_velocity": [90, 40], "hard_hit_percent": [85, 35],
+                "brl_percent": [80, 30], "whiff_percent": [75, 25],
+                "chase_percent": [70, 20], "xwoba": [88, 32], "xba": [72, 28],
+                "k_percent": [45, 65], "bb_percent": [82, 38],
+                "xiso": [84, 33], "xobp": [79, 41], "xslg": [86, 36],
+                "sprint_speed": [32, 81],
+            })
+
+        def fake_sprint(season, min_runs=10):
+            return pd.DataFrame({
+                "player_id": [101, 102], "sprint_speed": [26.6, 28.4],
+                "competitive_runs": [50, 60],
+            })
+
+        def fake_pit_exp(season, minPA=30):
+            return pd.DataFrame({
+                "player_id": [201, 202], "last_name, first_name": ["P1, A", "P2, B"],
+                "pa": [700, 600], "est_woba": [0.280, 0.315],
+            })
+
+        def fake_pit_pct(season):
+            return pd.DataFrame({
+                "player_id": [201, 202], "player_name": ["P1", "P2"], "year": [season, season],
+                "hard_hit_percent": [80, 40], "brl_percent": [75, 35],
+                "whiff_percent": [90, 45], "fb_velocity": [92, 50],
+                "xwoba": [85, 42], "k_percent": [88, 52], "bb_percent": [60, 48],
+            })
+
+        def failing_agg(season):
+            raise RuntimeError("offline: no statcast parquet")
+
+        def working_agg(season):
+            bat = pd.DataFrame({
+                "key_mlbam": [101, 102], "gb_pct": [0.42, 0.48],
+                "exit_velo_sc": [91.2, 87.5], "hard_hit_sc_pct": [0.45, 0.34],
+                "barrel_sc_pct": [0.11, 0.05], "whiff_sc_pct": [0.22, 0.19],
+                "chase_sc_pct": [0.24, 0.29], "xwoba_sc": [0.355, 0.305],
+                "xba_sc": [0.268, 0.244],
+            })
+            pit = pd.DataFrame({
+                "key_mlbam": [201, 202], "zone_pct": [0.49, 0.46],
+                "hard_hit_sc_pct": [0.33, 0.40], "barrel_sc_pct": [0.06, 0.09],
+                "whiff_sc_pct": [0.28, 0.21], "xwoba_allowed_sc": [0.275, 0.318],
+                "fb_velo_sc": [95.4, 92.1],
+            })
+            return bat, pit
+
+        ingest.pull_bref_range = fake_bref
+        pybaseball.statcast_batter_expected_stats = fake_bat_exp
+        pybaseball.statcast_batter_percentile_ranks = fake_bat_pct
+        pybaseball.statcast_sprint_speed = fake_sprint
+        pybaseball.statcast_pitcher_expected_stats = fake_pit_exp
+        pybaseball.statcast_pitcher_percentile_ranks = fake_pit_pct
+        pa.compute_pitch_aggregates = failing_agg
+
+        # 1. Non-strict merge with failing pitch aggregates
+        bat_m = ingest._bref_savant_batting_merge(2099, min_pa=100, strict=False)
+        leaked_bat = [c for c in ingest._SAVANT_PERCENTILE_BATTING if c in bat_m.columns]
+        if leaked_bat:
+            errors.append(f"non-strict batting merge leaked rank cols: {leaked_bat}")
+        if not np.isclose(bat_m.loc[bat_m["key_mlbam"] == 101, "sprint_speed"].iloc[0], 26.6):
+            errors.append("non-strict batting merge lost leaderboard sprint_speed")
+        try:
+            ingest._bref_savant_batting_merge(2099, min_pa=100, strict=True)
+            errors.append("strict batting merge did not raise when pitch agg failed")
+        except RuntimeError:
+            pass
+
+        pit_m = ingest._bref_savant_pitching_merge(2099, min_pa=30, strict=False)
+        leaked_pit = [c for c in ingest._SAVANT_PERCENTILE_PITCHING if c in pit_m.columns]
+        if leaked_pit:
+            errors.append(f"non-strict pitching merge leaked rank cols: {leaked_pit}")
+        try:
+            ingest._bref_savant_pitching_merge(2099, min_pa=30, strict=True)
+            errors.append("strict pitching merge did not raise when pitch agg failed")
+        except RuntimeError:
+            pass
+
+        # 2. Savant-only fallback when FG + BRef fail
+        def fail_fg(*_a, **_kw):
+            raise RuntimeError("fg blocked")
+
+        def fail_bref(*_a, **_kw):
+            raise RuntimeError("bref 429")
+
+        pybaseball.batting_stats = fail_fg
+        pybaseball.pitching_stats = fail_fg
+        ingest.pull_bref_range = fail_bref
+
+        bat_s = ingest.pull_fg_batting(2099, qual=100)
+        pit_s = ingest.pull_fg_pitching(2099, qual=30)
+        leaked_bat_s = [c for c in ingest._SAVANT_PERCENTILE_BATTING if c in bat_s.columns]
+        leaked_pit_s = [c for c in ingest._SAVANT_PERCENTILE_PITCHING if c in pit_s.columns]
+        if leaked_bat_s:
+            errors.append(f"Savant-only batting leaked rank cols: {leaked_bat_s}")
+        if leaked_pit_s:
+            errors.append(f"Savant-only pitching leaked rank cols: {leaked_pit_s}")
+
+        norm_bat = tp._normalize_batting(bat_s, bat_s)
+        norm_pit = tp._normalize_pitching(pit_s, pit_s)
+        for col in ("Whiff_pct_pct", "K_pct_pct", "BB_pct_pct"):
+            if col in norm_bat.columns:
+                errors.append(f"team_portrait normalized leaked batting col {col}")
+        for col in ("Whiff_pct_pitch_pct", "avg_velo_pct", "K_pct_pitch_pct", "BB_pct_pitch_pct"):
+            if col in norm_pit.columns:
+                errors.append(f"team_portrait normalized leaked pitching col {col}")
+
+        # 3. Savant-only fallback with working pitch aggregates promotes true rates
+        for f in tmp_dir.glob("fg_*.csv"):
+            f.unlink()
+        pa.compute_pitch_aggregates = working_agg
+        bat_ok = ingest.pull_fg_batting(2099, qual=100)
+        pit_ok = ingest.pull_fg_pitching(2099, qual=30)
+        if not np.isclose(bat_ok.loc[bat_ok["key_mlbam"] == 101, "whiff_pct"].iloc[0], 0.22):
+            errors.append("Savant-only batting did not promote whiff_sc_pct")
+        if not np.isclose(pit_ok.loc[pit_ok["key_mlbam"] == 201, "fb_velocity"].iloc[0], 95.4):
+            errors.append("Savant-only pitching did not promote fb_velo_sc")
+        for col in ("whiff_percent", "k_percent", "bb_percent"):
+            if col in bat_ok.columns or col in pit_ok.columns:
+                errors.append(f"Savant-only with agg kept rank col {col}")
+    finally:
+        ingest.PROCESSED_DIR = orig_proc
+        ingest.pull_bref_range = orig_bref
+        pa.compute_pitch_aggregates = orig_agg
+        for name, fn in orig_pyb.items():
+            setattr(pybaseball, name, fn)
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    passed = not errors
+    detail = ("non-strict merges and Savant-only fallbacks strip rank cols, "
+              "promote true Statcast rates when available, and keep strict raises"
+              if passed else "; ".join(errors))
+    return passed, detail
+
+
+# ---------------------------------------------------------------------------
+# V32 — Publication refuses incomplete or unscoped builds
+# ---------------------------------------------------------------------------
+
+def v32_publish_gate() -> Result:
+    """Publication scopes inputs, accepts early empty tunnels, and rejects bad ranges."""
+    import importlib
+    import json
+    import tempfile
+    from pathlib import Path
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    scripts = str(_HERE.parent / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    publish = importlib.import_module("publish")
+    with patch.dict(sys.modules, {"ingest": SimpleNamespace(SEASON_DATES={2026: None})}):
+        with (patch.object(publish, "preflight", return_value=[]),
+              patch.object(publish, "publish_portraits", return_value=1),
+              patch.object(publish, "publish_league") as league,
+              patch.object(publish, "publish_scout") as scout):
+            refused = publish.publish_all(_HERE.parent, {2026}, None, False)
+            if refused != 1 or league.called or scout.called:
+                return False, "portrait refusal reached a later publish stage"
+    if not publish.preflight(_HERE.parent, set()):
+        return False, "empty season scope passed preflight"
+    try:
+        publish._all_scout_rows(None, "season", set())
+    except ValueError:
+        pass
+    else:
+        return False, "empty Scout scope could delete unscoped rows"
+
+    import build_league_identity
+    import charts
+    import pandas as pd
+    import team_portrait
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        portraits = root / "data/processed/portraits"
+        portraits.mkdir(parents=True)
+        (portraits / "ABC_2026.json").write_text(json.dumps({
+            "team": "ABC", "season": 2026, "build_fingerprint": "current"}))
+        with (patch.object(build_league_identity, "MLB_TEAMS", ["ABC"]),
+              patch.object(team_portrait, "portrait_is_current", return_value=True)):
+            if publish.preflight(root, {2026}, frozenset({"portraits"})):
+                return False, "portrait-only preflight required league inputs"
+            if publish.preflight(root, {2026}, frozenset({"scout"})):
+                return False, "Scout-only preflight required league inputs"
+            (root / "data/processed/league_identity_2026.json").write_text('{"ok": 1}')
+            mix_path = root / "modules/processed/pitch_mix_2026.parquet"
+            mix_path.parent.mkdir(parents=True)
+            mix_path.touch()
+            with (patch.object(pd, "read_parquet", return_value=object()),
+                  patch.object(charts, "compute_pitch_mix", return_value={"FF": []}),
+                  patch.object(charts, "compute_tunnel_league_average", return_value={})):
+                if publish.preflight(root, {2026}, frozenset({"league"})):
+                    return False, "empty early-season tunnel blocked league publication"
+                publish.publish_league(root, {2026}, None, dry=True, force=True)
+
+    refresh = importlib.import_module("refresh")
+    with patch.object(sys, "argv", ["refresh.py", "--seasons", "2026-2025", "--dry-run"]):
+        if refresh.main() != 1:
+            return False, "reversed refresh season range was accepted"
+    return True, "scoped preflight, early empty tunnels, and reversed ranges checked"
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -2383,6 +2721,8 @@ TESTS = [
     ("V28", "Player comp vectors",             v28_player_comp_vectors),
     ("V29", "Philosophy input directions",     v29_philosophy_directions),
     ("V30", "Career-to-date talent",           v30_talent),
+    ("V31", "Savant rank fallback isolation",  v31_savant_rank_fallbacks),
+    ("V32", "Publication gate",                v32_publish_gate),
 ]
 
 
@@ -2421,6 +2761,9 @@ def run_all(verbose: bool = True, offline: bool = False) -> bool:
 
 
 if __name__ == "__main__":
+    # A Windows console is cp1252; logs carry arrows and dashes.
+    for _s in (sys.stdout, sys.stderr):
+        _s.reconfigure(encoding="utf-8", errors="replace")
     import argparse
     ap = argparse.ArgumentParser(description="Run the validation suite.")
     ap.add_argument("--offline", action="store_true",

@@ -95,3 +95,15 @@ CREATE TABLE IF NOT EXISTS park_factors (
     pitcher_friendly  REAL,
     PRIMARY KEY (team, season)
 );
+
+-- ── Keepalive ──────────────────────────────────────────────────────────────
+-- One row, rewritten daily by .github/workflows/keepalive.yml with the service
+-- key. The free tier pauses a project that has gone about a week without
+-- WRITES: reads every two days did not stop it (paused by 2026-12-15 after a
+-- seed write on 2026-12-07 and successful reads through 2026-12-14). RLS on
+-- with no policy: the anon key can neither read nor write it.
+CREATE TABLE IF NOT EXISTS keepalive (
+    id         SMALLINT    PRIMARY KEY,
+    pinged_at  TIMESTAMPTZ NOT NULL
+);
+ALTER TABLE keepalive ENABLE ROW LEVEL SECURITY;

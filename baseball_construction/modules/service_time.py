@@ -559,8 +559,8 @@ def service_through(season: int) -> pd.Series:
         out = service_days_through(season, _MATCHED)
         if _finished(season):
             text = out.rename_axis("key_mlbam").reset_index().sort_values("key_mlbam").to_csv(index=False)
-            if not path.exists() or path.read_text() != text:
-                path.write_text(text)
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                path.write_text(text, encoding="utf-8")
     elif path.exists():
         f = pd.read_csv(path)
         out = pd.Series(f["service_days"].to_numpy(), index=f["key_mlbam"].astype(int), name="service_days")
