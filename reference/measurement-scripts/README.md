@@ -4,18 +4,22 @@ status: living
 updated: 2026-12-22
 tags:
   - reference/index
+review: ready-for-human
+review_date: 2026-12-22
+reviewed_by: gpt-6.2-sol
 ---
 
 # Measurement scripts
 
 The scripts behind the vault's **Measured** figures, each with the output it
 printed (`.out`) beside it. When a note says "measured by
-`missing_bats_2025.py`", the script and its output are here. A figure in a note
-should appear in the matching `.out`; if it does not, the note is wrong.
+`missing_bats_2025.py`", the script and its output are here. Every figure a
+note attributes to a script is in its `.out` or follows directly from it; if
+not, the note is wrong.
 
 They are receipts, not a package. Each script was written to settle one
-question, reads the data directly and prints counts and filters with every
-result. None of them writes anything.
+question, reads the data directly and prints its results without writing data
+files.
 
 ## Running one
 
@@ -25,11 +29,11 @@ From the repository root:
 
 Most read `baseball_construction/data/raw/statcast_2025.parquet` — 711,897
 regular-season pitches. That file is not in the repository (it is gitignored,
-105 MB for 2025); `scripts/refresh.py` downloads it. The README examples and
-the talent figures read `baseball_construction/data/era/`, which is
-committed. Several scripts import the project's own event sets from
-`baseball_construction/modules/pitch_aggregates.py`, so a change there moves
-their output.
+105 MB for 2025); `baseball_construction/scripts/refresh.py` downloads it. The
+README examples and the talent figures use the committed
+`baseball_construction/data/era/` files. Several scripts import the project's
+own event sets from `baseball_construction/modules/pitch_aggregates.py`, so a
+change there moves their output.
 
 ## The scripts
 
@@ -41,7 +45,7 @@ their output.
 | `extension-release_measure.py` | release geometry, extension, arm angle and their tags | [extension](../knowledge/pitching/extension.md), [release columns](../measurement/release-columns.md), [arm angle](../metrics/borrowed/arm-angle.md), [release extension](../metrics/borrowed/release-extension.md), [radar or perceived velocity](../questions/radar-or-perceived-velocity.md) |
 | `slice5_2025.py` | talent estimate, framing, discrimination, survivorship | [talent estimate](../metrics/ours/talent-estimate.md), [framing](../metrics/ours/framing.md), [survivorship](../method/survivorship.md), [age curve](../questions/does-talent-need-an-age-curve.md), [discrimination](../questions/does-discrimination-predict-anything.md) |
 | `velocity.py`, `velocity_chrono.py`, `velocity_chrono2.py` | fastball velocity, swinging strikes and zone samples, in stored and thrown order | [velocity](../knowledge/pitching/velocity.md), [velocity columns](../measurement/velocity-columns.md), [fastball velocity](../metrics/borrowed/fastball-velocity.md), [whiffs above velocity](../metrics/ours/whiffs-above-velocity.md), [zone columns](../measurement/zone-columns.md) |
-| `swstr_split_design.py` | which split design produced velocity's swinging-strike series | [velocity](../knowledge/pitching/velocity.md) |
+| `swstr_split_design.py` | which split design produced velocity's fastball-only swinging-strike series | [velocity](../knowledge/pitching/velocity.md) |
 | `swstr_bf_split.py` | swinging-strike split-half in batters faced, the gate's unit | [whiffs above velocity](../metrics/ours/whiffs-above-velocity.md), [reliability](../method/reliability.md), [CSW rate](../metrics/borrowed/csw-rate.md) |
 | `csw_split_design.py` | CSW split-half by pitch against by plate appearance | [CSW rate](../metrics/borrowed/csw-rate.md), [missing bats](../knowledge/pitching/missing-bats.md) |
 | `hitting-knowledge.py` | the five hitting-knowledge notes' tables | [bat speed](../knowledge/hitting/bat-speed.md), [attack angle](../knowledge/hitting/attack-angle.md), [contact](../knowledge/hitting/contact.md), [damage](../knowledge/hitting/damage.md), [swing frontier](../knowledge/hitting/swing-frontier.md), [barrel rate](../metrics/borrowed/barrel-rate.md) |

@@ -1,7 +1,7 @@
 ---
 type: decisions
 status: living
-updated: 2026-12-05
+updated: 2026-12-22
 tags:
   - project/decisions
 ---
@@ -56,7 +56,7 @@ pair adds an observation and frequency enters through repetition.
 
 Whiffs have two rates with two names, both on one shared definition:
 `swstr_pct` per pitch and `whiff_per_swing` per swing (`pitch_mix.py:152`,
-`:189`), and the discipline loader reads the same sets.
+`:189-190`), and the discipline loader reads the same sets.
 
 Loosen the pair rule and the score measures pitches that never followed each
 other; split the names and a per-pitch rate gets compared with a per-swing one.
@@ -315,8 +315,9 @@ from SEASON_DATES), a portrait's era pool is every finished season plus its
 own, and its fingerprint hashed only the roots of that pool and its own tunnel
 file when this was decided. Today the per-season build fingerprint also covers
 all six league caches, selected database rows, cross-team rows and tokenized
-code (`team_portrait.py:2497`), and still omits raw Statcast and some directly
-read caches and feeds; [Architecture](ARCHITECTURE.md) has the inventory.
+code (`team_portrait.py:2497`, `:2627-2655`), and still omits raw Statcast and
+some directly read caches and feeds; [Architecture](ARCHITECTURE.md) has the
+inventory.
 Finished seasons are frozen until the next one finishes and joins them —
 a once-a-year re-rank, run by hand as the finalize.
 
@@ -350,7 +351,7 @@ Soto 2022 had 716 PA and 165 G against MLB's 664 and 153, and from 2021 on
 about a hundred hitters and a hundred pitchers per season carried October
 plate appearances into workloads and rate denominators.
 
-Now every Statcast load filters and rewrites a cache that held anything else,
+Now `pull_statcast_season` filters and rewrites a cache that held anything else,
 the BRef pulls are bounded by `SEASON_DATES`, and V18 compares each season's
 totals with the PA/BF regular-season Statcast counts — a leak shows up as
 totals running ahead, without naming any player.
@@ -434,8 +435,8 @@ Hence `build_fingerprint()`, which hashes the pools and every gate constant.
 `pitch_aggregates` was missing from it, and it is not a bystander — it owns the
 strike-zone geometry behind zone%, chase%, CSW% and framing. A change there
 moved tag output while leaving the fingerprint identical. The constants were
-also invisible by name: one pair was function-local and both were
-underscore-prefixed, which the `isupper()` filter skips.
+also invisible to the digest: one pair was function-local and both were
+underscore-prefixed. The digest skips names that start with an underscore.
 
 ### An in-progress season is not immutable
 
@@ -512,11 +513,11 @@ left out.
 
 ### It reads one database, with a key that cannot write
 
-So the dashboard reads published tables in Supabase and nothing else, through
-the REST API Supabase already serves for every table — no API service of our
-own to run. Its credential is the anon key; Row Level Security limits that key
-to SELECT on the serving tables, so "read-only" is what the credential can do,
-not a flag. `publish.py`, with the service key, is the only writer. Local
+The dashboard reads published team, league and Scout data through the REST API
+Supabase already serves for every table — no API service of our own to run. Its
+credential is the anon key; Row Level Security limits that key to SELECT on the
+serving tables, so "read-only" is what the credential can do, not a flag.
+`publish.py`, with the service key, is the only writer. Local
 development reads the same way, deliberately: one path, no modes, no fallbacks.
 
 Chosen against our own API service (more control, but a second thing to deploy
@@ -585,7 +586,7 @@ Skubal 2025 at 0.873; Soto 2024 surfaces Soto 2023.
 
 A hitter and a pitcher can share `player_id|team|season` (Ohtani does), and
 under a three-part key the later row won. The picker now appends the side
-(`dashboard/charts.py:4959`), and both RPCs match the four-part key against a
+(`dashboard/charts.py:4960`), and both RPCs match the four-part key against a
 row key ending in `side`. Comp candidates must share the target's side, and
 exclude every row with the target's player ID and season, whatever the team
 (`schema_serving.sql:312`) — a player's other stint is not his own comp.
@@ -605,7 +606,7 @@ produces no claim. `limited_sample` marks the player instead, which is
 honest about why nothing fired. See
 [reliability](../reference/method/reliability.md).
 
-**The code does not yet hold this line.** `reliability.py:108` sets
+**The code does not yet hold this line.** `reliability.py:119` sets
 `RELIABILITY_FLOOR = 0.5`, so a tag fires at half the stabilisation sample.
 `spin_efficiency.py:388` and `tunneling.py:342` shrink their inputs toward pool
 means before ranking. (`talent.py` also shrinks toward the league by `k`,
