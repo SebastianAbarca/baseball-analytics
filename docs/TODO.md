@@ -87,11 +87,11 @@ account is locked due to a billing issue."* As found:
 
 | PR | `validation` |
 |---|---|
-| #57, 13 days ago | ran 41s — **passed** |
-| #58, 3 days ago | never started — billing |
-| #59, 1 day ago | never started — billing |
-| #60, 9 hours ago | never started — billing |
-| #61, this branch | never started — billing |
+| #57, opened 2026-11-02 | ran 41s — **passed** |
+| #58, opened 2026-11-12 | never started — billing |
+| #59, opened 2026-11-13 | never started — billing |
+| #60, opened 2026-11-14 | never started — billing |
+| #61, opened 2026-11-15 (`claude/obsidian-vault`) | never started — billing |
 
 **#58 and #59 were merged to `main` anyway** — both are in the log as merge
 commits. So the last two changes to land, schema 29 among them, went in without
