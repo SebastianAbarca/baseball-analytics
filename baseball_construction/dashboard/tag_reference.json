@@ -149,7 +149,7 @@
      "tag": "high spin efficiency",
      "side": "P",
      "family": "deception",
-     "fires": 941,
+     "fires": 945,
      "population": "all",
      "floor": "100 (spin_efficiency)",
      "earned": "spin efficiency 100th pct against the same pitch types \u2014 more of the spin becomes movement than on comparable pitches"
@@ -167,7 +167,7 @@
      "tag": "quick pop",
      "side": "H",
      "family": "catcher",
-     "fires": 135,
+     "fires": 137,
      "population": "catchers_pop",
      "floor": "\u2014",
      "earned": "1.88s pop to second \u2014 among the fastest exchanges in the league"
@@ -185,7 +185,7 @@
      "tag": "soft tosser",
      "side": "P",
      "family": "arsenal",
-     "fires": 870,
+     "fires": 871,
      "population": "all",
      "floor": "\u2014",
      "earned": "average velocity 10th pct"
@@ -209,7 +209,7 @@
      "tag": "aggressive",
      "side": "H",
      "family": "approach",
-     "fires": 1325,
+     "fires": 1324,
      "population": "chase",
      "floor": "75 (FPS_pct)",
      "earned": "attacks first pitches and expands the zone (high FPS% + high chase%)"
@@ -227,7 +227,7 @@
      "tag": "changeup out pitch",
      "side": "P",
      "family": "arsenal",
-     "fires": 508,
+     "fires": 510,
      "population": "all",
      "floor": "\u2014",
      "earned": "Changeup put-away pitch \u2014 24% whiffs per pitch (top 20% for a changeup is 20%+)"
@@ -245,7 +245,7 @@
      "tag": "curveball out pitch",
      "side": "P",
      "family": "arsenal",
-     "fires": 321,
+     "fires": 322,
      "population": "all",
      "floor": "\u2014",
      "earned": "Curveball put-away pitch \u2014 19% whiffs per pitch (top 20% for a curveball is 16%+)"
@@ -299,7 +299,7 @@
      "tag": "free swinger",
      "side": "H",
      "family": "approach",
-     "fires": 1066,
+     "fires": 1068,
      "population": "chase",
      "floor": "50 (OSwing_pct)",
      "earned": "chase rate 100th pct \u2014 expands the zone"
@@ -353,7 +353,7 @@
      "tag": "oppo bat",
      "side": "H",
      "family": "batted-ball",
-     "fires": 548,
+     "fires": 547,
      "population": "all",
      "floor": "100 (BatGB_pct)",
      "earned": "opposite-field BIP rate 100th pct"
@@ -371,7 +371,7 @@
      "tag": "patterned",
      "side": "P",
      "family": "sequencing",
-     "fires": 757,
+     "fires": 760,
      "population": "all",
      "floor": "\u2014",
      "earned": "pitch-to-pitch entropy ratio 0.94 (10th pct) \u2014 strong repeatable sequences"
@@ -389,7 +389,7 @@
      "tag": "quick pitcher",
      "side": "P",
      "family": "sequencing",
-     "fires": 386,
+     "fires": 398,
      "population": "tempo",
      "floor": "\u2014",
      "earned": "15.6s between pitches, bases empty \u2014 among the fastest workers"
@@ -407,7 +407,7 @@
      "tag": "slider out pitch",
      "side": "P",
      "family": "arsenal",
-     "fires": 748,
+     "fires": 746,
      "population": "all",
      "floor": "\u2014",
      "earned": "Slider put-away pitch \u2014 25% whiffs per pitch (top 20% for a slider is 21%+)"
@@ -416,7 +416,7 @@
      "tag": "slow pitcher",
      "side": "P",
      "family": "sequencing",
-     "fires": 421,
+     "fires": 432,
      "population": "tempo",
      "floor": "\u2014",
      "earned": "19.8s between pitches, bases empty \u2014 among the slowest workers"
@@ -434,7 +434,7 @@
      "tag": "splitter out pitch",
      "side": "P",
      "family": "arsenal",
-     "fires": 91,
+     "fires": 92,
      "population": "all",
      "floor": "\u2014",
      "earned": "Splitter put-away pitch \u2014 26% whiffs per pitch (top 20% for a splitter is 23%+)"
@@ -443,7 +443,7 @@
      "tag": "steady mix",
      "side": "P",
      "family": "sequencing",
-     "fires": 736,
+     "fires": 735,
      "population": "all",
      "floor": "\u2014",
      "earned": "pitch mix moves only 10% between ahead and behind counts (10th pct) \u2014 same arsenal in any count"
@@ -452,7 +452,7 @@
      "tag": "sweeper out pitch",
      "side": "P",
      "family": "arsenal",
-     "fires": 153,
+     "fires": 159,
      "population": "all",
      "floor": "\u2014",
      "earned": "Sweeper put-away pitch \u2014 20% whiffs per pitch (top 20% for a sweeper is 19%+)"
@@ -461,7 +461,7 @@
      "tag": "tunneler",
      "side": "P",
      "family": "deception",
-     "fires": 2280,
+     "fires": 2279,
      "population": "all",
      "floor": "75 (tunnel_score)",
      "earned": "league tunnel score 100th pct \u2014 release paths converge, plate locations diverge"
@@ -503,7 +503,7 @@
      "tag": "bad blocker",
      "side": "H",
      "family": "catcher",
-     "fires": 88,
+     "fires": 87,
      "population": "catchers_blocking",
      "floor": "\u2014",
      "earned": "blocking 10th pct among catchers (-11 blocks above average, 68 PB+WP allowed)"
@@ -539,7 +539,7 @@
      "tag": "defensive liability",
      "side": "H",
      "family": "fielding",
-     "fires": 257,
+     "fires": 258,
      "population": "fielders_oaa",
      "floor": "\u2014",
      "earned": "outs above average 10th pct"
@@ -584,7 +584,7 @@
      "tag": "gap hitter",
      "side": "H",
      "family": "bat",
-     "fires": 335,
+     "fires": 337,
      "population": "spray",
      "floor": "150 (ISO)",
      "earned": "spray-confirmed extra-base production into the gaps, without home-run power (HR/FB 61th pct)"
@@ -593,7 +593,7 @@
      "tag": "good blocker",
      "side": "H",
      "family": "catcher",
-     "fires": 97,
+     "fires": 100,
      "population": "catchers_blocking",
      "floor": "\u2014",
      "earned": "blocking 100th pct among catchers (+16 blocks above average, 31 PB+WP allowed)"
@@ -620,7 +620,7 @@
      "tag": "high-K",
      "side": "H",
      "family": "bat-to-ball",
-     "fires": 721,
+     "fires": 720,
      "population": "all",
      "floor": "30 (K_pct)",
      "earned": "strikeout rate 100th pct (more Ks than 100% of this season's hitters)"
@@ -647,7 +647,7 @@
      "tag": "plus defender",
      "side": "H",
      "family": "fielding",
-     "fires": 272,
+     "fires": 270,
      "population": "fielders_oaa",
      "floor": "\u2014",
      "earned": "outs above average 90th pct"
@@ -656,7 +656,7 @@
      "tag": "plus power",
      "side": "H",
      "family": "bat",
-     "fires": 1175,
+     "fires": 1178,
      "population": "all",
      "floor": "100 (HardHit_pct)",
      "earned": "barrel + hard-hit 80th pct \u2014 real thump (ISO 42th pct)"
@@ -674,7 +674,7 @@
      "tag": "power bat",
      "side": "H",
      "family": "bat",
-     "fires": 994,
+     "fires": 990,
      "population": "all",
      "floor": "100 (HardHit_pct)",
      "earned": "barrel + hard-hit 100th pct \u2014 elite contact quality (ISO 100th pct)"
@@ -755,7 +755,7 @@
      "fires": 611,
      "population": "relievers",
      "floor": "\u2014",
-     "earned": "11.9% avg win-prob swing per PA \u2014 trusted with the tight spots"
+     "earned": "10.9% avg win-prob swing per PA \u2014 trusted with the tight spots"
     },
     {
      "tag": "mop-up duty",
