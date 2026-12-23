@@ -56,10 +56,10 @@ and clips the resulting fraction to `[0, 1]`. (`spin_efficiency.py:110–121`,
    pitcher rows of the same type in the input pool. The weight on the raw
    share is the valid pitch count for that type divided by 200, capped at
    full weight. The same count applies when Savant supplies the share.
-   (`spin_efficiency.py:380–395`, `ingest.py:1222–1245`, `reliability.py:95`.)
+   (`spin_efficiency.py:380–395`, `ingest.py:1259–1282`, `reliability.py:95`.)
 2. Rank those shrunken shares within pitch type. The code takes the ascending
    fractional rank with average ranks for ties and multiplies by 100.
-   (`spin_efficiency.py:418–421`, `ingest.py:1252–1259`.)
+   (`spin_efficiency.py:418–421`, `ingest.py:1289–1296`.)
 3. For each pitcher, average the type percentiles using the valid pitch counts
    as weights. Rank those averages with the same percentile function across
    all pitchers in the pool. The separate display value averages shrunken
@@ -117,7 +117,7 @@ The report could not verify the matched counts or the result without the
 Savant cache. The suite skips V13 with `--offline`, the mode used in CI, and
 neither `refresh.py` nor `nightly.py` calls the suite, so drift is caught only
 when someone runs it by hand.
-(`validation.py:53–56`, `:959–962`, `:983–1009`, `:2368`, `:2397–2404`.)
+(`validation.py:53–56`, `:959–962`, `:983–1009`, `:2706`, `:2737–2744`.)
 [CI configuration](../../../.github/workflows/checks.yml#L44)
 
 ## The old pooled rank tracked slider share

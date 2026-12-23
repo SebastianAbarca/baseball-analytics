@@ -179,7 +179,7 @@ at a fixed travel fraction.
   [`ingest.py:419–420`](../../baseball_construction/modules/ingest.py#L419)
 - The pitch-mix table averages `pfx_z` as `avg_ivb` and `pfx_x` as `avg_hb`
   by pitcher, season, throwing hand and pitch type.
-  [`pitch_mix.py:161–171`](../../baseball_construction/modules/pitch_mix.py#L161)
+  [`pitch_mix.py:165–175`](../../baseball_construction/modules/pitch_mix.py#L165)
 - The spin-efficiency physics path uses the velocity and acceleration
   coefficients to estimate transverse acceleration at mid-flight. The
   spin profile carries the delivered break fields as optional group means.

@@ -38,7 +38,7 @@ The test subtracts observed chase rate from observed zone-swing rate, the
 raw-rate definition in `team_portrait.py:3441–3443`. In the dashboard,
 `zone hunter` prefers the within-season rank of the difference between the
 separately shrunk talent estimates. The raw-rate path is the fallback.
-(`talent.py:260–262`, `talent.py:328–331`, `hitter_traits.py:228–233`,
+(`talent.py:279–281`, `talent.py:347–350`, `hitter_traits.py:228–233`,
 `hitter_traits.py:325–330`.)
 
 ## Holding chase fixed largely erases the walk association

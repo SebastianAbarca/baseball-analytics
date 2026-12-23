@@ -1,7 +1,7 @@
 ---
 type: architecture
 status: living
-updated: 2026-12-05
+updated: 2026-12-22
 tags:
   - project/architecture
 review: ready-for-human
@@ -158,14 +158,14 @@ compute. The builders (`refresh.py`, `build_league_identity.py`) and
 `publish.py` check the full fingerprint; `rederive_traits.py` compares only
 `data_fingerprint` and writes new build and gate stamps
 (`rederive_traits.py:197-199`). Publish's preflight refuses everything and
-exits 1 when an expected portrait fails it. A portrait refused after preflight
-is skipped alone, and the selected League and Scout branches still run before
-the exit 1 (`publish.py:112-118`, `:421-472`, `:508-514`). The dashboard checks
-only the gate half: it reads a published row only when `schema_version` and
-`gate_fingerprint` match the code it is running, so a gate constant changed
-over older portraits shows "being replaced" rather than old tags under new
-rules. An edit to a function body moves the build fingerprint and leaves that
-check unchanged.
+exits 1 when an expected portrait fails it (`publish.py:462-487`). The selected
+portraits are checked once more before the first write, and a portrait refused
+then stops the run before League and Scout, with exit 1 (`publish.py:107-122`,
+`:552-555`). The dashboard checks only the gate half: it reads a published row
+only when `schema_version` and `gate_fingerprint` match the code it is running,
+so a gate constant changed over older portraits shows "being replaced" rather
+than old tags under new rules. An edit to a function body moves the build
+fingerprint and leaves that check unchanged.
 
 **The database and the code are inputs too.** Until October 2026 only files
 were hashed. A seed rewrote the season totals portraits read, and a code change
@@ -240,7 +240,7 @@ than every other season.
 The derived history and prior pools are not hashed. History is a pure function
 of the `fg` roots, prior comes from a finished season's database rows, but that
 does not make the current roots or rows identify the values a build used: the
-loaders prefer existing derived files (`ingest.py:879-900`, `:914-918`). Both
+loaders prefer existing derived files (`ingest.py:917-920`, `:952-955`). Both
 are written lazily during a build — hashing them is what used to move the
 fingerprint under a running rebuild and force a second pass.
 
@@ -271,7 +271,10 @@ flowchart LR
 Order is not optional — every stale-cache bug in this project came from running
 it partially or out of sequence. `publish` comes last so nothing reaches the
 dashboard until the build that produced it is complete; it skips any portrait
-or league season whose content hash has not changed.
+or league season whose content hash has not changed. A failure in any earlier
+stage stops it: every stage returns a failure count, and the runner skips
+`publish` unless the sum is zero (`refresh.py:814-847`). The nightly job has
+the same gate over its own four counted steps (`nightly.py:205-241`).
 
 ---
 
@@ -375,9 +378,13 @@ by reading all 30 portraits of a season; it is now computed once at publish.
 **Scout and Compare** query `scout_players` through SQL functions —
 `scout_search`, `scout_name_search`, `scout_rows`, `scout_comps` — that mirror
 the in-memory filters, scoring, five sorts and tie order they replaced, so the
-database filters and only the drawn page travels. Comp vectors and their norms
-are computed at publish by the same Python that defines them; the cosine runs
-in SQL. Only the 80-tag catalogue is cached in-process.
+database filters and only the drawn page travels. Comp profiles are computed
+at publish by the same Python that defines them
+(`team_similarity.player_vector`, dots-v1: a player's percentile on every
+comparison row, plus the approach and results rows as scored); the gap scores
+run in SQL (`scout_score`, `scout_comps`, `schema_serving.sql:284-314`), and
+the stored `vec_norm` is 0, left over from the cosine they replaced
+(`publish.py:393-394`). Only the 80-tag catalogue is cached in-process.
 
 **JSON, not JSONB, for anything published as built.** JSONB re-sorts object
 keys, and the dashboard reads meaning into key order: the identity card shows
@@ -413,18 +420,37 @@ flowchart LR
 
     PUB -->|"upsert"| T
     T -->|"REST, read-only"| APP
-    KA["keepalive.yml<br/>every 2 days"] -.-> T
+    KA["keepalive.yml<br/>daily: writes a row,<br/>reads one"] -.-> T
 ```
 
 The image carries code only; `.dockerignore` excludes every data directory.
 Nothing is baked in or fetched at build time, so an image is the same whatever
 was published when it was built, and new data needs a publish, not a redeploy.
 
+What the repo shows about hosting the web tier is `railway.json`: build from
+the `Dockerfile`, one replica, a health check on `/` that waits up to 120
+seconds, restart on failure up to five times (`railway.json:3-13`). The
+Dockerfile binds gunicorn to `$PORT` and falls back to 8050 when it is unset
+(`Dockerfile:33-38`), because Railway assigns the port at runtime. `render.yaml`
+was deleted in the same change (`0beb441`, #66). It was the file that listed
+the web service's variables — `SUPABASE_URL` and the anon key,
+`SUPABASE_ANON_KEY` — and `railway.json` lists none, so nothing in the repo now
+says where they are set. Nor does the repo show what is deployed, or that it
+is running.
+
 The free-tier project pauses after about a week without activity, which with
-the dashboard reading straight from it would take the site down. The weekly
-seed job was not enough on its own — it succeeded on 2026-09-21 and the project
-had paused by the 2026-09-28 run — so `keepalive.yml` reads one published row
-with the anon key every two days and fails loudly if it cannot.
+the dashboard reading straight from it would take the site down. Reads do not
+count as activity. The weekly seed job was not enough on its own — it
+succeeded on 2026-09-21 and the project had paused by the 2026-09-28 run — and
+neither was a read every two days: the project paused by 2026-12-15, a week
+after the seed's write on 2026-12-07, with every read through 2026-12-14
+succeeding (`keepalive.yml:6-11`). So `keepalive.yml` now runs daily
+(`keepalive.yml:18`), writes one row to the `keepalive` table with the service
+key (`:44-55`; the table is in `schema.sql:105-109`, with row-level security
+on and no policy, so the anon key can neither read nor write it), and still
+reads one published row with the anon key, failing loudly if it cannot. The
+repo does not show whether the table exists in the live project or whether the
+daily write has kept it awake.
 
 ---
 

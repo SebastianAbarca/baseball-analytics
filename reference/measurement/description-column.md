@@ -1,13 +1,13 @@
 ---
 type: measurement
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-22
 tags:
   - measurement/statcast
   - measurement/pitching
 review: ready-for-human
-review_date: 2026-12-05
-reviewed_by: gpt-6.2-sol
+review_date: 2026-12-22
+reviewed_by: claude-sonnet-5-5
 ---
 
 # The `description` column records outcomes and umpire calls
@@ -38,7 +38,7 @@ and pitch-mix paths **derive** these flags by applying the shared sets to
 [`pitch_aggregates.py:223–224`](../../baseball_construction/modules/pitch_aggregates.py#L223) ·
 [`pitch_aggregates.py:323–324`](../../baseball_construction/modules/pitch_aggregates.py#L323) ·
 [`pitch_aggregates.py:352`](../../baseball_construction/modules/pitch_aggregates.py#L352) ·
-[`pitch_mix.py:152–155`](../../baseball_construction/modules/pitch_mix.py#L152)
+[`pitch_mix.py:156–159`](../../baseball_construction/modules/pitch_mix.py#L156)
 
 **Measured** on `statcast_2025.parquet` by `missing_bats_2025.py`, all 711,897
 local regular-season pitch rows across 873 pitchers, with the Tokyo Series
@@ -72,12 +72,14 @@ absent. Zero counts include checked but unobserved labels and missing values.
 
 `foul` and `foul_bunt` count as swings with contact. The shared sets count
 `foul_tip`, `bunt_foul_tip` and `missed_bunt` as swings, whiffs and CSW events.
-The legacy aggregate treated `foul_tip` as contact. The talent path still
-includes both tip labels in its private swing set and excludes both from
-its whiff and CSW flags.
+The legacy aggregate treated `foul_tip` as contact, and so did the talent
+path's private sets until #64. Talent now uses the shared sets, but its
+frozen counts were built before the change and still count both tip labels
+as contact.
 [Decisions](../../docs/DECISIONS.md#a-foul-tip-is-a-whiff-and-each-rate-says-what-it-divides-by) ·
-[`talent.py:57–59`](../../baseball_construction/modules/talent.py#L57) ·
-[`talent.py:80–97`](../../baseball_construction/modules/talent.py#L80) ·
+[`talent.py:54`](../../baseball_construction/modules/talent.py#L54) ·
+[`talent.py:84–101`](../../baseball_construction/modules/talent.py#L84) ·
+[Talent estimate](../metrics/ours/talent-estimate.md) ·
 [Contact rate](../metrics/borrowed/contact-rate.md)
 
 ## Automatic calls occupy pitch rows even without a pitch type
@@ -98,7 +100,7 @@ speed and `events` are present for those labels.
 local regular-season rows with `pitch_type = PO` have `description = pitchout`.
 The arsenal path excludes `PO` and rows without a pitch type before applying
 its event flags.
-[`pitch_mix.py:147–155`](../../baseball_construction/modules/pitch_mix.py#L147)
+[`pitch_mix.py:152–159`](../../baseball_construction/modules/pitch_mix.py#L152)
 
 ---
 

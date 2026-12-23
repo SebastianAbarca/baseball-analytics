@@ -75,7 +75,7 @@ the input pool. With `w = min(1, pair_count / 150)`, the weighted score is
 and converts weighted scores to ascending fractional ranks multiplied by
 100, with average ranks for ties.
 (`tunneling.py:335–349`, `tunneling.py:374–376`, `tunneling.py:412–444`,
-`reliability.py:96`, `ingest.py:1222–1245`, `ingest.py:1252–1262`.)
+`reliability.py:96`, `ingest.py:1259–1282`, `ingest.py:1289–1299`.)
 
 **Measured** on `statcast_2025.parquet`, by `movement_2025.py`, using the local
 regular season with the Tokyo Series games absent. Before the 10-pair gate,

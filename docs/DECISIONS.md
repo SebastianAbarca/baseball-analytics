@@ -55,8 +55,8 @@ fires at the 75th percentile of the league tunnel score, so every qualifying
 pair adds an observation and frequency enters through repetition.
 
 Whiffs have two rates with two names, both on one shared definition:
-`swstr_pct` per pitch and `whiff_per_swing` per swing (`pitch_mix.py:152`,
-`:189-190`), and the discipline loader reads the same sets.
+`swstr_pct` per pitch and `whiff_per_swing` per swing (`pitch_mix.py:37`,
+`:193-194`), and the discipline loader reads the same sets.
 
 Loosen the pair rule and the score measures pitches that never followed each
 other; split the names and a per-pitch rate gets compared with a per-swing one.
@@ -135,10 +135,17 @@ from Statcast; treat any Savant column named like a rate as suspect until
 checked.
 
 The sprint fix is at `ingest.py:475-487`: the rank is dropped and measured ft/s
-is joined from the sprint leaderboard by MLBAM ID. A shared replacement at
-`ingest.py:537-583` does the same for the other known rank columns, from pitch
-aggregates, when the BRef and Savant merge succeeds. The fallback paths can
-still pass ranks through as if they were measurements.
+is joined from the sprint leaderboard by MLBAM ID. A shared step,
+`_attach_sc_rates` (`ingest.py:605-635`), does the same for the other known
+rank columns (`ingest.py:549-565`), swapping in true rates from pitch
+aggregates. It runs on every path: when pitch aggregation fails in a
+non-strict merge, and on both Savant-only fallbacks, the rank columns are
+still dropped, so a rate goes missing instead of a rank passing as one (#64;
+V31 holds it). The database seed is strict and raises instead. Season
+aggregates are stamped `agg_cache_version` on save, and an unstamped cache is
+re-pulled rather than trusted (`ingest.py:803-820`) — which is also why the
+frozen `data/era` roots, written before the stamp, are an open row in
+[TODO](TODO.md) § 1.
 
 ### Foul balls carry `launch_speed`
 
@@ -487,8 +494,41 @@ Change it back and the first `tags` stage run on a machine without portraits
 silently replaces the tag vocabulary — in the repository and in the UI — with a
 document stating the project has no tags.
 
-`refresh.py:686` discards the return value, so that stage still reports success.
-The guard prevents the damage, not the misreport.
+The `tags` stage used to discard the return value, so it reported success.
+Since #63 `stage_tags` returns it (`refresh.py:721-733`) and the runner counts
+it (`refresh.py:838-839`): the refusal, exit code 2 (`tag_reference.py:193`),
+now fails the run and blocks publish. The guard prevents the damage; the count
+reports it.
+
+### Publication is skipped after any failure and writes nothing unchecked
+
+Publishing a build that half-failed puts two generations side by side in
+production. The rules, each written where it applies:
+
+- `refresh.py` skips `publish` when any earlier stage failed — "publishing its
+  survivors beside last night's files would mix generations"
+  (`refresh.py:840-847`). Every stage returns a failure count so that there is
+  something to skip on (#63).
+- `nightly.py` does the same before it writes: "last night's published season
+  is better than tonight's partial one" (`nightly.py:238-241`). Another
+  season's portrait going stale counts too (`nightly.py:160-174`).
+- `publish.py` checks every input before the first write — all 30 portraits
+  of each season in scope, each labelled with its own team and season, and
+  League's identity, pitch mix and tunnel inputs (`publish.py:439-521`) — and
+  checks the portraits it is about to send again, because inputs can change
+  after preflight (`publish.py:107-122`). A refused portrait stops the run
+  before League and Scout (`publish.py:552-555`).
+- An empty or reversed season scope is an error everywhere, not "all
+  seasons": whole-Scout mode deletes published rows its input lacks
+  (`publish.py:245`, `:343`, `:370`, `:453`, `:596-601`).
+- League may publish with an empty tunnel average. In Opening Week no arm has
+  reached the minimum pitch count, and that is not an incomplete build
+  (`publish.py:185-189`; `f92f6d4`, V32).
+
+Change it back and a failed `sources` pull, a refused portrait or an empty
+range publishes anyway, or deletes a season. What is still not covered is in
+[TODO](TODO.md) § 1, P1 #2: nightly discards the results of its `seed` and
+`rosters` steps, and publish is not one transaction.
 
 ---
 
@@ -523,8 +563,14 @@ development reads the same way, deliberately: one path, no modes, no fallbacks.
 Chosen against our own API service (more control, but a second thing to deploy
 and keep awake, with no second consumer to justify it yet) and against keeping
 files as a fallback (a second code path is the problem being removed). The cost
-is that the site depends on the database being awake; the free tier pauses
-after a week idle, so `keepalive.yml` reads a row every two days.
+is that the site depends on the database being awake. The free tier pauses a
+project after about a week without activity, and reads do not count:
+`keepalive.yml` read a row every two days and the project paused anyway, by
+2026-12-15, after a write on 2026-12-07 and successful reads through
+2026-12-14 (the workflow's own comment, `keepalive.yml:6-11`). It now writes
+one row daily with the service key (`keepalive.yml:44-55`; the `keepalive`
+table, `schema.sql:105-109`) and still reads one published row with the anon
+key.
 
 Published JSON is stored as `json`, not `jsonb`, because `jsonb` re-sorts
 object keys and the dashboard reads meaning into key order.
@@ -573,23 +619,37 @@ chosen on how they play; you can see it working in that Judge's comps are
 right-handed and Soto's are left-handed without either being sorted that way.
 
 They are available as a **filter** instead, which is the honest way to ask for
-the constraint.
+the constraint. The table above was measured on the tag-era comp vector, before
+dots-v1, and was not re-measured: handedness is still not a comparison row (it
+enters only the sign of arm-side movement,
+`scripts/team_similarity.py:226-242`), but release extension, an attribute in
+this section's terms, is now scored — a user decision of 2026-11-14 recorded in
+the comment above `PLAYER_SCALE`.
 
 ### A player matching himself is the validation
 
-Other seasons of the same player are deliberately kept in the candidate pool.
-If a player's nearest neighbour is not usually himself a year later, the
-similarity is not measuring anything stable. Skubal 2024's closest comp is
-Skubal 2025 at 0.873; Soto 2024 surfaces Soto 2023.
+Other seasons of the same player stay in the candidate pool, but since
+dots-v1 a comp list leaves them out unless the user switches on "include this
+player's other seasons" (`p_own`, `schema_serving.sql:314`, `:349`; the switch
+is `comp-own`, `dashboard/layout.py:1258`), because they crowd out everyone
+else: the SQL comment records that Judge 2025's top eight held five Judge
+seasons (`schema_serving.sql:301-302`). If a player's nearest neighbour is not
+usually himself a year later, the similarity is not measuring anything stable.
+The prototype measured that: a player's own next season lands in the top eight
+comps for 79% of hitters and 74% of pitchers, against 72% and 58% for the
+cosine it replaced, on 600 player-seasons per side at 300+ PA/BF, 2015–26 (the
+comment above `PLAYER_SCALE`, `scripts/team_similarity.py:295-323`). The 0.873
+this paragraph once quoted for Skubal was a cosine and has no counterpart
+under the new score.
 
 ### Compare and Scout keys carry the side; comps skip the target's stints
 
 A hitter and a pitcher can share `player_id|team|season` (Ohtani does), and
 under a three-part key the later row won. The picker now appends the side
-(`dashboard/charts.py:4960`), and both RPCs match the four-part key against a
+(`dashboard/charts.py:4967`), and both RPCs match the four-part key against a
 row key ending in `side`. Comp candidates must share the target's side, and
 exclude every row with the target's player ID and season, whatever the team
-(`schema_serving.sql:312`) — a player's other stint is not his own comp.
+(`schema_serving.sql:348`) — a player's other stint is not his own comp.
 Other seasons of him stay in, as above.
 
 Legacy three-part keys still resolve, by descending row order, so a caller that
@@ -625,9 +685,12 @@ names, two rates, two definitions. Savant settles the definition: with foul
 tips as whiffs, whiffs per swing match its arsenal whiff% within 0.04 points on
 1,228 pitcher x pitch-type rows (2025); as contact, 2.1 points low on every row.
 
-`pitch_aggregates.WHIFF_EVENTS / SWING_EVENTS / CSW_EVENTS` are now the only
-definitions everywhere except `talent.py`, which keeps private `_SWING` and
-`_WHIFF` sets whose `_WHIFF` omits `foul_tip` (OPEN in [TODO](TODO.md) § 1). See
+`pitch_aggregates.WHIFF_EVENTS / SWING_EVENTS / CSW_EVENTS` are the only
+definitions everywhere, `talent.py` included since #64 (`talent.py:54`; V23
+checks that the importers share the exact set objects). The talent counts
+written before that still treat a foul tip as contact: they carry a
+`method_version` now (`talent.py:133-141`), but the frozen `data/era` copies
+predate it, and that is OPEN in [TODO](TODO.md) § 1. See
 [contact rate](../reference/metrics/borrowed/contact-rate.md) and
 [the description column](../reference/measurement/description-column.md).
 `foul_bunt` is in `SWING_EVENTS` only (it counts as contact, like a foul);
@@ -643,6 +706,10 @@ plate discipline, sequencing or tunneling is computed kept serving the old
 numbers until someone remembered `--force-league`. Each now stamps
 `method_version`; bump the module's constant and every older cache rebuilds —
 on its next load and in refresh's `league` stage. Spin already worked this way.
+The same lesson reached two stores outside that stage: the talent counts stamp
+`method_version` (`talent.py:133-158`) and the season aggregates stamp
+`agg_cache_version` (`ingest.py:803-820`), and an unstamped file is rebuilt or
+re-pulled rather than trusted.
 
 ### Service time is MLB's own number, checked against every roster day
 

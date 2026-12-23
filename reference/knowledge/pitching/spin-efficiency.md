@@ -93,7 +93,7 @@ Magnus-only trajectory.
   reach the ceiling before clipping. The full validation suite can compare
   the physics estimates with Savant by pitch type. Offline checks skip that
   comparison. (`validation.py:56`, `validation.py:983–1006`,
-  `validation.py:2397–2404`)
+  `validation.py:2737–2744`)
 - **Elevation follows the listed home team.** A neutral-site pitch gets that
   team's park elevation if the code recognizes the team. Unknown or missing
   codes and an absent `home_team` column use a fixed default.

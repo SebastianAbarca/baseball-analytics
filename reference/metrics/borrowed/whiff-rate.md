@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-22
 tags:
   - metric/borrowed
   - metric/pitching
@@ -11,8 +11,8 @@ implemented_in:
   - "[[baseball_construction/modules/pitch_aggregates.py]]"
   - "[[baseball_construction/modules/pitch_mix.py]]"
 review: ready-for-human
-review_date: 2026-12-05
-reviewed_by: gpt-6.2-sol
+review_date: 2026-12-22
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Whiff rate
@@ -50,15 +50,15 @@ neither set.
   `_pitch` identifies the pitching side. `Whiff_pct_pitch_pct` ranks that
   per-swing rate within an era pool.
   [`ingest.py:541`](../../../baseball_construction/modules/ingest.py#L541) ·
-  [`ingest.py:554`](../../../baseball_construction/modules/ingest.py#L554) ·
+  [`ingest.py:558`](../../../baseball_construction/modules/ingest.py#L558) ·
   [`team_portrait.py:242`](../../../baseball_construction/modules/team_portrait.py#L242) ·
   [`team_portrait.py:285`](../../../baseball_construction/modules/team_portrait.py#L285) ·
   [`metric_contracts.py:180–181`](../../../baseball_construction/modules/metric_contracts.py#L180)
 - The arsenal computes `whiff_per_swing` by pitcher, season, throwing hand
   and pitch type, dropping `PO`, `EP`, `SC` and missing types. It reports
   `swstr_pct` alongside it, using the same numerator over pitches.
-  [`pitch_mix.py:148–161`](../../../baseball_construction/modules/pitch_mix.py#L148) ·
-  [`pitch_mix.py:189–190`](../../../baseball_construction/modules/pitch_mix.py#L189)
+  [`pitch_mix.py:153–165`](../../../baseball_construction/modules/pitch_mix.py#L153) ·
+  [`pitch_mix.py:193–194`](../../../baseball_construction/modules/pitch_mix.py#L193)
 
 ## Craft Strikeout uses the per-swing percentile
 
@@ -81,8 +81,8 @@ trait was retired from the trait list.
 [`pitcher_traits.py:583–587`](../../../baseball_construction/modules/pitcher_traits.py#L583) ·
 [`pitcher_traits.py:484–487`](../../../baseball_construction/modules/pitcher_traits.py#L484) ·
 [`pitcher_traits.py:402–405`](../../../baseball_construction/modules/pitcher_traits.py#L402) ·
-[`pitch_mix.py:289–298`](../../../baseball_construction/modules/pitch_mix.py#L289) ·
-[`pitch_mix.py:319–331`](../../../baseball_construction/modules/pitch_mix.py#L319) ·
+[`pitch_mix.py:287–296`](../../../baseball_construction/modules/pitch_mix.py#L287) ·
+[`pitch_mix.py:316–328`](../../../baseball_construction/modules/pitch_mix.py#L316) ·
 [`pitcher_traits.py:622–629`](../../../baseball_construction/modules/pitcher_traits.py#L622)
 
 ## The league misses on about a quarter of swings
@@ -152,14 +152,17 @@ the same pitch-type and sample filters as the Savant join.
   to get [swinging-strike rate](swinging-strike-rate.md). Two pitchers with
   the same whiff rate can get different numbers of misses per pitch if they
   draw swings at different rates.
-- **Check which code path supplied a whiff rate.** The talent model's private
-  sets put both foul-tip codes in the swing denominator and omit them from
-  the whiff numerator. This carries through to its whiff rate and its
-  complement, [contact rate](contact-rate.md).
-  [`talent.py:57–59`](../../../baseball_construction/modules/talent.py#L57) ·
-  [`talent.py:81`](../../../baseball_construction/modules/talent.py#L81) ·
-  [`talent.py:181–182`](../../../baseball_construction/modules/talent.py#L181) ·
-  [`talent.py:197`](../../../baseball_construction/modules/talent.py#L197)
+- **Check which counts supplied a whiff rate.** The talent code has used
+  these sets since #64, but the frozen counts the app ranks against were
+  built before it, with private sets that put both foul-tip codes in the
+  swing denominator and left them out of the whiff numerator. Until the era
+  is rebuilt, the served talent whiff rate and its complement,
+  [contact rate](contact-rate.md), follow the old sets.
+  [Talent estimate](../ours/talent-estimate.md) ·
+  [`talent.py:54`](../../../baseball_construction/modules/talent.py#L54) ·
+  [`talent.py:85`](../../../baseball_construction/modules/talent.py#L85) ·
+  [`talent.py:200–201`](../../../baseball_construction/modules/talent.py#L200) ·
+  [`talent.py:216`](../../../baseball_construction/modules/talent.py#L216)
 
 ---
 

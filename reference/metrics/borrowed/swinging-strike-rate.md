@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-22
 tags:
   - metric/borrowed
   - metric/pitching
@@ -13,8 +13,8 @@ implemented_in:
   - "[[baseball_construction/modules/pitcher_traits.py]]"
   - "[[baseball_construction/modules/reliability.py]]"
 review: ready-for-human
-review_date: 2026-12-05
-reviewed_by: gpt-6.2-sol
+review_date: 2026-12-22
+reviewed_by: claude-sonnet-5-5
 ---
 
 # Swinging-strike rate
@@ -31,11 +31,11 @@ though the bat makes contact.
 - `build_pitch_mix` computes `swstr_pct` as `n_whiff / n` within each
   pitcher-season, throwing hand and pitch type. It excludes missing and empty
   types and the `PO`, `EP` and `SC` codes, then applies pitch-count floors
-  (`pitch_mix.py:148–168`, `:174–199`).
+  (`pitch_mix.py:153–172`, `:178–203`).
 - `load_league_plate_discipline` computes `swstr_rate` as the mean of the
   whiff flag over all rows for each pitcher. It fits that rate on fastball
   velocity in its qualifying pool, subtracts the prediction from each
-  observed rate and ranks the residual (`pitch_mix.py:289–309`, `:319–331`).
+  observed rate and ranks the residual (`pitch_mix.py:287–306`, `:316–328`).
   `whiffs above velo` uses a configured cutoff at the 90th percentile of
   that pool's residuals (`pitcher_traits.py:376`, `:402–407`).
   [Whiffs above velocity](../ours/whiffs-above-velocity.md)
@@ -47,7 +47,7 @@ The profile picks the eligible secondary pitch with the largest
 and falls back to all candidates if none do. The returned rate is rounded
 before the trait compares it with the floor for that pitch type. If the
 type has no floor, the trait uses the pooled floor
-(`pitch_mix.py:422–427`, `:454–458`, `:552–576`,
+(`pitch_mix.py:419–424`, `:454–458`, `:549–575`,
 `pitcher_traits.py:442–448`, `:484–497`). Knuckleball profiles take a separate
 path (`pitcher_traits.py:464–469`).
 
@@ -139,8 +139,10 @@ with different workloads. The tag's evidence gate uses batters faced.
 
 - **Name the denominator.** Savant's arsenal whiff rate is per swing. Putting
   it against a per-pitch floor changes which pitches clear the gate.
-- **Match the event definition.** The talent path keeps a private `_WHIFF`
-  set that excludes both foul-tip codes (`talent.py:57–59`).
+- **Match the event definition.** The talent code has used the shared
+  `WHIFF_EVENTS` since #64 (`talent.py:54`, `talent.py:85`), but its frozen
+  counts predate that and exclude both foul-tip codes
+  ([talent estimate](../ours/talent-estimate.md)).
 - **Match pitch coverage.** A taken pitch stays in the all-pitch denominator.
   An automatic call changes the count and adds a row, while the arsenal rate
   drops rows without a pitch type.

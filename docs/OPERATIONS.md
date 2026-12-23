@@ -1,7 +1,7 @@
 ---
 type: runbook
 status: living
-updated: 2026-12-05
+updated: 2026-12-22
 tags:
   - project/operations
 review: ready-for-human
@@ -51,7 +51,7 @@ Stages run in dependency order. Two are opt-in, `sources` and `seed`.
 | `league` | rebuilds every league cache (tunnel, pitch mix, spin, plate discipline, mechanics, sequencing) where Statcast moved; spin also when its method changes, re-pulling Savant active spin | on |
 | `portraits` | rebuilds whatever the fingerprint (listed files, database rows, code, gates) marks stale; `--force-portraits` rebuilds all | on |
 | `tags` | regenerates TAGS.md and tag_reference | on |
-| `publish` | writes portraits, league seasons and Scout to the serving tables | on |
+| `publish` | writes portraits, league seasons and Scout to the serving tables; skipped when any earlier stage failed | on |
 
 ### Common invocations
 
@@ -95,6 +95,7 @@ real run does, so it cannot drift from what would actually happen.
 | raw Statcast for a season (top-up, backfill) | its six league caches and cross-team rows, then its portraits — the `league` stage does the first two |
 | a chart, a layout, a callback | nothing; restart the dashboard |
 | `TAGS.md` content | run `--stages tags`, about 3s |
+| the talent counts method (`COUNTS_METHOD_VERSION`) | the `league` stage rebuilds the counts of each season whose raw Statcast is on the machine; the `data/era` copies stay old until `freeze_era.py` |
 | anything published | `publish.py` (or `--stages publish`); the dashboard picks it up within 10 min |
 
 ---
@@ -141,17 +142,22 @@ python baseball_construction/scripts/publish.py
 ```
 
 Before writing anything it checks the expected portraits for the requested
-seasons: all 30 of each, every one carrying a build fingerprint that matches
-this machine's pools and gates, plus that each season's league identity file
-exists (it does not read the file). The fingerprint speaks only for the inputs
-it covers; see [ARCHITECTURE.md](ARCHITECTURE.md). One problem and nothing is
-written — no portraits, league or Scout — and it exits 1; rebuild or
-re-derive first. A portrait refused after preflight passes is skipped alone:
-the other portraits, then the selected League and Scout branches, still
-publish, and the run exits 1 at the end. Every artefact follows `--seasons`:
-Scout runs whole (and deletes published rows its input lacks) only when the
-scope is every season. `refresh.py` publishes the same way, and skips publish
-entirely when its portrait stage failed. After
+seasons: all 30 of each, every one readable, labelled with its own team and
+season, and carrying a build fingerprint that matches this machine's pools and
+gates, with no extra file in the season's directory whose payload names
+another team or season. Unless `--only` leaves League out, it also reads each
+season's league identity file, builds its pitch mix and tunnel average, and
+refuses an empty identity or pitch mix; an empty tunnel average, as in Opening
+Week, is accepted (`publish.py:439-521`). The fingerprint speaks only for the
+inputs it covers; see [ARCHITECTURE.md](ARCHITECTURE.md). One problem and
+nothing is written — no portraits, league or Scout — and it exits 1; rebuild
+or re-derive first. The selected portraits are checked once more just before
+the first write, and a portrait refused then stops the run before League and
+Scout, with exit 1 (`publish.py:107-122`, `:552-555`). An empty or reversed
+`--seasons` range is an error. Every artefact follows `--seasons`: Scout runs
+whole (and deletes published rows its input lacks) only when the scope is every
+season. `refresh.py` publishes the same way, and skips publish entirely when
+any stage failed, not only the portraits stage (`refresh.py:840-847`). After
 `rederive_traits.py`, publish as well: a re-derive changes portraits on disk,
 and nobody sees them until they are published.
 
@@ -239,20 +245,27 @@ day from March to October. With a season in progress it:
   (30 requests a night; `scripts/pull_rosters.py`);
 - force-rebuilds its 30 portraits and league identity;
 - publishes that season's portraits, league data and Scout rows — unless a
-  portrait failed or is still stale, or another season's portrait went stale;
-  then production stays as it was.
+  build step failed or a portrait is still stale, or another season's portrait
+  went stale; then production stays as it was.
 
-That gate covers the portraits, not every step. A step that raises stops the
-run before anything is written. But a failed season-totals pull only logs a
-warning and keeps the old cache (`refresh.py:347-352`), and the run goes on to
-publish. A portrait that publish itself refuses does not stop the league data
-and Scout rows going out either. Both are open as
+The gate counts the failures of the statcast, sources, league and portraits
+steps (`nightly.py:205-241`): a Statcast pull or backfill that raised or left
+games missing, a season-totals pull that failed and kept its old cache
+(`refresh.py:369-374`, counted since #63), a league cache that raised, a
+portrait that failed or is still stale. It also counts other seasons'
+portraits that went stale (`nightly.py:160-174`). Two things sit outside it.
+The `seed` and `rosters` steps' results are discarded (`nightly.py:221`,
+`:232`), so only an exception from them stops the run; and publish is three
+writes in sequence with no transaction, so a League or Scout failure leaves
+the portraits already written. A portrait that publish itself refuses now stops
+the run before League and Scout (`publish.py:552-555`). Both residuals are in
 [TODO](TODO.md) P1 #2.
 
 The scheduled run never rebuilds finished seasons; a manual `--season` can.
 With no season in progress it exits in seconds. It fails the run, and GitHub
-emails, unless all 30 portraits are current, publish refused none, and no
-other locally present portrait tests stale on its build stamp.
+emails, unless every counted step succeeded, all 30 portraits are current,
+publish refused none, and no other locally present portrait tests stale on its
+build stamp.
 
 Its data lives in GitHub's cache between runs. GitHub drops a cache unread for
 7 days, so the first run each spring bootstraps: the Chadwick register, the
@@ -270,9 +283,14 @@ gh workflow run nightly.yml -f season=2026 -f no_publish=true
 python baseball_construction/scripts/nightly.py --season 2026 --no-publish
 ```
 
-`keepalive.yml` also re-enables `keepalive`, `nightly` and `seed` every run.
-GitHub disables scheduled workflows in a public repository after 60 days with
-no commits, and the off-season is longer than that.
+`keepalive.yml` runs daily (`keepalive.yml:18`). It re-enables `keepalive`,
+`nightly` and `seed` every run (`:34-42`); GitHub disables scheduled workflows
+in a public repository after 60 days with no commits, and the off-season is
+longer than that. It also writes one row to the `keepalive` table with the
+service key (`:44-55`) and reads one published portrait key with the anon key
+(`:57-69`), because reads alone did not keep the free-tier project awake
+(`keepalive.yml:6-11`). The table is created in `schema.sql:105-109`; the
+workflow fails if it does not exist in the project.
 
 ---
 
@@ -305,6 +323,11 @@ data:
 4. `python baseball_construction/scripts/freeze_era.py`, then commit
    `data/era/`, `TAGS.md`, `dashboard/tag_reference.json` and
    `dashboard/strike_zones.json`.
+
+Two open rows in [TODO](TODO.md) § 1 concern what step 4 freezes today: the
+twelve `data/era/talent_counts_*.csv` predate the foul-tip fix, and the 24
+`data/era/fg_*` roots carry no `agg_cache_version`. `freeze_era.py --check`
+exits 1 when `data/era` is out of date, and writes nothing.
 
 Before the first step, check SEASON_DATES' end date against MLB's schedule
 or Statcast's `game_type` (`R` regular, `F` wild card, `D` division series). The

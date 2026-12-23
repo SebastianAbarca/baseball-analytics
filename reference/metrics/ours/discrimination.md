@@ -42,7 +42,7 @@ Inputs: Statcast `zone` (1–9 is in-zone), and `description` in `SWING_EVENTS`
 to count swings. The stored rates are `ZSwing_pct` and `OSwing_pct`
 (`chase_pct`); the talent path uses the `ZSwing_pct` and `OSwing_pct`
 estimates. Both paths pool all pitches: no pitch-type breakdown exists
-anywhere in the code (`pitch_aggregates.py:219-245`, `talent.py:92-111`).
+anywhere in the code (`pitch_aggregates.py:219-245`, `talent.py:96-115`).
 
 **Two computation sites exist, and they do not produce the same number:**
 
@@ -53,7 +53,7 @@ anywhere in the code (`pitch_aggregates.py:219-245`, `talent.py:92-111`).
 
 Both respect the rule above — neither differences percentiles — but one
 subtracts observed rates and the other subtracts shrunk estimates. The
-within-season percentile of the **talent** difference (`talent.py:307-331`,
+within-season percentile of the **talent** difference (`talent.py:326-350`,
 stored as `SwingDiscrim_pct`) takes precedence for `zone hunter`; the
 raw-rate difference (`team_portrait.py:3441-3443`) is the fallback
 (`hitter_traits.py:228-233`, `:325-330`).

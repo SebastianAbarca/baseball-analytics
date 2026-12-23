@@ -47,16 +47,20 @@ any Savant column named like a rate as suspect until checked.**
 
 There is no allow-list of columns confirmed as rates. Ingest keeps deny-lists
 of known rank columns instead, used to drop the ranks and promote raw-Statcast
-replacements (`baseball_construction/modules/ingest.py:546-560`):
+replacements (`baseball_construction/modules/ingest.py:549-564`):
 
 - `_SAVANT_PERCENTILE_BATTING`: `exit_velocity`, `hard_hit_percent`,
   `brl_percent`, `whiff_percent`, `chase_percent`, `xwoba`, `xba`
 - `_SAVANT_PERCENTILE_PITCHING`: `hard_hit_percent`, `brl_percent`,
   `whiff_percent`, `fb_velocity`, `xwoba`
 
+Since #64 the lists are applied even when the pitch aggregates fail or only
+Savant's data is available, so a rank is dropped rather than passed on under
+a rate's name (`ingest.py:578-589`, `:605-635`).
+
 Ingest also treats `k_percent` and `bb_percent` as ranks, and drops the
 percentile feed's hitter `sprint_speed` in favour of the separate ft/s
-leaderboard (`ingest.py:558-560`, `:471-484`, `:689-691`, `:761-763`).
+leaderboard (`ingest.py:562-564`, `:471-484`, `:727-729`, `:782-784`).
 
 ## Traps
 

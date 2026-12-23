@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-22
 tags:
   - metric/ours
   - metric/hitting
@@ -15,8 +15,8 @@ implemented_in:
   - "[[baseball_construction/modules/pitcher_traits.py]]"
   - "[[baseball_construction/modules/team_portrait.py]]"
 review: ready-for-human
-review_date: 2026-12-05
-reviewed_by: gpt-6.2-sol
+review_date: 2026-12-22
+reviewed_by: claude-opus-5-5
 ---
 
 # Talent estimate
@@ -26,7 +26,7 @@ to estimate their rate for that season. It weights recent performance more
 heavily when the metric calls for decay and pulls thin samples toward that
 season's league rate. The fitter tests how well the estimate predicts the
 next season's rate.
-(`talent.py:218–227`, `talent.py:237–259`, `fit_talent.py:46–63`.)
+(`talent.py:237–246`, `talent.py:256–278`, `fit_talent.py:46–63`.)
 
 ## Each season contributes performance relative to its own league
 
@@ -36,8 +36,8 @@ completed plate appearances. Completed plate appearances are rows with an
 event other than `truncated_pa`. Strikeouts include double plays, and the
 walk numerator uses `walk`. For each side and season, the league rate is
 the sum of all player numerators divided by the sum of their denominators.
-(`talent.py:57–60`, `talent.py:73–84`, `talent.py:92–97`,
-`talent.py:109–118`, `talent.py:174–203`, `talent.py:249–252`.)
+(`talent.py:64`, `talent.py:77–88`, `talent.py:96–101`,
+`talent.py:113–122`, `talent.py:193–222`, `talent.py:268–271`.)
 
 For each season `s` through season `N`, subtract the expected numerator
 (`league_rate_s * denominator_s`) from the player's numerator. Weight that
@@ -49,24 +49,48 @@ weight in the metric's own units. A larger `k` pulls the rate closer to the
 league, especially when the weighted denominator is small. A zero `decay`
 uses the current season alone. An estimate requires a positive weighted
 denominator. Hitter contact takes the complement of estimated whiff rate.
-(`talent.py:160–169`, `talent.py:181–182`, `talent.py:237–259`.)
+(`talent.py:179–188`, `talent.py:200–201`, `talent.py:256–278`.)
 
-## Talent counts foul tips as swings and as contact
+## Talent's code counts a foul tip as a whiff; its frozen counts do not
 
-Talent's private swing set omits `hit_into_play_no_out` and
-`hit_into_play_score` from the canonical set. Its whiffs are
-`swinging_strike`, `swinging_strike_blocked` and `missed_bunt`. Both foul-tip
-codes stay in the swing denominator. Talent CSW adds called strikes to its
-private whiffs, so both foul-tip codes are also absent from its CSW
-numerator. (`talent.py:57–59`, `talent.py:80–97`, `talent.py:181–182`,
-`talent.py:197–198`, `pitch_aggregates.py:47–60`.)
+Talent imports `SWING_EVENTS`, `WHIFF_EVENTS` and `CSW_EVENTS` from
+`pitch_aggregates`, so a foul tip is a whiff and a CSW event here as it is
+everywhere else. (`talent.py:54`, `talent.py:84–85`, `talent.py:101`,
+`talent.py:200–201`, `talent.py:216–217`, `pitch_aggregates.py:47–60`.)
 [The description column](../../measurement/description-column.md) ·
 [Whiff rate](../borrowed/whiff-rate.md)
 
+Until #64, merged 6 December 2026, talent kept private sets. Its whiffs
+were `swinging_strike`, `swinging_strike_blocked` and `missed_bunt`, and
+its swings left out `hit_into_play_no_out` and `hit_into_play_score`. Both
+foul-tip codes stayed in the swing denominator as contact and were absent
+from the CSW numerator.
+
+The data the app ranks against still follows the old sets. A counts file
+now records the method that built it, and the league stage rebuilds an
+older or unstamped one, but only for a season whose raw Statcast is on the
+machine. The nightly job copies the frozen `data/era` counts in and stages
+only the season in progress. None of the twelve frozen files, 2015–2026,
+has a `method_version` column (`era_counts_stamp.py`, run 2026-12-22), and
+`load_counts` reads them without checking. The fix reaches the served
+estimates when the era is rebuilt from raw Statcast and frozen again, which
+has not been done ([TODO](../../../docs/TODO.md)).
+(`talent.py:133–141`, `talent.py:150–158`, `talent.py:164–172`,
+`refresh.py:515–527`, `nightly.py:119–138`, `nightly.py:222`.)
+
+**Measured** by `era_counts_method.py`, which recomputes 2025 with the
+current code in memory: the frozen 2025 file was built with the old sets.
+Pitches, swings and plate appearances match it exactly; whiffs and CSW
+events come out 7,336 higher, which is the 7,303 `foul_tip` and 33
+`bunt_foul_tip` rows of the Statcast file it read. That file was replaced
+on 2026-12-22 by a pull outside this review and now holds 712,528 rows in
+2,430 games from 2025-03-18, the frozen counts' own total; the table below
+was measured on the earlier 711,897-row, 2,428-game file.
+
 **Measured** on `statcast_2025.parquet` by `slice5_2025.py`, across 711,897
 local regular-season pitch rows with the Tokyo Series games absent. The
-table counts rows by exact `description` where the canonical and talent
-swing or whiff definitions differ.
+table counts rows by exact `description` where the canonical and the old
+talent definitions differ.
 
 | Event counted only by the canonical definition | Counts that differ | n pitch rows |
 |---|---|---:|
@@ -99,7 +123,7 @@ Both comparison pools admit player-seasons that meet the applicable PA or BF
 floor in that player-season. Players below that floor can still receive a
 percentile against the qualified pool. Portraits store the estimates
 beside their ranks and carry `talent_n`, a separate decayed PA or BF count.
-(`talent.py:211–215`, `talent.py:263–264`, `talent.py:283–331`,
+(`talent.py:230–234`, `talent.py:282–283`, `talent.py:302–350`,
 `ingest.py:103–112`, `team_portrait.py:1201–1205`,
 `team_portrait.py:1454–1463`, `team_portrait.py:1552–1561`.)
 
@@ -112,8 +136,8 @@ beside their ranks and carry `talent_n`, a separate decayed PA or BF count.
   of estimated zone-swing rate minus estimated chase rate when available.
   The final evidence filter uses observed PA. (`hitter_traits.py:228–233`,
   `hitter_traits.py:245–348`, `hitter_traits.py:407–425`,
-  `hitter_traits.py:483`, `talent.py:207–209`, `talent.py:260–262`,
-  `talent.py:316–331`.) [Discrimination](discrimination.md)
+  `hitter_traits.py:483`, `talent.py:226–228`, `talent.py:279–281`,
+  `talent.py:335–350`.) [Discrimination](discrimination.md)
 - Pitcher outcome gates prefer era-ranked talent to the observed era
   rank when available. Those gates drive `bat-misser`, `pitch-to-contact`,
   `ground-baller`, `fly-ball prone`, `contact suppressor`, `elite control`,
@@ -125,8 +149,8 @@ beside their ranks and carry `talent_n`, a separate decayed PA or BF count.
   comps prefer era-ranked talent for their matching percentile inputs and
   fall back to the observed era percentile. (`charts.py:36–43`,
   `charts.py:1381–1406`, `charts.py:1475–1487`,
-  `team_similarity.py:300–311`, `team_similarity.py:341–351`,
-  `team_similarity.py:387–403`.)
+  `team_similarity.py:275–286`, `team_similarity.py:334–347`,
+  `team_similarity.py:403–419`.)
 
 ## Reliability
 
@@ -138,15 +162,15 @@ eligible portraits carry talent ranks, and whether those ranks agree in
 direction with observed ranks of the same stat. The rank-contract check
 also compares stored talent ranks with their paired absolute estimates.
 (`fit_talent.py:46–63`,
-`fit_talent.py:77–87`, `validation.py:1984–2000`,
-`validation.py:2043–2068`, `validation.py:2275–2293`,
-`validation.py:2295–2340`, `metric_contracts.py:240–244`.)
+`fit_talent.py:77–87`, `validation.py:2011–2027`,
+`validation.py:2070–2095`, `validation.py:2342–2360`,
+`validation.py:2362–2407`, `metric_contracts.py:240–244`.)
 
 The estimate has no age term. Its weights depend on the distance between
 seasons and the metric's fixed parameters. The age test would group signed
 next-season errors by the player's age at the time of the estimate. The
 local regular-season pitch sample cannot supply successive-season pairs on
-its own. (`talent.py:160–169`, `talent.py:237–264`, `fit_talent.py:46–63`.)
+its own. (`talent.py:179–188`, `talent.py:256–283`, `fit_talent.py:46–63`.)
 [Does talent need an age curve?](../../questions/does-talent-need-an-age-curve.md)
 
 ---

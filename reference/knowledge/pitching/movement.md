@@ -101,8 +101,8 @@ pitcher's fastball is an open question.
 The tag reads `fastball.avg_ivb` from the arsenal profile when the fastball
 family is four-seam (`pitcher_traits.py:471`, `pitcher_traits.py:476`,
 `pitcher_traits.py:477`). That value comes from the most-used fastball type's
-mean `pfx_z`, in feet (`pitch_mix.py:170`, `pitch_mix.py:367`,
-`pitch_mix.py:396`).
+mean `pfx_z`, in feet (`pitch_mix.py:174`, `pitch_mix.py:364`,
+`pitch_mix.py:393`).
 
 ## Open questions
 

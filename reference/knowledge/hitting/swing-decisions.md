@@ -74,7 +74,7 @@ Discrimination: 358 with 150+ on each side per half:
 
 So the axis `zone hunter` gates on is the least repeatable of the four. The
 gate reads the within-season percentile of the **talent** difference
-(`talent.py:307-331`, stored as `SwingDiscrim_pct`) when it exists, and falls
+(`talent.py:326-350`, stored as `SwingDiscrim_pct`) when it exists, and falls
 back to the raw-rate difference (`hitter_traits.py:228-233`, `:325-330`). The
 project bought independence from aggression and paid for it in reliability, and
 nothing in the docs states the second half of that trade.
@@ -96,7 +96,7 @@ nothing in the docs states the second half of that trade.
 - Is discrimination separable by pitch type? Judgment against breaking balls is
   plausibly a different skill from judgment against fastballs. Nothing tests
   that, and no code computes it: both paths pool all pitches
-  (`pitch_aggregates.py:219-245`, `talent.py:92-111`). Should one exist?
+  (`pitch_aggregates.py:219-245`, `talent.py:96-115`). Should one exist?
 - Does discrimination predict anything beyond its components — walk rate,
   wOBA, or next-season performance? See
   [the question](../../questions/does-discrimination-predict-anything.md).

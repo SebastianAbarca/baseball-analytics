@@ -30,12 +30,12 @@ estimate in both ways
 
 ## The estimator has no age term
 
-`Spec` carries no age field (`talent.py:160-169`). `estimate_panel` uses
+`Spec` carries no age field (`talent.py:179-188`). `estimate_panel` uses
 counts through the estimate season, discounts older seasons, and shrinks the
-result toward that season's league rate (`talent.py:218-257`). For a given
+result toward that season's league rate (`talent.py:237-276`). For a given
 metric, every player gets the same decay rule. Identical histories get the
 same weights at any age. Velocity is outside
-the talent specs (`talent.py:174-205`).
+the talent specs (`talent.py:193-224`).
 
 The fitter chooses decay and shrinkage by next-season Pearson correlation
 after centering predictions and outcomes within each target season
@@ -77,7 +77,7 @@ consecutive-season pairs.
   floor and report its regulars cohort separately. Use the rates from
   `estimate_panel` for the comparison. Portrait ranks answer cohort-relative
   questions (`fit_talent.py:34-63`, `fit_talent.py:66-83`,
-  `talent.py:283-292`).
+  `talent.py:302-311`).
 - Calculate `actual(N+1) − estimate(N)` and group it by the player's age at
   the end of June in season `N`, derived from the birth date. Report the
   signed mean, uncertainty, and number of eligible player-season pairs in
@@ -93,7 +93,7 @@ consecutive-season pairs.
 
 - The processed cache had no `talent_counts_*.csv` matches in the script's
   inventory. The fitter calls `load_counts`, which reads `data/processed`
-  (`fit_talent.py:66-71`, `talent.py:121-123`, `talent.py:146-153`). A
+  (`fit_talent.py:66-71`, `talent.py:125-127`, `talent.py:164-172`). A
   read-only run can load the frozen tables directly. A checkout without
   those tables or the Chadwick crosswalk needs the missing inputs first.
 - The portrait prefers Baseball Reference's season-specific age when

@@ -84,7 +84,7 @@ the forces would require more information about the ball's spin and flight.
 
 - The pitch-mix table takes arithmetic means of rate and axis. An arithmetic
   mean of angles can be misleading when pitches cluster across the start of
-  the scale. [`pitch_mix.py:172–173`](../../baseball_construction/modules/pitch_mix.py#L172)
+  the scale. [`pitch_mix.py:176–177`](../../baseball_construction/modules/pitch_mix.py#L176)
 - The pitcher aggregate sums and counts numeric spin rates to compute
   `avg_spin_rate`. [`pitch_aggregates.py:355–366`](../../baseball_construction/modules/pitch_aggregates.py#L355),
   [`pitch_aggregates.py:393`](../../baseball_construction/modules/pitch_aggregates.py#L393)

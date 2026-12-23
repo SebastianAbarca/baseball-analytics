@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-13
+updated: 2026-12-22
 tags:
   - metrics/hitting
   - metrics/borrowed
@@ -11,7 +11,7 @@ implemented_in:
   - "[[baseball_construction/modules/talent.py]]"
   - "[[baseball_construction/modules/hitter_traits.py]]"
 review: ready-for-human
-review_date: 2026-12-13
+review_date: 2026-12-22
 reviewed_by: claude-sonnet-5-5
 ---
 
@@ -24,7 +24,8 @@ contact rate = 1 − (whiffs / swings)
 ```
 
 Borrowed, not invented here — but **both terms of it are project choices**, and
-this project currently makes them two different ways. Operationalizes
+the talent counts the app serves still make them a different way from the
+rest of the project. Operationalizes
 [contact](../../knowledge/hitting/contact.md).
 
 ## The numerator: what counts as a whiff
@@ -34,7 +35,8 @@ a whiff, and each rate says what it divides by." A foul tip is a swing the
 batter got a piece of but did not control, and the ball goes to the catcher's
 mitt — functionally a swinging strike.
 
-**`talent.py` does not implement that.** Its sets are:
+**`talent.py` implements it now; the counts it serves were built before it
+did.** Until #64, merged 6 December 2026, its sets were:
 
 ```python
 _SWING = {swinging_strike, swinging_strike_blocked, foul, foul_tip,
@@ -42,23 +44,25 @@ _SWING = {swinging_strike, swinging_strike_blocked, foul, foul_tip,
 _WHIFF = {swinging_strike, swinging_strike_blocked, missed_bunt}
 ```
 
-`foul_tip` is in `_SWING` and absent from `_WHIFF`, so in the talent path a foul
-tip counts as **contact**. `missed_bunt` is a whiff there, which the stated
-convention does not mention either way.
+`foul_tip` was in `_SWING` and absent from `_WHIFF`, so in the talent path a
+foul tip counted as **contact**. #64 replaced both with the canonical
+`SWING_EVENTS` and `WHIFF_EVENTS` (`talent.py:54`, `talent.py:85`). The talent
+counts frozen in `data/era`, which the app ranks against, were all built with
+the old sets and carry no method stamp, so the served talent contact rate
+still counts a foul tip as contact until the era is rebuilt
+([talent estimate](../ours/talent-estimate.md), [TODO](../../../docs/TODO.md)).
 
-So two contact rates exist in this project and they are not the same number.
-Decisions itself records the difference as open: `talent.py` keeps private sets
-whose `_WHIFF` omits `foul_tip` (`TODO.md` § 1, "Found since"). This note does
-not resolve it; it states it.
+So two contact rates still exist in this project's output, and they are not
+the same number. This note states the difference; the rebuild removes it.
 
 Everything measured in this note and in
 [contact](../../knowledge/hitting/contact.md) counts a foul tip as a whiff, per
 the Decisions convention, with the three-event set `{swinging_strike,
 swinging_strike_blocked, foul_tip}` (bunts not counted). The canonical
 `WHIFF_EVENTS` (`pitch_aggregates.py:54-57`) add `missed_bunt` and
-`bunt_foul_tip`. Either way **those figures are not the ones `talent.py` would
-produce.** Neither is wrong; they are different metrics wearing one name, which
-is the thing a metric register exists to catch.
+`bunt_foul_tip`. Either way **those figures are not the ones the frozen talent
+counts produce.** Until the rebuild they are different metrics wearing one
+name, which is the thing a metric register exists to catch.
 
 ## The denominator: what counts as a swing
 
@@ -66,14 +70,16 @@ Two filters are in use, and they do not cover the same seasons.
 
 | filter | how | works for |
 |---|---|---|
-| description-based | the `_SWING` set above | every season |
+| description-based | `SWING_EVENTS` | every season |
 | bat-tracking | `bat_speed` is non-null | bat-tracking seasons only |
 
 **Measured** on `statcast_2025.parquet`, all 711,897 pitches: `bat_speed` is
 populated on 330,146 (**46.4%**). That is not exactly the swings. The
-description-based filter (the `description` column in `_SWING`) finds 338,883
-swings, and bat tracking catches 330,146 of them, **97.4%**. The 8,737 untracked
-swings are mostly balls in play ([swing columns](../../measurement/swing-columns.md)).
+description-based filter (the `description` column in `SWING_EVENTS`) finds
+338,883 swings, and bat tracking catches 330,146 of them, **97.4%**. The old
+`_SWING` gives the same count: the two codes it lacks have no 2025 rows
+([talent estimate](../ours/talent-estimate.md)). The 8,737 untracked swings are
+mostly balls in play ([swing columns](../../measurement/swing-columns.md)).
 An earlier version of this note said bat tracking was exact and was wrong.
 Bat tracking is also unavailable for older seasons.
 
@@ -141,13 +147,13 @@ in [Decisions](../../../docs/DECISIONS.md).
 
 ## Open questions
 
-- Which convention should win, and should `talent.py` change or should
-  [Decisions](../../../docs/DECISIONS.md) record two named rates? The defect is
-  already tracked in [TODO](../../../docs/TODO.md) § 1 ("Found since", OPEN).
-- Is `missed_bunt` a whiff? It is one in `talent.py` and in the canonical
-  `WHIFF_EVENTS`, beside `bunt_foul_tip` (`pitch_aggregates.py:54-57`), but
-  the stated convention does not mention bunts. See
-  [the description column](../../measurement/description-column.md).
+- When is the era rebuilt? #64 settled which convention wins: `talent.py`
+  changed to the canonical sets. The frozen counts still predate it, and the
+  rebuild has not been run ([TODO](../../../docs/TODO.md)).
+- Is `missed_bunt` a whiff? It is one in the canonical `WHIFF_EVENTS`, which
+  `talent.py` now shares, beside `bunt_foul_tip`
+  (`pitch_aggregates.py:54-57`), but the stated convention does not mention
+  bunts. See [the description column](../../measurement/description-column.md).
 - At what swing count does the split-half figure stop improving? Measured only
   at the 150 floor.
 - Does the −0.88 K-rate correlation hold per season, or was it measured once?

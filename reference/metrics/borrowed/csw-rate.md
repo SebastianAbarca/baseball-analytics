@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-13
+updated: 2026-12-22
 tags:
   - metric/borrowed
   - metric/pitching
@@ -14,7 +14,7 @@ implemented_in:
   - "[[baseball_construction/modules/pitcher_archetypes.py]]"
   - "[[baseball_construction/modules/philosophy.py]]"
 review: ready-for-human
-review_date: 2026-12-13
+review_date: 2026-12-22
 reviewed_by: claude-sonnet-5-5
 ---
 
@@ -48,9 +48,9 @@ aggregate applies a minimum batters-faced filter.
 The arsenal groups by pitcher, season, hand and pitch type. It divides the
 same event count by the size of that group after excluding absent types and
 `PO`, `EP` and `SC`, then applies pitch-type and pitcher volume filters.
-[`pitch_mix.py:148–168`](../../../baseball_construction/modules/pitch_mix.py#L148)
-· [`pitch_mix.py:176`](../../../baseball_construction/modules/pitch_mix.py#L176)
-· [`pitch_mix.py:191–199`](../../../baseball_construction/modules/pitch_mix.py#L191)
+[`pitch_mix.py:153–172`](../../../baseball_construction/modules/pitch_mix.py#L153)
+· [`pitch_mix.py:180`](../../../baseball_construction/modules/pitch_mix.py#L180)
+· [`pitch_mix.py:195–203`](../../../baseball_construction/modules/pitch_mix.py#L195)
 
 ## The percentile contributes to Power and the starter Ace modifier
 
@@ -77,9 +77,9 @@ whiff-per-swing percentile under the CSW key.
 
 The `first-pitch attacker` trait uses a first-pitch strike percentile built
 from `CSW_EVENTS | SWING_EVENTS` on first pitches.
-[`pitch_mix.py:232–238`](../../../baseball_construction/modules/pitch_mix.py#L232)
-· [`pitch_mix.py:311–315`](../../../baseball_construction/modules/pitch_mix.py#L311)
-· [`pitch_mix.py:332`](../../../baseball_construction/modules/pitch_mix.py#L332)
+[`pitch_mix.py:236–237`](../../../baseball_construction/modules/pitch_mix.py#L236)
+· [`pitch_mix.py:308–312`](../../../baseball_construction/modules/pitch_mix.py#L308)
+· [`pitch_mix.py:329`](../../../baseball_construction/modules/pitch_mix.py#L329)
 · [`pitcher_traits.py:358–363`](../../../baseball_construction/modules/pitcher_traits.py#L358)
 
 ## Called strikes account for more of the league rate than whiffs
@@ -162,12 +162,14 @@ design and understates CSW's repeatability.
   labels fall outside `CSW_EVENTS`. All-row measurements include them
   while a pitch-type filter drops them in this sample.
   [Description column](../../measurement/description-column.md)
-- **The talent estimate counts a different set of events.** `talent.py`
-  builds its CSW numerator with a private whiff set that excludes both
-  foul-tip codes and divides that count by pitch rows.
-  [`talent.py:57–59`](../../../baseball_construction/modules/talent.py#L57)
-  · [`talent.py:80–97`](../../../baseball_construction/modules/talent.py#L80)
-  · [`talent.py:198`](../../../baseball_construction/modules/talent.py#L198)
+- **The talent estimate's frozen counts use an older set.** `talent.py`
+  now builds its CSW numerator from `CSW_EVENTS` (#64) and divides it by
+  pitch rows. The frozen counts the app ranks against predate that: their
+  numerator is a private whiff set plus called strikes, without either
+  foul-tip code. [Talent estimate](../ours/talent-estimate.md)
+  · [`talent.py:54`](../../../baseball_construction/modules/talent.py#L54)
+  · [`talent.py:101`](../../../baseball_construction/modules/talent.py#L101)
+  · [`talent.py:217`](../../../baseball_construction/modules/talent.py#L217)
 
 ---
 

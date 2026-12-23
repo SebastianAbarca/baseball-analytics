@@ -1,0 +1,12 @@
+statcast_2025.parquet: 712,528 regular-season rows, 2,430 games, first 2025-03-18
+foul_tip rows: 7303  bunt_foul_tip rows: 33
+H pitch  current code    712,528  frozen    712,528  diff       +0
+H swing  current code    339,177  frozen    339,177  diff       +0
+H whiff  current code     85,660  frozen     78,324  diff   +7,336
+H csw    current code    201,234  frozen    193,898  diff   +7,336
+H pa     current code    182,926  frozen    182,926  diff       +0
+P pitch  current code    712,528  frozen    712,528  diff       +0
+P swing  current code    339,177  frozen    339,177  diff       +0
+P whiff  current code     85,660  frozen     78,324  diff   +7,336
+P csw    current code    201,234  frozen    193,898  diff   +7,336
+P pa     current code    182,926  frozen    182,926  diff       +0
