@@ -1,7 +1,7 @@
 ---
 type: decisions
 status: living
-updated: 2026-11-15
+updated: 2026-12-29
 tags:
   - project/decisions
 ---
@@ -44,6 +44,23 @@ break is partly baked in. Real mid-flight variation would need finer tracking
 to detect. That does not change the conclusion — you cannot tag what you cannot
 measure.
 
+### A tunnel pair is two consecutive pitches of different families
+
+`build_pitch_pairs` pairs a pitch with the one before it only when pitch
+numbers differ by exactly 1, in the same pitcher, game and at-bat, both pitches
+have type and location, and the two belong to different recognised families
+(`tunneling.py:220`). Pitches 1 and 3 with an untracked pitch 2 yield no pair;
+the review had found one, after refresh dropped the middle pitch. `tunneler`
+fires at the 75th percentile of the league tunnel score, so every qualifying
+pair adds an observation and frequency enters through repetition.
+
+Whiffs have two rates with two names, both on one shared definition:
+`swstr_pct` per pitch and `whiff_per_swing` per swing (`pitch_mix.py:37`,
+`:193-194`), and the discipline loader reads the same sets.
+
+Loosen the pair rule and the score measures pitches that never followed each
+other; split the names and a per-pitch rate gets compared with a per-swing one.
+
 ### Spectrum was removed
 
 A single power-versus-contact score is a ratio, and ratios normalise away the
@@ -53,14 +70,18 @@ hitters above spectrum 80 had an xwOBA below the 40th percentile** — the score
 was finding high-variance hitters, not good ones.
 
 Replaced with a two-axis power/contact plane where both axes are absolute, and
-results are colour. A hitter who is genuinely both now sits in the corner
-instead of averaging to the middle.
+results are colour (see [the swing
+frontier](../reference/knowledge/hitting/swing-frontier.md) and
+[conditioning](../reference/method/conditioning.md)). A hitter who is genuinely
+both now sits in the corner instead of averaging to the middle.
 
 ### `zone hunter` is built on discrimination, not zone-swing rate
 
-Raw zone-swing rate correlates **+0.81** with first-pitch-strike rate, which
-means a tag built on it would mostly restate `aggressive`. The tag fires on the
-*gap* between in-zone and out-of-zone swing rates — swinging at strikes more
+Raw [zone-swing rate](../reference/metrics/borrowed/zone-swing-rate.md)
+correlates **+0.81** with first-pitch-strike rate, which means a tag built on
+it would mostly restate `aggressive`. The tag fires on the
+[discrimination](../reference/metrics/ours/discrimination.md) gap between
+in-zone and out-of-zone swing rates — swinging at strikes more
 than balls — which is the skill the name implies.
 
 ### Out-pitch tags need a top-20% whiff rate for their pitch type
@@ -102,34 +123,50 @@ Every one of these was found because a tag fired at an implausible rate.
 
 ### Savant's percentile columns are ranks, not rates
 
-`exit_velocity` had a median of **49**. Not 88 mph — 49, because the column is
-a percentile rank. Same for `fb_velocity` (median 49, not ~94) and, worse,
-`sprint_speed`, which was *mixed*: some rows rates, some ranks. That made
-**26.2% of `elite speed` tags bogus**, including Jacob deGrom in four separate
-seasons.
+`exit_velocity` had a median of **49**. Not 88 mph — 49, because the column is a
+percentile rank ([percentiles vs ranks](../reference/percentiles-vs-ranks.md)).
+Same for `fb_velocity` (median 49, not ~94) and, worse, `sprint_speed`, which
+was *mixed*: some rows rates, some ranks. That made **26.2% of `elite speed`
+tags bogus**, including Jacob deGrom in four separate seasons.
 
 Anything ranked against a uniform 1–100 pool by an absolute threshold will fire
 on roughly the top N% no matter what the real distribution is. Derive rates
 from Statcast; treat any Savant column named like a rate as suspect until
 checked.
 
+The sprint fix is at `ingest.py:475-487`: the rank is dropped and measured ft/s
+is joined from the sprint leaderboard by MLBAM ID. A shared step,
+`_attach_sc_rates` (`ingest.py:605-635`), does the same for the other known
+rank columns (`ingest.py:549-565`), swapping in true rates from pitch
+aggregates. It runs on every path: when pitch aggregation fails in a
+non-strict merge, and on both Savant-only fallbacks, the rank columns are
+still dropped, so a rate goes missing instead of a rank passing as one (#64;
+V31 holds it). The database seed is strict and raises instead. Season
+aggregates are stamped `agg_cache_version` on save, and an unstamped cache is
+re-pulled rather than trusted (`ingest.py:803-822`) — which is also why the
+frozen `data/era` roots, written before the stamp, had to be refrozen (#68;
+[TODO](TODO.md) § 1).
+
 ### Foul balls carry `launch_speed`
 
-A batted-ball event is a ball put **in play**. Statcast records `launch_speed`
-on fouls too, and they are weakly hit by nature — counting them drags average
-exit velocity about 6 mph below the published figure and roughly halves
-hard-hit and barrel rate. Gate on `bb_type`, not on `launch_speed` being
+A batted-ball event is a ball put **in play**; see
+[damage](../reference/knowledge/hitting/damage.md). Statcast records
+`launch_speed` on fouls too, and they are weakly hit by nature — counting them
+drags average exit velocity about 6 mph below the published figure and roughly
+halves hard-hit and barrel rate. Gate on `bb_type`, not on `launch_speed` being
 present.
 
 ### `pfx_x` and `pfx_z` are in feet
 
-A four-seam's `pfx_z` is 1.32 — that is 15.8 inches of induced vertical break,
+See [movement columns](../reference/measurement/movement-columns.md). A
+four-seam's `pfx_z` is 1.32 — that is 15.8 inches of induced vertical break,
 in feet. `tunneling.py` divided by 12 as though the value were inches, a **12×
 understatement** of the movement term.
 
 ### Break is quadratic in time, not linear in distance
 
-At the commit point only **29.7%** of a pitch's break has happened, not the
+At the commit point only **29.7%** of a pitch's
+[break](../reference/knowledge/pitching/movement.md) has happened, not the
 57.5% that linear interpolation along the path implies. Combined with the unit
 bug above, the movement term at the tunnel point was understated **6.2×** —
 0.45 inches against a typical 1.72 inches of release-point scatter.
@@ -156,13 +193,18 @@ there is no obviously right answer to check against.
 
 ### Spin efficiency was a clipped constant, not a measurement
 
+([Spin efficiency](../reference/knowledge/pitching/spin-efficiency.md);
+[spin efficiency percentile](../reference/metrics/ours/spin-efficiency-percentile.md).)
+
 `theoretical_max = 0.00153 × rpm / mph × 12` left **90% of 2025 pitches at or
 above 1.0** before the clip (median ratio 3.0): the constant had no traceable
 source and was ~4× too small. Every fastball, sinker and changeup read 1.0, so
 the pooled percentile measured one thing — how few sliders a pitcher throws
-(Spearman −0.58 with slider share; half of `high spin efficiency` pitchers
-threw none). Against Savant's measured active spin it ranked four-seamers at
-Spearman 0.20.
+(Spearman −0.58 with slider share, on a population nobody recorded — the
+retired formula replayed on 2025's 544 qualified pitchers gives −0.319, see
+[What is it really measuring](../reference/method/what-is-it-really-measuring.md);
+half of `high spin efficiency` pitchers threw none). Against Savant's
+measured active spin it ranked four-seamers at Spearman 0.20.
 
 Now:
 
@@ -196,7 +238,13 @@ full ball radius on each side — half-width **0.833 ft**. Agreement **99.8%**.
 
 The zone *drawn* on the 3D chart uses the plate's own edge (0.7083 ft), because
 that is the rulebook zone. These are two different questions and the code keeps
-two constants on purpose.
+two constants on purpose. See [the strike
+zone](../reference/the-strike-zone.md).
+
+The 0.833 is fitted, not a spec: the pitcher path in `pitch_aggregates.py` and
+catcher framing both use it. 0.829 is only 0.7083 ft plus a nominal 1.45-inch
+ball radius, and a regulation ball (9–9.25 inches around) gives 0.8277–0.8310
+ft.
 
 ### The definition of `sz_top`/`sz_bot` changed in 2026
 
@@ -211,12 +259,15 @@ Altuve 65.6 vs 66), which is how the change was confirmed.
 ### Batter height does not belong in the portrait schema
 
 It looks like it should: ABS is defined per batter, so a league-average zone is
-the right average and the wrong individual. But `pitch_aggregates` already
-reads the **per-pitch** `sz_top`/`sz_bot` — which *is* that batter's zone — for
-zone%, chase%, CSW% and framing, the metrics that feed tags. Statcast omits
-them on 0.27% of pitches, and those now fall back to the median of the same
-data rather than a constant, so the fallback is era-correct without being told
-the era.
+the right average and the wrong individual. But `pitch_aggregates` already reads
+the **per-pitch** `sz_top`/`sz_bot` ([zone
+columns](../reference/measurement/zone-columns.md)) — which *is* that batter's
+zone — for zone%, chase%, CSW% and framing, the metrics that feed tags. Statcast
+omits them on 0.27% of pitches (the season was not recorded; on 2025 it is
+0.37%, 2,613 of 711,897 pitches, the same rows missing `zone`, `plate_x` and
+`plate_z` — see [zone columns](../reference/measurement/zone-columns.md)), and
+those now fall back to the median of the same data rather than a constant, so
+the fallback is era-correct without being told the era.
 
 `charts.strike_zone()` has exactly two consumers, and both legitimately want a
 league average: the era note, and the 3D arsenal chart, which draws one
@@ -237,9 +288,10 @@ Year to year: 0.69, 0.44, 0.65, then 0.36 into 2026.
 
 The skill is compressing, and it started before ABS: umpires have been closing
 on the rule's zone for years (the 50% called-strike edge went 0.945 → 0.843 ft
-against ABS's 0.829), which leaves less to steal. 2026 also records an
-overturned challenge as the machine's call — at least 2,662 challenges, 47%
-overturned, counting only those visible on the pitch that ended the PA.
+against the ABS zone's fitted 0.833), which leaves less to steal. 2026 also
+records an overturned challenge as the machine's call — at least 2,662
+challenges, 47% overturned, counting only those visible on the pitch that ended
+the PA.
 
 Kept anyway, because the signal is still mostly real: 0.60 means most of the
 2026 spread repeats within the season, and the poor end is stable (Pérez,
@@ -267,8 +319,13 @@ to depend on it. Two things made every portrait depend on every season:
 
 Now a season is either finished or in progress (`ingest.season_state`, read
 from SEASON_DATES), a portrait's era pool is every finished season plus its
-own, and its fingerprint hashes only the roots of that pool and its own tunnel
-file. Finished seasons are frozen until the next one finishes and joins them —
+own, and its fingerprint hashed only the roots of that pool and its own tunnel
+file when this was decided. Today the per-season build fingerprint also covers
+all six league caches, selected database rows, cross-team rows and tokenized
+code (`team_portrait.py:2497`, `:2627-2655`), and still omits raw Statcast and
+some directly read caches and feeds; [Architecture](ARCHITECTURE.md) has the
+inventory.
+Finished seasons are frozen until the next one finishes and joins them —
 a once-a-year re-rank, run by hand as the finalize.
 
 The cost is a fixed era during a season: May 2027's portraits rank against
@@ -291,7 +348,6 @@ seasons' copies are committed in `data/era/` (7 MB), refreshed at finalize by
 `freeze_era.py`. The runner ranks against exactly the pool this machine does,
 and the fingerprints agree.
 
-
 ### "Season" means the regular season, for every input
 
 Statcast was filtered to `game_type == "R"` only when a season was first
@@ -302,7 +358,7 @@ Soto 2022 had 716 PA and 165 G against MLB's 664 and 153, and from 2021 on
 about a hundred hitters and a hundred pitchers per season carried October
 plate appearances into workloads and rate denominators.
 
-Now every Statcast load filters and rewrites a cache that held anything else,
+Now `pull_statcast_season` filters and rewrites a cache that held anything else,
 the BRef pulls are bounded by `SEASON_DATES`, and V18 compares each season's
 totals with the PA/BF regular-season Statcast counts — a leak shows up as
 totals running ahead, without naming any player.
@@ -342,6 +398,23 @@ had the same double count — 2022's summed to 5,719 home runs against the
 league's 5,215 — and are now built per season before any portrait, ranked
 against the era pool, and frozen in `data/era/` with the fg roots.
 
+### Steal-attempt ranks are league-wide, and a traded player keeps one rank
+
+`high steal attempts` and `low steal attempts` fire at the 85th and 15th
+percentile of attempts, `(SB + CS) / (OBP * PA)`. That rate is ranked across
+the whole season's loaded hitters with 50+ estimated times on base, one row per
+MLBAM ID, zero- and one-attempt hitters included (`team_portrait.py:1041`).
+Ties take the average rank.
+
+A traded player's percentile is looked up by ID and reused across his team
+stints (`team_portrait.py:1081`), so both cards show the same rank. The rank
+used to be taken inside each `team_bat`, which made it teammate-relative: the
+reference population was a roster, not the league.
+
+Change it back and the same hitter flips tags with his employer. The October
+2026 review found exactly that
+([Review — 14 October 2026](reviews/REVIEW-2026-10-14.md)).
+
 ### Purge every layer or none
 
 Repairing the database is not enough. `team_portrait` ranks players against
@@ -357,8 +430,8 @@ This trap was sprung twice before the lesson stuck. See the cache stack in
 ### Schema version cannot detect a content change
 
 `PORTRAIT_SCHEMA_VERSION` detects a change of *shape*. Units and thresholds
-changing is a change of *content* at the same shape, so a portrait built
-minutes before a repair and one built after are indistinguishable to it. Thirty-one
+changing is a change of *content* at the same shape, so a portrait built minutes
+before a repair and one built after are indistinguishable to it. Thirty-one
 portraits carrying the current version and pre-repair units were skipped as
 cache hits.
 
@@ -369,8 +442,8 @@ Hence `build_fingerprint()`, which hashes the pools and every gate constant.
 `pitch_aggregates` was missing from it, and it is not a bystander — it owns the
 strike-zone geometry behind zone%, chase%, CSW% and framing. A change there
 moved tag output while leaving the fingerprint identical. The constants were
-also invisible by name: one pair was function-local and both were
-underscore-prefixed, which the `isupper()` filter skips.
+also invisible to the digest: one pair was function-local and both were
+underscore-prefixed. The digest skips names that start with an underscore.
 
 ### An in-progress season is not immutable
 
@@ -421,8 +494,41 @@ Change it back and the first `tags` stage run on a machine without portraits
 silently replaces the tag vocabulary — in the repository and in the UI — with a
 document stating the project has no tags.
 
-`refresh.py:686` discards the return value, so that stage still reports success.
-The guard prevents the damage, not the misreport.
+The `tags` stage used to discard the return value, so it reported success.
+Since #63 `stage_tags` returns it (`refresh.py:721-733`) and the runner counts
+it (`refresh.py:838-839`): the refusal, exit code 2 (`tag_reference.py:193`),
+now fails the run and blocks publish. The guard prevents the damage; the count
+reports it.
+
+### Publication is skipped after any failure and writes nothing unchecked
+
+Publishing a build that half-failed puts two generations side by side in
+production. The rules, each written where it applies:
+
+- `refresh.py` skips `publish` when any earlier stage failed — "publishing its
+  survivors beside last night's files would mix generations"
+  (`refresh.py:840-847`). Every stage returns a failure count so that there is
+  something to skip on (#63).
+- `nightly.py` does the same before it writes: "last night's published season
+  is better than tonight's partial one" (`nightly.py:238-241`). Another
+  season's portrait going stale counts too (`nightly.py:160-174`).
+- `publish.py` checks every input before the first write — all 30 portraits
+  of each season in scope, each labelled with its own team and season, and
+  League's identity, pitch mix and tunnel inputs (`publish.py:439-521`) — and
+  checks the portraits it is about to send again, because inputs can change
+  after preflight (`publish.py:107-122`). A refused portrait stops the run
+  before League and Scout (`publish.py:552-555`).
+- An empty or reversed season scope is an error everywhere, not "all
+  seasons": whole-Scout mode deletes published rows its input lacks
+  (`publish.py:245`, `:343`, `:370`, `:453`, `:596-601`).
+- League may publish with an empty tunnel average. In Opening Week no arm has
+  reached the minimum pitch count, and that is not an incomplete build
+  (`publish.py:185-189`; `f92f6d4`, V32).
+
+Change it back and a failed `sources` pull, a refused portrait or an empty
+range publishes anyway, or deletes a season. What is still not covered is in
+[TODO](TODO.md) § 1, P1 #2: nightly discards the results of its `seed` and
+`rosters` steps, and publish is not one transaction.
 
 ---
 
@@ -447,18 +553,24 @@ left out.
 
 ### It reads one database, with a key that cannot write
 
-So the dashboard reads published tables in Supabase and nothing else, through
-the REST API Supabase already serves for every table — no API service of our
-own to run. Its credential is the anon key; Row Level Security limits that key
-to SELECT on the serving tables, so "read-only" is what the credential can do,
-not a flag. `publish.py`, with the service key, is the only writer. Local
+The dashboard reads published team, league and Scout data through the REST API
+Supabase already serves for every table — no API service of our own to run. Its
+credential is the anon key; Row Level Security limits that key to SELECT on the
+serving tables, so "read-only" is what the credential can do, not a flag.
+`publish.py`, with the service key, is the only writer. Local
 development reads the same way, deliberately: one path, no modes, no fallbacks.
 
 Chosen against our own API service (more control, but a second thing to deploy
 and keep awake, with no second consumer to justify it yet) and against keeping
 files as a fallback (a second code path is the problem being removed). The cost
-is that the site depends on the database being awake; the free tier pauses
-after a week idle, so `keepalive.yml` reads a row every two days.
+is that the site depends on the database being awake. The free tier pauses a
+project after about a week without activity, and reads do not count:
+`keepalive.yml` read a row every two days and the project paused anyway, by
+2026-12-15, after a write on 2026-12-07 and successful reads through
+2026-12-14 (the workflow's own comment, `keepalive.yml:6-11`). It now writes
+one row daily with the service key (`keepalive.yml:44-55`; the `keepalive`
+table, `schema.sql:105-109`) and still reads one published row with the anon
+key.
 
 Published JSON is stored as `json`, not `jsonb`, because `jsonb` re-sorts
 object keys and the dashboard reads meaning into key order.
@@ -466,8 +578,8 @@ object keys and the dashboard reads meaning into key order.
 ### The store holds a key, not the portrait
 
 Dash sends a `dcc.Store`'s contents back to the server on *every* callback that
-reads it. With the 286 KB portrait in the store, one team switch uploaded
-**5.41 MB** — the same payload sixteen times over. With a key it is **11 KB**.
+reads it. With the portrait in the store, one team switch uploaded **5.41 MB**.
+With a key it is **11 KB**.
 
 Invisible on localhost, where upload is free, and punishing anywhere real,
 since upload is the scarce direction on a home connection.
@@ -507,14 +619,42 @@ chosen on how they play; you can see it working in that Judge's comps are
 right-handed and Soto's are left-handed without either being sorted that way.
 
 They are available as a **filter** instead, which is the honest way to ask for
-the constraint.
+the constraint. The table above was measured on the tag-era comp vector, before
+dots-v1, and was not re-measured: handedness is still not a comparison row (it
+enters only the sign of arm-side movement,
+`scripts/team_similarity.py:226-242`), but release extension, an attribute in
+this section's terms, is now scored — a user decision of 2026-11-14 recorded in
+the comment above `PLAYER_SCALE`.
 
 ### A player matching himself is the validation
 
-Other seasons of the same player are deliberately kept in the candidate pool.
-If a player's nearest neighbour is not usually himself a year later, the
-similarity is not measuring anything stable. Skubal 2024's closest comp is
-Skubal 2025 at 0.873; Soto 2024 surfaces Soto 2023.
+Other seasons of the same player stay in the candidate pool, but since
+dots-v1 a comp list leaves them out unless the user switches on "include this
+player's other seasons" (`p_own`, `schema_serving.sql:314`, `:349`; the switch
+is `comp-own`, `dashboard/layout.py:1258`), because they crowd out everyone
+else: the SQL comment records that Judge 2025's top eight held five Judge
+seasons (`schema_serving.sql:301-302`). If a player's nearest neighbour is not
+usually himself a year later, the similarity is not measuring anything stable.
+The prototype measured that: a player's own next season lands in the top eight
+comps for 79% of hitters and 74% of pitchers, against 72% and 58% for the
+cosine it replaced, on 600 player-seasons per side at 300+ PA/BF, 2015–26 (the
+comment above `PLAYER_SCALE`, `scripts/team_similarity.py:295-323`). The 0.873
+this paragraph once quoted for Skubal was a cosine and has no counterpart
+under the new score.
+
+### Compare and Scout keys carry the side; comps skip the target's stints
+
+A hitter and a pitcher can share `player_id|team|season` (Ohtani does), and
+under a three-part key the later row won. The picker now appends the side
+(`dashboard/charts.py:4967`), and both RPCs match the four-part key against a
+row key ending in `side`. Comp candidates must share the target's side, and
+exclude every row with the target's player ID and season, whatever the team
+(`schema_serving.sql:348`) — a player's other stint is not his own comp.
+Other seasons of him stay in, as above.
+
+Legacy three-part keys still resolve, by descending row order, so a caller that
+sends one can still get the later row. Change the new key back and a pitcher
+opens as a hitter, or the reverse, with no error.
 
 ---
 
@@ -523,7 +663,14 @@ Skubal 2025 at 0.873; Soto 2024 surfaces Soto 2023.
 Tags are gated on sample size, and the gate refuses rather than hedges. A
 metric below its stabilisation point does not produce a weaker claim — it
 produces no claim. `limited_sample` marks the player instead, which is
-honest about why nothing fired.
+honest about why nothing fired. See
+[reliability](../reference/method/reliability.md).
+
+**The code does not yet hold this line.** `reliability.py:119` sets
+`RELIABILITY_FLOOR = 0.5`, so a tag fires at half the stabilisation sample.
+`spin_efficiency.py:388` and `tunneling.py:342` shrink their inputs toward pool
+means before ranking. (`talent.py` also shrinks toward the league by `k`,
+deliberately.) [TODO](TODO.md) § 2 tracks it.
 
 About 45% of hitter-seasons fall under 100 PA. That is not an error: a lot of
 players get a cup of coffee. The marker sits on the player, not on the team, so
@@ -538,10 +685,19 @@ names, two rates, two definitions. Savant settles the definition: with foul
 tips as whiffs, whiffs per swing match its arsenal whiff% within 0.04 points on
 1,228 pitcher x pitch-type rows (2025); as contact, 2.1 points low on every row.
 
-`pitch_aggregates.WHIFF_EVENTS / SWING_EVENTS / CSW_EVENTS` are now the only
-definitions. A per-swing rate is `whiff_per_swing` / `Whiff_pct`; a per-pitch
-rate is `swstr_pct`. The out-pitch floors stay on the per-pitch scale they were
-fitted on, so they did not move.
+`pitch_aggregates.WHIFF_EVENTS / SWING_EVENTS / CSW_EVENTS` are the only
+definitions everywhere, `talent.py` included since #64 (`talent.py:54`; V23
+checks that the importers share the exact set objects). The talent counts
+written before that still treat a foul tip as contact: they carry a
+`method_version` now (`talent.py:133-141`). The frozen `data/era` copies
+predated it until #68 rebuilt and refroze them ([TODO](TODO.md) § 1). See
+[contact rate](../reference/metrics/borrowed/contact-rate.md) and
+[the description column](../reference/measurement/description-column.md).
+`foul_bunt` is in `SWING_EVENTS` only (it counts as contact, like a foul);
+`missed_bunt` and `bunt_foul_tip` are in all three sets, like `foul_tip`
+(`pitch_aggregates.py:47-60`). A per-swing rate is `whiff_per_swing` /
+`Whiff_pct`; a per-pitch rate is `swstr_pct`. The out-pitch floors stay on the
+per-pitch scale they were fitted on, so they did not move.
 
 ### A league cache knows which method built it
 
@@ -550,8 +706,14 @@ plate discipline, sequencing or tunneling is computed kept serving the old
 numbers until someone remembered `--force-league`. Each now stamps
 `method_version`; bump the module's constant and every older cache rebuilds —
 on its next load and in refresh's `league` stage. Spin already worked this way.
+The same lesson reached two stores outside that stage: the talent counts stamp
+`method_version` (`talent.py:133-158`) and the season aggregates stamp
+`agg_cache_version` (`ingest.py:803-822`), and an unstamped file is rebuilt or
+re-pulled rather than trusted.
 
 ### Service time is MLB's own number, checked against every roster day
+
+([Service time](../reference/service-time.md).)
 
 The estimate in `database.py` assumed a player was in the majors every day from
 his debut and subtracted injured-list days — which earn service — so it was
@@ -575,20 +737,29 @@ separated by whether their totals chain (a total never falls, and grows at
 most a season's worth). Lists and ledger agree within 10 days for 96–99% of
 players in every season compared.
 
-
 ---
 
 ## Related
 
 The baseball meaning behind these decisions:
 
-- [Percentiles vs ranks](../reference/percentiles-vs-ranks.md) — the trap behind the bogus `elite speed` tags
-- [Spin efficiency](../reference/spin-efficiency.md) — measured active spin, and the clipped constant it replaced
-- [The strike zone](../reference/the-strike-zone.md) — ABS, the ball-radius buffer, and the 2026 `sz_top` redefinition
-- [Pitch movement and break](../reference/pitch-movement-and-break.md) — why late break is a constant and `pfx` is in feet
-- [Whiffs, swings and CSW](../reference/whiffs-swings-and-csw.md) — foul tips, and what each rate divides by
-- [Plate discipline](../reference/plate-discipline.md) — discrimination versus raw zone-swing rate
-- [Service time](../reference/service-time.md) — MLB's own number and the roster ledger
+- [Percentiles vs ranks](../reference/percentiles-vs-ranks.md) — the trap behind
+  the bogus `elite speed` tags
+- [Spin efficiency](../reference/knowledge/pitching/spin-efficiency.md) and
+  [its percentile](../reference/metrics/ours/spin-efficiency-percentile.md) —
+  measured active spin, and the clipped constant it replaced
+- [The strike zone](../reference/the-strike-zone.md) — ABS, the ball-radius
+  buffer, and the 2026 `sz_top` redefinition
+- [Movement](../reference/knowledge/pitching/movement.md) and
+  [tunnelling](../reference/knowledge/pitching/tunneling.md) — why
+  late break is a constant and `pfx` is in feet
+- [Whiff rate](../reference/metrics/borrowed/whiff-rate.md) and
+  [denominator choice](../reference/method/denominator-choice.md) — foul tips,
+  and what each rate divides by
+- [Swing decisions](../reference/knowledge/hitting/swing-decisions.md) —
+  discrimination versus raw zone-swing rate
+- [Service time](../reference/service-time.md) — MLB's own number and the roster
+  ledger
 
 The system these decisions describe:
 

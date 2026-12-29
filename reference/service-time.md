@@ -1,7 +1,7 @@
 ---
 type: reference
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - reference/rules
   - reference/roster
@@ -74,6 +74,12 @@ Lists and ledger agree **within 10 days for 96–99% of players** in every seaso
 compared. Two independent derivations landing that close is the reason to trust
 either.
 
+The residual 1–4% matters less than it might, because nothing shows service
+time to a user. It feeds team-level control tiers and PA-weighted tenure in the
+team portrait (`baseball_construction/modules/team_portrait.py:495-512`,
+`:607-611`), and the chart helper that would display them is mounted nowhere in
+the current layout. It is a gate, not a figure anyone reads.
+
 ## Traps
 
 - **Never subtract IL days.** They count.
@@ -89,8 +95,6 @@ either.
   is available?
 - Minor-league option days and the 20-day rule do not appear above. Are they
   simply out of scope for this project's use?
-- Does anything downstream display service time to a user, or is it only used
-  as a gate? That determines how much the residual 1–4% disagreement matters.
 
 ## Sources
 
@@ -99,6 +103,6 @@ either.
 - [Operations](../docs/OPERATIONS.md) — `scripts/pull_mls.py` and
   `scripts/pull_rosters.py`
 - [Review — 12 October 2026](../docs/reviews/REVIEW-2026-10-12.md) § 11, and
-  [Review — 14 October 2026](../docs/reviews/REVIEW-2026-10-14.md), where the IL-day
-  subtraction was still recorded as open
+  [Review — 14 October 2026](../docs/reviews/REVIEW-2026-10-14.md), where the
+  IL-day subtraction was still recorded as open
 - [Reference index](README.md) · [Home](../HOME.md)

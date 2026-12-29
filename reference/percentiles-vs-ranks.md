@@ -1,7 +1,7 @@
 ---
 type: reference
 status: living
-updated: 2026-11-15
+updated: 2026-12-05
 tags:
   - reference/methodology
   - reference/data-quality
@@ -45,6 +45,23 @@ that is obvious once seen and invisible in aggregate.
 The standing rule from that episode: **derive rates from Statcast, and treat
 any Savant column named like a rate as suspect until checked.**
 
+There is no allow-list of columns confirmed as rates. Ingest keeps deny-lists
+of known rank columns instead, used to drop the ranks and promote raw-Statcast
+replacements (`baseball_construction/modules/ingest.py:549-564`):
+
+- `_SAVANT_PERCENTILE_BATTING`: `exit_velocity`, `hard_hit_percent`,
+  `brl_percent`, `whiff_percent`, `chase_percent`, `xwoba`, `xba`
+- `_SAVANT_PERCENTILE_PITCHING`: `hard_hit_percent`, `brl_percent`,
+  `whiff_percent`, `fb_velocity`, `xwoba`
+
+Since #64 the lists are applied even when the pitch aggregates fail or only
+Savant's data is available, so a rank is dropped rather than passed on under
+a rate's name (`ingest.py:578-589`, `:605-635`).
+
+Ingest also treats `k_percent` and `bb_percent` as ranks, and drops the
+percentile feed's hitter `sprint_speed` in favour of the separate ft/s
+leaderboard (`ingest.py:562-564`, `:471-484`, `:727-729`, `:782-784`).
+
 ## Traps
 
 - **Direction is per metric, not global.** A 5th-percentile chase rate is
@@ -55,8 +72,9 @@ any Savant column named like a rate as suspect until checked.**
   patient — and in a similarity metric there is no obviously right answer to
   check against, so it would have gone unnoticed.
 - **Pooling across pitch types ranks the pitch mix, not the skill.** See
-  [Spin efficiency](spin-efficiency.md) for the case where this produced a
-  metric that measured how few sliders a pitcher throws.
+  [Spin efficiency percentile](metrics/ours/spin-efficiency-percentile.md) for
+  the case where this produced a metric that measured how few sliders a
+  pitcher throws.
 - **A median near 49–50 is the tell.** Any column whose median sits there is a
   rank until proven otherwise.
 
@@ -64,8 +82,8 @@ any Savant column named like a rate as suspect until checked.**
 
 - Is there a cheap invariant worth asserting at ingest — flagging any column
   whose median lands in, say, 45–55 and whose range is 1–100?
-- Which Savant columns have been positively confirmed as rates, and is that
-  list written down anywhere other than in the code?
+- Should the ingest deny-list be mirrored in `reference/`? It is the only
+  record of which Savant columns are ranks.
 
 ## Sources
 

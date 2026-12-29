@@ -1,0 +1,11 @@
+Physics and fastball whiff splits on the same fastballs, chronological
+25 per half, n players 709 n rows 35450 r {'whiff': 0.2328937139764785, 'release_speed': 0.9961587522332862, 'release_extension': 0.9973622218752267, 'arm_angle': 0.9983932286674237} k {'whiff': 82.3451042243455, 'release_speed': 0.09640149619983274, 'release_extension': 0.06611886000187917, 'arm_angle': 0.040233930039790256}
+50 per half, n players 620 n rows 62000 r {'whiff': 0.327985309060606, 'release_speed': 0.9980939074177398, 'release_extension': 0.9986338507055296, 'arm_angle': 0.9993205689578877} k {'whiff': 102.44585235602996, 'release_speed': 0.09548663548060166, 'release_extension': 0.06840091057924713, 'arm_angle': 0.03399464912550165}
+150 per half, n players 400 n rows 120000 r {'whiff': 0.60971578361211, 'release_speed': 0.9993559710316825, 'release_extension': 0.9995091667385476, 'arm_angle': 0.99968489206405} k {'whiff': 96.01626533491097, 'release_speed': 0.09666660133915705, 'release_extension': 0.07366114455767958, 'arm_angle': 0.04728108903888639}
+All-pitch whiff splits, chronological
+25 per half, n players 782 n rows 39100 r {'whiff': 0.11271362654177886} k {'whiff': 196.80104364518348}
+50 per half, n players 726 n rows 72600 r {'whiff': 0.233623633125683} k {'whiff': 164.01944371399017}
+150 per half, n players 572 n rows 171600 r {'whiff': 0.4365158572534654} k {'whiff': 193.6301282244179}
+25 per half, n pitchers 709 r raw/residual 0.095 0.065
+50 per half, n pitchers 620 r raw/residual 0.224 0.192
+150 per half, n pitchers 400 r raw/residual 0.476 0.417

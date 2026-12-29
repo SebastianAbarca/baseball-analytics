@@ -1,0 +1,19 @@
+pitches 711897
+canonical swings 338883
+canonical swings with both intercepts 329693
+capped 25/half intercept_ball_minus n=582 r=+0.7010 SB=+0.8242
+capped 25/half intercept_ball_minus n=582 r=+0.7139 SB=+0.8330
+capped 25/half whiff                n=582 r=+0.4416 SB=+0.6127
+capped 50/half intercept_ball_minus n=525 r=+0.8293 SB=+0.9067
+capped 50/half intercept_ball_minus n=525 r=+0.8505 SB=+0.9192
+capped 50/half whiff                n=525 r=+0.5276 SB=+0.6907
+capped 150/half intercept_ball_minus n=387 r=+0.9361 SB=+0.9670
+capped 150/half intercept_ball_minus n=387 r=+0.9384 SB=+0.9682
+capped 150/half whiff                n=387 r=+0.7196 SB=+0.8369
+whiff target at 150 +0.7196
+crossover intercept_ball_minus: first N/half with r >= whiff@150: N=28 n=579 r=+0.7228
+crossover intercept_ball_minus: first N/half with r >= whiff@150: N=26 n=581 r=+0.7219
+spread (std) capped 150/half intercept_ball_minus n=387 r=+0.5801
+spread (std) capped 150/half intercept_ball_minus n=387 r=+0.5972
+spread (std) uncapped floor 150/half intercept_ball_minus n=387 r=+0.7667
+spread (std) uncapped floor 150/half intercept_ball_minus n=387 r=+0.7541

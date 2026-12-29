@@ -26,14 +26,26 @@ league-percentile gate, carrying the number that earned it.
 
 ```
 Juan Soto · NYY 2024
-  patient          chase rate 4th pct — lays off pitches outside the zone
-  power bat        ISO 91st pct
-  walk machine     walk rate 97th pct
+  power bat           barrel + hard-hit 98th pct — elite contact quality (ISO 98th pct)
+  walk machine        walk rate 100th pct
+  patient             chase rate 1st pct — lays off pitches outside the zone
+
+Luis Arráez · SD 2025
+  weak contact        barrel + hard-hit composite 2nd pct
+  rarely strikes out  strikeout rate 0th pct of the season — elite bat-to-ball
+
+Julio Rodríguez · SEA 2025
+  power bat           barrel + hard-hit 86th pct — elite contact quality (ISO 83rd pct)
+  free swinger        chase rate 93rd pct — expands the zone
+  aggressive          attacks first pitches and expands the zone (high FPS% + high chase%)
 ```
 
+A selection of each player's tags, printed as the app prints them.
+
 Eighty tags exist, and **every single firing carries an evidence string.**
-A league-average player carries none — that is the point. There are no boxes and nobody is assigned an
-archetype.
+Apart from handedness, which every profile with a recorded side carries, a
+league-average player carries none — that is the point. There are no boxes
+and nobody is assigned an archetype.
 
 ---
 

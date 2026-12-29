@@ -1,0 +1,209 @@
+﻿statcast_2025.parquet pitches 711897 columns 119
+leaderboard columns present []
+tracked 330146 share of pitches 0.46375529044229713 canonical swings 338883 tracked canonical 330146 untracked canonical 8737 tracked outside canonical 0
+tracked outside canonical descriptions {}
+bat_speed.notna() whiff league contact 0.7439223858535315
+contact bat_speed.notna() whiff swing parity: n=387, r=+0.84825708, SB=+0.91789945
+contact bat_speed.notna() whiff all-pitch parity: n=381, r=+0.87109223, SB=+0.93110560
+value bat_speed.notna() whiff, 300+ swings: n=387, r=+0.00730141
+value bat_speed.notna() whiff, speed tercile 1: n=129, r=+0.21328581
+value bat_speed.notna() whiff, speed tercile 2: n=129, r=+0.23513596
+value bat_speed.notna() whiff, speed tercile 3: n=129, r=+0.13036719
+value bat_speed.notna() whiff, 300+ swings with run value: n=387, r=+0.00730141
+complete value bat_speed.notna() whiff, speed tercile 1: n=129, r=+0.21328581
+complete value bat_speed.notna() whiff, speed tercile 2: n=129, r=+0.23513596
+complete value bat_speed.notna() whiff, speed tercile 3: n=129, r=+0.13036719
+contact bat_speed.notna() whiff, run value present: n=387, r=+0.84825708, SB=+0.91789945
+bat_speed.notna() note_whiff league contact 0.7446039025158566
+contact bat_speed.notna() note_whiff swing parity: n=387, r=+0.84967659, SB=+0.91872990
+contact bat_speed.notna() note_whiff all-pitch parity: n=381, r=+0.87118297, SB=+0.93115744
+value bat_speed.notna() note_whiff, 300+ swings: n=387, r=+0.00201031
+value bat_speed.notna() note_whiff, speed tercile 1: n=129, r=+0.20719471
+value bat_speed.notna() note_whiff, speed tercile 2: n=129, r=+0.23404626
+value bat_speed.notna() note_whiff, speed tercile 3: n=129, r=+0.12942198
+value bat_speed.notna() note_whiff, 300+ swings with run value: n=387, r=+0.00201031
+complete value bat_speed.notna() note_whiff, speed tercile 1: n=129, r=+0.20719471
+complete value bat_speed.notna() note_whiff, speed tercile 2: n=129, r=+0.23404626
+complete value bat_speed.notna() note_whiff, speed tercile 3: n=129, r=+0.12942198
+contact bat_speed.notna() note_whiff, run value present: n=387, r=+0.84967659, SB=+0.91872990
+SWING_EVENTS whiff league contact 0.7475205306846315
+contact SWING_EVENTS whiff swing parity: n=389, r=+0.85431266, SB=+0.92143324
+contact SWING_EVENTS whiff all-pitch parity: n=387, r=+0.87012255, SB=+0.93055137
+value SWING_EVENTS whiff, 300+ swings: n=389, r=+0.01290834
+value SWING_EVENTS whiff, speed tercile 1: n=130, r=+0.21917487
+value SWING_EVENTS whiff, speed tercile 2: n=129, r=+0.20279388
+value SWING_EVENTS whiff, speed tercile 3: n=130, r=+0.14775280
+value SWING_EVENTS whiff, 300+ swings with run value: n=389, r=+0.01290834
+complete value SWING_EVENTS whiff, speed tercile 1: n=130, r=+0.21917487
+complete value SWING_EVENTS whiff, speed tercile 2: n=129, r=+0.20279388
+complete value SWING_EVENTS whiff, speed tercile 3: n=130, r=+0.14775280
+contact SWING_EVENTS whiff, run value present: n=389, r=+0.85431266, SB=+0.92143324
+SWING_EVENTS note_whiff league contact 0.7482316905834757
+contact SWING_EVENTS note_whiff swing parity: n=389, r=+0.85490867, SB=+0.92177980
+contact SWING_EVENTS note_whiff all-pitch parity: n=387, r=+0.87050200, SB=+0.93076832
+value SWING_EVENTS note_whiff, 300+ swings: n=389, r=+0.00771250
+value SWING_EVENTS note_whiff, speed tercile 1: n=130, r=+0.21307124
+value SWING_EVENTS note_whiff, speed tercile 2: n=129, r=+0.20059836
+value SWING_EVENTS note_whiff, speed tercile 3: n=130, r=+0.14720924
+value SWING_EVENTS note_whiff, 300+ swings with run value: n=389, r=+0.00771250
+complete value SWING_EVENTS note_whiff, speed tercile 1: n=130, r=+0.21307124
+complete value SWING_EVENTS note_whiff, speed tercile 2: n=129, r=+0.20059836
+complete value SWING_EVENTS note_whiff, speed tercile 3: n=130, r=+0.14720924
+contact SWING_EVENTS note_whiff, run value present: n=389, r=+0.85490867, SB=+0.92177980
+zone null 2613 share 0.0036704748018322876
+chase zone-specific parity: n=389, r=+0.84432860, SB=+0.91559454
+zone swing zone-specific parity: n=390, r=+0.80266057, SB=+0.89052879
+discrimination zone-specific parity: n=382, r=+0.64810563, SB=+0.78648555
+chase all-pitch parity: n=383, r=+0.85834886, SB=+0.92377581
+zone swing all-pitch parity: n=384, r=+0.83354595, SB=+0.90921741
+discrimination all-pitch parity: n=377, r=+0.69713670, SB=+0.82154455
+swing zone_swing vs first swing (all pitches): n=484, r=+0.81570099
+swing zone_swing vs overall swing (all pitches): n=484, r=+0.86353065
+swing chase vs first swing (all pitches): n=484, r=+0.50675228
+swing chase vs overall swing (all pitches): n=484, r=+0.86118805
+swing discrimination vs first swing (all pitches): n=484, r=+0.28816344
+swing discrimination vs overall swing (all pitches): n=484, r=-0.04137465
+swing zone_swing vs first swing (known zone): n=484, r=+0.81582705
+swing zone_swing vs overall swing (known zone): n=484, r=+0.86841929
+swing chase vs first swing (known zone): n=484, r=+0.50544489
+swing chase vs overall swing (known zone): n=484, r=+0.86133827
+swing discrimination vs first swing (known zone): n=484, r=+0.28968633
+swing discrimination vs overall swing (known zone): n=484, r=-0.03656777
+geometry swing pitches 709284 Statcast in-zone share 0.5058833979054934 geometric share 0.46791553171931133
+geometry swing zone_swing: n=483, r=+0.99081323
+matched means 0.6701827314203024 0.6781488181669724
+geometry swing chase: n=483, r=+0.99191407
+matched means 0.284267234985917 0.30501000404934375
+geometry swing discrimination: n=483, r=+0.97090259
+matched means 0.38591549643438544 0.37313881411762867
+tracked zone_swing vs first swing (all pitches): n=484, r=+0.81138410
+tracked zone_swing vs overall swing (all pitches): n=484, r=+0.86814350
+tracked chase vs first swing (all pitches): n=484, r=+0.51238905
+tracked chase vs overall swing (all pitches): n=484, r=+0.85961598
+tracked discrimination vs first swing (all pitches): n=484, r=+0.29618626
+tracked discrimination vs overall swing (all pitches): n=484, r=-0.01237464
+tracked zone_swing vs first swing (known zone): n=484, r=+0.81152314
+tracked zone_swing vs overall swing (known zone): n=484, r=+0.87304881
+tracked chase vs first swing (known zone): n=484, r=+0.51113145
+tracked chase vs overall swing (known zone): n=484, r=+0.85941131
+tracked discrimination vs first swing (known zone): n=484, r=+0.29765974
+tracked discrimination vs overall swing (known zone): n=484, r=-0.00709184
+geometry tracked pitches 709284 Statcast in-zone share 0.5058833979054934 geometric share 0.46791553171931133
+geometry tracked zone_swing: n=483, r=+0.99140380
+matched means 0.6519149248987054 0.6595945074476347
+geometry tracked chase: n=483, r=+0.99194663
+matched means 0.2779431848263238 0.2980696215550032
+geometry tracked discrimination: n=483, r=+0.97137677
+matched means 0.37397174007238165 0.3615248858926316
+BBE by hit_into_play 124809
+BBE 124357 barrels 10732 rate 0.0862999268235805 code set outside BBE 0 foul descriptions with launch speed 111171
+flat n 124357 flagged 24217 share 0.19473773088768626 agreement 0.868210072613524 false positives 14937 false negatives 1452
+narrow n 124357 flagged 3312 share 0.02663300015278593 agreement 0.9403330733292055 false positives 0 false negatives 7420
+hard hit n 124357 flagged 51051 share 0.4105197134057592 agreement 0.6757802134178212 false positives 40319 false negatives 0
+barrel, floor 50, cap None: n=389, r=+0.70206745, SB=+0.82495844
+barrel, floor 50, cap 50: n=389, r=+0.51592403, SB=+0.68067267
+barrel, floor 100, cap 100: n=273, r=+0.71693641, SB=+0.83513449
+barrel EV minimum 97.5 angle minimum 6
+barrel launch angle by integer two-mph EV bin
+              size  min  max
+launch_speed                
+96             161   26   30
+98             989   24   33
+100           1551   22   36
+102           1984   20   39
+104           1908   18   42
+106           1749   16   44
+108           1211   14   47
+110            707   12   46
+112            313   10   43
+114            117    9   37
+116             32    7   42
+118              8    6   15
+120              1   23   23
+122              1   23   23
+tracked bat speed vs barrel, 150+ swings and 50+ BBE: n=474, r=+0.70587434
+illustrative alternate split global row parity
+tracked: n=380, r=+0.82818778, SB=+0.90602047
+tracked note whiffs: n=380, r=+0.82949679, SB=+0.90680322
+canonical: n=385, r=+0.82728588, SB=+0.90548052
+chase: n=383, r=+0.83979416, SB=+0.91292187
+zone-swing: n=384, r=+0.82661469, SB=+0.90507833
+discrimination: n=376, r=+0.63453215, SB=+0.77640828
+illustrative alternate split pitch-number parity
+tracked: n=371, r=+0.86614091, SB=+0.92826957
+tracked note whiffs: n=371, r=+0.86861254, SB=+0.92968716
+canonical: n=376, r=+0.86174706, SB=+0.92574021
+chase: n=368, r=+0.79647131, SB=+0.88670641
+zone-swing: n=364, r=+0.62677857, SB=+0.77057638
+discrimination: n=358, r=+0.56442145, SB=+0.72157212
+illustrative alternate split plate appearance parity
+tracked: n=373, r=+0.84485388, SB=+0.91590330
+tracked note whiffs: n=373, r=+0.84667299, SB=+0.91697122
+canonical: n=378, r=+0.84620634, SB=+0.91669747
+chase: n=374, r=+0.84444505, SB=+0.91566300
+zone-swing: n=377, r=+0.84805499, SB=+0.91778112
+discrimination: n=369, r=+0.67550388, SB=+0.80632923
+illustrative alternate split game parity
+tracked: n=357, r=+0.84220477, SB=+0.91434436
+tracked note whiffs: n=357, r=+0.84292502, SB=+0.91476865
+canonical: n=360, r=+0.84422101, SB=+0.91553128
+chase: n=363, r=+0.84692345, SB=+0.91711809
+zone-swing: n=375, r=+0.85931712, SB=+0.92433626
+discrimination: n=360, r=+0.69850418, SB=+0.82249333
+illustrative alternate split date before/after all-star break
+tracked: n=308, r=+0.81426841, SB=+0.89762728
+tracked note whiffs: n=308, r=+0.81823482, SB=+0.90003207
+canonical: n=312, r=+0.81714824, SB=+0.89937433
+chase: n=307, r=+0.82035009, SB=+0.90131024
+zone-swing: n=317, r=+0.76912690, SB=+0.86949885
+discrimination: n=302, r=+0.71290239, SB=+0.83239114
+illustrative alternate split date median
+tracked: n=303, r=+0.81822003, SB=+0.90002312
+tracked note whiffs: n=303, r=+0.82173923, SB=+0.90214803
+canonical: n=305, r=+0.82116101, SB=+0.90179946
+chase: n=308, r=+0.79013656, SB=+0.88276680
+zone-swing: n=313, r=+0.77847087, SB=+0.87543842
+discrimination: n=304, r=+0.67254541, SB=+0.80421782
+chronological contact tracked whiff: n=387, r=+0.84861531, SB=+0.91810914
+chronological contact tracked note_whiff: n=387, r=+0.85003655, SB=+0.91894028
+chronological contact canonical whiff: n=389, r=+0.85588289, SB=+0.92234580
+chronological contact canonical note_whiff: n=389, r=+0.85640097, SB=+0.92264655
+chronological chase: n=389, r=+0.84410339, SB=+0.91546211
+chronological zone-swing: n=390, r=+0.80382393, SB=+0.89124434
+chronological discrimination: n=382, r=+0.64416053, SB=+0.78357377
+chronological barrel, floor 50, cap None: n=389, r=+0.70291925, SB=+0.82554619
+chronological barrel, floor 50, cap 50: n=389, r=+0.44848327, SB=+0.61924536
+chronological barrel, floor 100, cap 100: n=273, r=+0.67291901, SB=+0.80448486
+chronological reverse contact tracked whiff: n=387, r=+0.84825708, SB=+0.91789945
+chronological reverse contact tracked note_whiff: n=387, r=+0.84967659, SB=+0.91872990
+chronological reverse contact canonical whiff: n=389, r=+0.85431266, SB=+0.92143324
+chronological reverse contact canonical note_whiff: n=389, r=+0.85490867, SB=+0.92177980
+chronological reverse chase: n=389, r=+0.84432860, SB=+0.91559454
+chronological reverse zone-swing: n=390, r=+0.80266057, SB=+0.89052879
+chronological reverse discrimination: n=382, r=+0.64810563, SB=+0.78648555
+chronological reverse barrel, floor 50, cap None: n=389, r=+0.70206745, SB=+0.82495844
+chronological reverse barrel, floor 50, cap 50: n=389, r=+0.51592403, SB=+0.68067267
+chronological reverse barrel, floor 100, cap 100: n=273, r=+0.71693641, SB=+0.83513449
+launch speed on non-BBE rows 111178 desc {'foul': 111171, 'hit_into_play': 7}
+known-zone pitch parity contact tracked whiff: n=381, r=+0.87601653, SB=+0.93391131
+known-zone swing parity contact tracked whiff: n=387, r=+0.84800072, SB=+0.91774934
+known-zone pitch parity contact canonical whiff: n=387, r=+0.87578982, SB=+0.93378246
+known-zone swing parity contact canonical whiff: n=389, r=+0.85414665, SB=+0.92133667
+known-zone pitch parity contact tracked note_whiff: n=381, r=+0.87554224, SB=+0.93364172
+known-zone swing parity contact tracked note_whiff: n=387, r=+0.84941477, SB=+0.91857682
+known-zone pitch parity contact canonical note_whiff: n=387, r=+0.87605887, SB=+0.93393537
+known-zone swing parity contact canonical note_whiff: n=389, r=+0.85485373, SB=+0.92174786
+known-zone pitch parity chase: n=383, r=+0.85450088, SB=+0.92154271
+known-zone pitch parity zone-swing: n=383, r=+0.82081071, SB=+0.90158818
+known-zone pitch parity discrimination: n=376, r=+0.67212830, SB=+0.80391953
+barrel all-pitch parity 50+: n=382, r=+0.75461584, SB=+0.86014936
+tracked bat speed vs barrel (bb_type present), 150+ swings and 50+ BBE: n=474, r=+0.70586632
+tracked bat speed vs barrel (hit_into_play), 150+ swings and 50+ BBE: n=474, r=+0.70590779
+tracked bat speed vs barrel (launch_speed_angle present), 150+ swings and 50+ BBE: n=474, r=+0.70586195
+mean tracked bat speed vs barrel, 150+ canonical swings and 50+ BBE: n=476, r=+0.70695397
+barrel pitch number parity, 50+ BBE: n=382, r=+0.71900850, SB=+0.83653862
+barrel pitch number parity capped 50: n=382, r=+0.55670432, SB=+0.71523451
+barrel pitch number parity capped 100: n=263, r=+0.68351304, SB=+0.81200801
+barrel global row parity, 50+ BBE: n=378, r=+0.71596696, SB=+0.83447639
+barrel global row parity capped 50: n=378, r=+0.52178426, SB=+0.68575326
+barrel global row parity capped 100: n=268, r=+0.71951674, SB=+0.83688251

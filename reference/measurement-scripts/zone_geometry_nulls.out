@@ -1,0 +1,7 @@
+rows 711897 game_type {'R': 711897}
+sz_top null                  2613  0.367%
+sz_bot null                  2613  0.367%
+sz_top or sz_bot null        2613  0.367%
+plate_x or plate_z null      2613  0.367%
+zone null                    2613  0.367%
+any of the five null         2613  0.367%

@@ -1,0 +1,51 @@
+﻿baseball_construction\data\raw\statcast_2025.parquet: n=711,897 rows, 119 schema columns; game types={'R': 711897}
+Spin-named columns: ['spin_dir', 'spin_rate_deprecated', 'release_spin_rate', 'spin_axis']
+Potential active-spin, efficiency, gyro, or seam fields: []
+Spin files under baseball_construction\data (exists=True): []
+Spin files under baseball_construction\modules\processed (exists=True): []
+spin_dir: n=0/711,897 pitches; 0.000000%; range=<NA> to <NA>
+spin_rate_deprecated: n=0/711,897 pitches; 0.000000%; range=<NA> to <NA>
+release_spin_rate: n=707,572/711,897 pitches; 99.392468%; range=42 to 3547
+spin_axis: n=707,569/711,897 pitches; 99.392047%; range=0 to 360
+FF: n=225,550/226,130 pitches with spin rate; Q1, median, Q3=2219.000, 2324.000, 2428.000; IQR width=209.000
+SI: n=109,812/110,060 pitches with spin rate; Q1, median, Q3=2076.000, 2189.000, 2304.000; IQR width=228.000
+FC: n=53,505/53,606 pitches with spin rate; Q1, median, Q3=2275.000, 2407.000, 2551.000; IQR width=276.000
+SL: n=101,556/101,864 pitches with spin rate; Q1, median, Q3=2276.000, 2432.000, 2589.000; IQR width=313.000
+ST: n=54,321/54,426 pitches with spin rate; Q1, median, Q3=2432.000, 2601.000, 2774.000; IQR width=342.000
+CU: n=47,320/47,390 pitches with spin rate; Q1, median, Q3=2406.000, 2584.000, 2789.000; IQR width=383.000
+KC: n=12,620/12,651 pitches with spin rate; Q1, median, Q3=2355.750, 2506.000, 2673.000; IQR width=317.250
+CH: n=73,061/73,239 pitches with spin rate; Q1, median, Q3=1569.000, 1792.000, 2018.000; IQR width=449.000
+FS: n=23,044/23,145 pitches with spin rate; Q1, median, Q3=1090.000, 1379.000, 1608.000; IQR width=518.000
+Reliability: chronological by game_date, game_pk, at_bat_number, pitch_number
+Missing pitcher/order fields: 0/711,897 pitches
+Duplicate pitcher/order keys: 0/711,897 pitches
+FF release_spin_rate: chronological odd/even, first N=25 valid per half; n=596 pitchers, 29,800 pitches; r=0.991573; SB=0.995768
+FF release_spin_rate: chronological odd/even, first N=50 valid per half; n=499 pitchers, 49,900 pitches; r=0.995898; SB=0.997945
+FF release_spin_rate: chronological odd/even, first N=150 valid per half; n=273 pitchers, 81,900 pitches; r=0.998620; SB=0.999309
+SL+ST release_spin_rate: chronological odd/even, first N=25 valid per half; n=566 pitchers, 28,300 pitches; r=0.995190; SB=0.997589
+SL+ST release_spin_rate: chronological odd/even, first N=50 valid per half; n=439 pitchers, 43,900 pitches; r=0.997884; SB=0.998941
+SL+ST release_spin_rate: chronological odd/even, first N=150 valid per half; n=200 pitchers, 60,000 pitches; r=0.999257; SB=0.999629
+FF spin_axis: chronological odd/even, first N=25 valid per half; n=596 pitchers, 29,800 pitches; r=0.999310; SB=0.999655; raw degrees r=0.999310; raw SB=0.999655
+FF spin_axis: chronological odd/even, first N=50 valid per half; n=499 pitchers, 49,900 pitches; r=0.999711; SB=0.999855; raw degrees r=0.999711; raw SB=0.999855
+FF spin_axis: chronological odd/even, first N=150 valid per half; n=273 pitchers, 81,900 pitches; r=0.999906; SB=0.999953; raw degrees r=0.999906; raw SB=0.999953
+Whiffs: spin and velocity means on paired observations. Whiff rate on all swings.
+FF spin: 100+ type pitches, positive swings, paired spin/velocity; n=499 pitchers, 215,373 pitches, 214,808 paired measurements, 105,329 swings; r=0.239310; velocity-partial r=0.185595
+FF rpm_per_mph: 100+ type pitches, positive swings, paired spin/velocity; n=499 pitchers, 215,373 pitches, 214,808 paired measurements, 105,329 swings; r=0.150346; velocity-partial r=0.184923
+SL+ST spin: 100+ type pitches, positive swings, paired spin/velocity; n=439 pitchers, 142,975 pitches, 142,588 paired measurements, 68,722 swings; r=-0.007071; velocity-partial r=-0.003025
+CU spin: 100+ type pitches, positive swings, paired spin/velocity; n=154 pitchers, 40,795 pitches, 40,741 paired measurements, 17,100 swings; r=0.113246; velocity-partial r=0.082450
+FF all hands: n=225,504 pitches with axis and nonzero complete break; deviation Q1, median, Q3=-11.565, -5.144, 3.038; IQR width=14.603
+FF L: n=60,410 pitches with axis and nonzero complete break; deviation Q1, median, Q3=3.669, 8.767, 14.083; IQR width=10.415
+FF R: n=165,094 pitches with axis and nonzero complete break; deviation Q1, median, Q3=-13.624, -8.372, -3.469; IQR width=10.155
+SI all hands: n=109,794 pitches with axis and nonzero complete break; deviation Q1, median, Q3=-7.207, 14.680, 23.661; IQR width=30.867
+SI L: n=31,619 pitches with axis and nonzero complete break; deviation Q1, median, Q3=-25.375, -18.190, -11.274; IQR width=14.102
+SI R: n=78,175 pitches with axis and nonzero complete break; deviation Q1, median, Q3=13.252, 19.708, 26.778; IQR width=13.526
+CH all hands: n=73,037 pitches with axis and nonzero complete break; deviation Q1, median, Q3=-8.618, 5.461, 18.624; IQR width=27.242
+CH L: n=25,245 pitches with axis and nonzero complete break; deviation Q1, median, Q3=-21.222, -11.397, -1.723; IQR width=19.499
+CH R: n=47,792 pitches with axis and nonzero complete break; deviation Q1, median, Q3=3.395, 13.589, 23.624; IQR width=20.230
+FS all hands: n=23,044 pitches with axis and nonzero complete break; deviation Q1, median, Q3=4.709, 18.443, 29.201; IQR width=24.492
+FS L: n=2,274 pitches with axis and nonzero complete break; deviation Q1, median, Q3=-21.201, -9.862, 1.742; IQR width=22.943
+FS R: n=20,770 pitches with axis and nonzero complete break; deviation Q1, median, Q3=8.661, 20.121, 30.179; IQR width=21.519
+Convention check CU L: n=14,689 complete pitches; median x=-0.720, z=-0.850; median spin axis=322.000, observed direction=319.635, wrapped deviation=-0.962
+Convention check CU R: n=32,631 complete pitches; median x=0.770, z=-0.900; median spin axis=41.000, observed direction=41.362, wrapped deviation=-1.055
+Convention check FF L: n=60,410 complete pitches; median x=0.670, z=1.350; median spin axis=145.000, observed direction=154.006, wrapped deviation=8.767
+Convention check FF R: n=165,094 complete pitches; median x=-0.650, z=1.340; median spin axis=214.000, observed direction=205.278, wrapped deviation=-8.372

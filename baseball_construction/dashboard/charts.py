@@ -31,6 +31,7 @@ log = logging.getLogger(__name__)
 from team_portrait import (kind_of, HITTER_TAG_FAMILIES,  # noqa: E402
                            PITCHER_TAG_FAMILIES)
 from metric_contracts import HITTER_DISPLAY, describe_display  # noqa: E402
+from reliability import ordinal  # noqa: E402
 
 
 def _talent_note(h: dict, label: str) -> str:
@@ -2331,7 +2332,7 @@ def spin_efficiency_bar(portrait: dict) -> go.Figure:
         y=[label],
         orientation="h",
         marker_color=color,
-        text=[f"{pct:.0f}th pct  |  raw={raw:.3f}" if raw else f"{pct:.0f}th pct"],
+        text=[f"{ordinal(pct)} pct  |  raw={raw:.3f}" if raw else f"{ordinal(pct)} pct"],
         textposition="outside",
         textfont=dict(color=COLORS["text"]),
     ))

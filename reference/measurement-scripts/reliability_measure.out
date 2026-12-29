@@ -1,0 +1,662 @@
+﻿statcast_2025.parquet 711897 pitch rows
+fastball velocity (FF/SI/FT) 25 cap n 709 r=+0.996410 SB=+0.998202 k=0.090069
+fastball velocity (FF/SI/FT) 50 cap n 620 r=+0.998207 SB=+0.999103 k=0.089788
+fastball velocity (FF/SI/FT) 150 cap n 400 r=+0.999443 SB=+0.999721 k=0.083601
+extension (all pitches) 25 cap n 782 r=+0.996940 SB=+0.998468 k=0.076731
+extension (all pitches) 50 cap n 726 r=+0.998168 SB=+0.999083 k=0.091788
+extension (all pitches) 150 cap n 572 r=+0.999404 SB=+0.999702 k=0.089492
+extension (fastballs) 25 cap n 709 r=+0.997412 SB=+0.998704 k=0.064865
+extension (fastballs) 50 cap n 620 r=+0.998604 SB=+0.999302 k=0.069894
+extension (fastballs) 150 cap n 400 r=+0.999541 SB=+0.999770 k=0.068945
+SwStr (all pitches) 25 cap n 782 r=+0.233126 SB=+0.378105 k=82.238275
+SwStr (all pitches) 50 cap n 726 r=+0.339052 SB=+0.506406 k=97.470075
+SwStr (all pitches) 150 cap n 572 r=+0.503782 SB=+0.670020 k=147.747927
+SwStr (typed pitches) 25 cap n 782 r=+0.237312 SB=+0.383593 k=80.346336
+SwStr (typed pitches) 50 cap n 726 r=+0.329706 SB=+0.495908 k=101.650345
+SwStr (typed pitches) 150 cap n 572 r=+0.503801 SB=+0.670037 k=147.736500
+SwStr (legacy whiffs) 25 cap n 782 r=+0.238148 SB=+0.384685 k=79.976561
+SwStr (legacy whiffs) 50 cap n 726 r=+0.344671 SB=+0.512648 k=95.065718
+SwStr (legacy whiffs) 150 cap n 572 r=+0.506505 SB=+0.672424 k=146.147220
+canonical swings 25 cap n 582 r=+0.760253 SB=+0.863800 k=7.883779
+canonical swings 50 cap n 525 r=+0.868328 SB=+0.929524 k=7.581943
+canonical swings 150 cap n 387 r=+0.947791 SB=+0.973196 k=8.262772
+canonical swings 25 cap n 582 r=+0.739753 SB=+0.850412 k=8.795046
+canonical swings 50 cap n 525 r=+0.844060 SB=+0.915437 k=9.237486
+canonical swings 150 cap n 387 r=+0.933409 SB=+0.965558 k=10.701309
+canonical swings 25 cap n 583 r=+0.396330 SB=+0.567674 k=38.078731
+canonical swings 50 cap n 530 r=+0.539182 SB=+0.700608 k=42.733119
+canonical swings 150 cap n 389 r=+0.763038 SB=+0.865594 k=46.582698
+canonical swings 25 cap n 583 r=+0.396324 SB=+0.567667 k=38.079752
+canonical swings 50 cap n 530 r=+0.540407 SB=+0.701642 k=42.522893
+canonical swings 150 cap n 389 r=+0.765469 SB=+0.867156 k=45.958391
+canonical swings 150 floor n 389 r=+0.854313 SB=+0.921433 k=25.579745
+canonical swings 150 floor n 389 r=+0.854909 SB=+0.921780 k=25.457339
+tracked swings 25 cap n 582 r=+0.760253 SB=+0.863800 k=7.883779
+tracked swings 50 cap n 525 r=+0.868328 SB=+0.929524 k=7.581943
+tracked swings 150 cap n 387 r=+0.947791 SB=+0.973196 k=8.262772
+tracked swings 25 cap n 582 r=+0.739753 SB=+0.850412 k=8.795046
+tracked swings 50 cap n 525 r=+0.844060 SB=+0.915437 k=9.237486
+tracked swings 150 cap n 387 r=+0.933409 SB=+0.965558 k=10.701309
+tracked swings 25 cap n 582 r=+0.390786 SB=+0.561964 k=38.973619
+tracked swings 50 cap n 525 r=+0.555020 SB=+0.713843 k=40.086795
+tracked swings 150 cap n 387 r=+0.747971 SB=+0.855816 k=50.542468
+tracked swings 25 cap n 582 r=+0.384963 SB=+0.555918 k=39.941284
+tracked swings 50 cap n 525 r=+0.554424 SB=+0.713350 k=40.183713
+tracked swings 150 cap n 387 r=+0.748055 SB=+0.855871 k=50.520053
+tracked swings 150 floor n 387 r=+0.848257 SB=+0.917899 k=26.833184
+tracked swings 150 floor n 387 r=+0.849677 SB=+0.918730 k=26.537757
+canonical swings with both intercepts 25 cap n 582 r=+0.760253 SB=+0.863800 k=7.883779
+canonical swings with both intercepts 50 cap n 525 r=+0.868328 SB=+0.929524 k=7.581943
+canonical swings with both intercepts 150 cap n 387 r=+0.947791 SB=+0.973196 k=8.262772
+canonical swings with both intercepts 25 cap n 582 r=+0.739753 SB=+0.850412 k=8.795046
+canonical swings with both intercepts 50 cap n 525 r=+0.844060 SB=+0.915437 k=9.237486
+canonical swings with both intercepts 150 cap n 387 r=+0.933409 SB=+0.965558 k=10.701309
+canonical swings with both intercepts 25 cap n 582 r=+0.390192 SB=+0.561350 k=39.071026
+canonical swings with both intercepts 50 cap n 525 r=+0.548392 SB=+0.708338 k=41.175580
+canonical swings with both intercepts 150 cap n 387 r=+0.757048 SB=+0.861727 k=48.137954
+canonical swings with both intercepts 25 cap n 582 r=+0.384215 SB=+0.555138 k=40.067770
+canonical swings with both intercepts 50 cap n 525 r=+0.547606 SB=+0.707681 k=41.306589
+canonical swings with both intercepts 150 cap n 387 r=+0.756608 SB=+0.861442 k=48.253249
+canonical swings with both intercepts 150 floor n 387 r=+0.850811 SB=+0.919393 k=26.302328
+canonical swings with both intercepts 150 floor n 387 r=+0.850875 SB=+0.919430 k=26.289058
+intercept spread capped 150 cap n 387 r=+0.595505 SB=+0.746479 k=101.886847
+intercept spread uncapped 150 floor n 387 r=+0.755559 SB=+0.860762 k=48.528556
+intercept spread capped 150 cap n 387 r=+0.609065 SB=+0.757042 k=96.279318
+intercept spread uncapped 150 floor n 387 r=+0.768345 SB=+0.868999 k=45.224677
+miss_distance on whiffs 25 cap n 438 r=+0.468082 SB=+0.637678 k=28.409453
+miss_distance on whiffs 50 cap n 308 r=+0.566198 SB=+0.723022 k=38.308304
+miss_distance on whiffs 25 floor n 438 r=+0.604670 SB=+0.753637 k=16.344895
+miss_distance on whiffs 50 floor n 308 r=+0.695724 SB=+0.820563 k=21.867608
+bat speed 25 cap n 582 r=+0.724501 SB=+0.840244 k=9.506523
+bat speed 50 cap n 525 r=+0.843935 SB=+0.915363 k=9.246299
+bat speed 150 cap n 387 r=+0.942970 SB=+0.970648 k=9.071941
+barrels among BBE 100 cap n 273 r=+0.716467 SB=+0.834816 k=39.573682
+tracked full halves 150 floor n 387 r=+0.970131 SB=+0.984839 k=4.618223
+tracked full halves 150 floor n 387 r=+0.985578 SB=+0.992736 k=2.195014
+tracked full halves 150 floor n 387 r=+0.969179 SB=+0.984348 k=4.770239
+tracked full halves 150 floor n 387 r=+0.994143 SB=+0.997063 k=0.883695
+whiff all rows 85561
+        intercept_ball_minus_batter_pos_x_inches  intercept_ball_minus_batter_pos_y_inches  miss_distance
+count                               84203.000000                              84203.000000   77107.000000
+mean                                   38.353122                                 32.434629       3.177034
+min                                     6.234870                                -11.999040       0.100000
+median                                 38.478313                                 31.911675       1.525655
+max                                    79.324594                                 71.962542      57.450888
+p95 11.708782063199985
+foul all rows 128513
+        intercept_ball_minus_batter_pos_x_inches  intercept_ball_minus_batter_pos_y_inches miss_distance
+count                              126128.000000                             126128.000000             0
+mean                                   36.141353                                 28.206521          <NA>
+min                                     9.057609                                -11.891862          <NA>
+median                                 36.152842                                 27.540732          <NA>
+max                                    63.643417                                 67.821510          <NA>
+p95 <NA>
+BIP all rows 124809
+        intercept_ball_minus_batter_pos_x_inches  intercept_ball_minus_batter_pos_y_inches miss_distance
+count                              119362.000000                             119362.000000             0
+mean                                   36.889503                                 29.965601          <NA>
+min                                    10.936110                                 -4.916822          <NA>
+median                                 36.887591                                 29.803892          <NA>
+max                                    61.895518                                 71.281434          <NA>
+p95 <NA>
+non-swing all rows 373014
+       intercept_ball_minus_batter_pos_x_inches intercept_ball_minus_batter_pos_y_inches miss_distance
+count                                         0                                        0             0
+mean                                       <NA>                                     <NA>          <NA>
+min                                        <NA>                                     <NA>          <NA>
+median                                     <NA>                                     <NA>          <NA>
+max                                        <NA>                                     <NA>          <NA>
+p95 <NA>
+coverage automatic_ball 2342 0 0
+coverage automatic_strike 96 0 0
+coverage ball 237986 0 0
+coverage blocked_ball 15122 0 0
+coverage bunt_foul_tip 33 30 30
+coverage called_strike 115487 0 0
+coverage foul 127268 125023 124975
+coverage foul_bunt 1245 1153 1153
+coverage foul_tip 7297 7208 7201
+coverage hit_by_pitch 1927 0 0
+coverage hit_into_play 124809 119427 119362
+coverage missed_bunt 208 195 195
+coverage pitchout 54 0 0
+coverage swinging_strike 74033 73174 72887
+coverage swinging_strike_blocked 3990 3936 3890
+population whiff 85561 coverage 0.9841282827456435 0.9881020558431995
+        intercept_ball_minus_batter_pos_x_inches  intercept_ball_minus_batter_pos_y_inches
+count                               84203.000000                              84203.000000
+median                                 38.478313                                 31.911675
+mean                                   38.353122                                 32.434629
+population canonical contact excluding classified BBE 128965 coverage 0.9811964486488582 0.9815763966967782
+        intercept_ball_minus_batter_pos_x_inches  intercept_ball_minus_batter_pos_y_inches
+count                              126540.000000                             126540.000000
+median                                 36.160325                                 27.524054
+mean                                   36.146359                                 28.193670
+population classified BBE 124357 coverage 0.9565203406322121 0.9570349879781597
+        intercept_ball_minus_batter_pos_x_inches  intercept_ball_minus_batter_pos_y_inches
+count                              118950.000000                             118950.000000
+median                                 36.882870                                 29.818416
+mean                                   36.886769                                 29.985366
+swings per terminal PA 338883 183092 1.8508891704716754
+attack angle coverage on whiffs 84543 85561
+all tracked coverage 330146 330143 untracked whiffs 1018 tracked whiffs 84543
+intercept crossover 0.390192 6 648 0.42280088986388586
+intercept crossover 0.548392 11 623 0.568996985070141
+intercept crossover 0.757048 27 581 0.7612598485709217
+canonical swings >= 0 intercept_ball_minus_batter_pos_x_inches batters 668 rows 329689 between SD=2.164601 mean within SD=6.743587 RMS within SD=6.781688 between all 672 SD=2.278438 all 329693 rows pooled SD=7.152153
+canonical swings >= 0 intercept_ball_minus_batter_pos_y_inches batters 668 rows 329689 between SD=3.684416 mean within SD=11.057080 RMS within SD=11.148149 between all 672 SD=3.870950 all 329693 rows pooled SD=11.562256
+canonical swings >= 0 whiff batters 669 rows 338880 between SD=0.093293 mean within SD=0.431475 RMS within SD=0.436022 between all 672 SD=0.101791 all 338883 rows pooled SD=0.434435
+canonical swings >= 50 intercept_ball_minus_batter_pos_x_inches batters 583 rows 327791 between SD=2.075352 mean within SD=6.776986 RMS within SD=6.797112 between all 583 SD=2.075352 all 327791 rows pooled SD=7.152597
+canonical swings >= 50 intercept_ball_minus_batter_pos_y_inches batters 583 rows 327791 between SD=3.414078 mean within SD=11.068356 RMS within SD=11.106707 between all 583 SD=3.414078 all 327791 rows pooled SD=11.558866
+canonical swings >= 50 whiff batters 583 rows 336924 between SD=0.070008 mean within SD=0.434715 RMS within SD=0.436457 between all 583 SD=0.070008 all 336924 rows pooled SD=0.434282
+canonical swings >= 100 intercept_ball_minus_batter_pos_x_inches batters 530 rows 323731 between SD=2.105650 mean within SD=6.784105 RMS within SD=6.803192 between all 530 SD=2.105650 all 323731 rows pooled SD=7.155917
+canonical swings >= 100 intercept_ball_minus_batter_pos_y_inches batters 530 rows 323731 between SD=3.417983 mean within SD=11.058065 RMS within SD=11.094005 between all 530 SD=3.417983 all 323731 rows pooled SD=11.557226
+canonical swings >= 100 whiff batters 530 rows 332745 between SD=0.065942 mean within SD=0.432768 RMS within SD=0.434478 between all 530 SD=0.065942 all 332745 rows pooled SD=0.433858
+canonical swings >= 150 intercept_ball_minus_batter_pos_x_inches batters 482 rows 317916 between SD=2.117188 mean within SD=6.794413 RMS within SD=6.811296 between all 482 SD=2.117188 all 317916 rows pooled SD=7.158650
+canonical swings >= 150 intercept_ball_minus_batter_pos_y_inches batters 482 rows 317916 between SD=3.391031 mean within SD=11.042718 RMS within SD=11.076186 between all 482 SD=3.391031 all 317916 rows pooled SD=11.552105
+canonical swings >= 150 whiff batters 482 rows 326725 between SD=0.063622 mean within SD=0.430371 RMS within SD=0.432083 between all 482 SD=0.063622 all 326725 rows pooled SD=0.433271
+canonical swings >= 200 intercept_ball_minus_batter_pos_x_inches batters 449 rows 312418 between SD=2.109858 mean within SD=6.810659 RMS within SD=6.827383 between all 449 SD=2.109858 all 312418 rows pooled SD=7.162829
+canonical swings >= 200 intercept_ball_minus_batter_pos_y_inches batters 449 rows 312418 between SD=3.326076 mean within SD=11.033760 RMS within SD=11.067282 between all 449 SD=3.326076 all 312418 rows pooled SD=11.546034
+canonical swings >= 200 whiff batters 449 rows 321030 between SD=0.063969 mean within SD=0.430109 RMS within SD=0.431862 between all 449 SD=0.063969 all 321030 rows pooled SD=0.433198
+canonical swings >= 300 intercept_ball_minus_batter_pos_x_inches batters 389 rows 298345 between SD=2.120306 mean within SD=6.812147 RMS within SD=6.828397 between all 389 SD=2.120306 all 298345 rows pooled SD=7.165298
+canonical swings >= 300 intercept_ball_minus_batter_pos_y_inches batters 389 rows 298345 between SD=3.321585 mean within SD=11.016869 RMS within SD=11.050968 between all 389 SD=3.321585 all 298345 rows pooled SD=11.540991
+canonical swings >= 300 whiff batters 389 rows 306535 between SD=0.061083 mean within SD=0.426882 RMS within SD=0.428644 between all 389 SD=0.061083 all 306535 rows pooled SD=0.431929
+complete intercepts >= 0 intercept_ball_minus_batter_pos_x_inches batters 668 rows 329689 between SD=2.164601 mean within SD=6.743587 RMS within SD=6.781688 between all 672 SD=2.278438 all 329693 rows pooled SD=7.152153
+complete intercepts >= 0 intercept_ball_minus_batter_pos_y_inches batters 668 rows 329689 between SD=3.684416 mean within SD=11.057080 RMS within SD=11.148149 between all 672 SD=3.870950 all 329693 rows pooled SD=11.562256
+complete intercepts >= 0 whiff batters 668 rows 329689 between SD=0.093593 mean within SD=0.433736 RMS within SD=0.437916 between all 672 SD=0.102488 all 329693 rows pooled SD=0.436085
+complete intercepts >= 50 intercept_ball_minus_batter_pos_x_inches batters 582 rows 327744 between SD=2.076349 mean within SD=6.777201 RMS within SD=6.797359 between all 582 SD=2.076349 all 327744 rows pooled SD=7.152656
+complete intercepts >= 50 intercept_ball_minus_batter_pos_y_inches batters 582 rows 327744 between SD=3.416173 mean within SD=11.069520 RMS within SD=11.107898 between all 582 SD=3.416173 all 327744 rows pooled SD=11.559018
+complete intercepts >= 50 whiff batters 582 rows 327744 between SD=0.070251 mean within SD=0.436300 RMS within SD=0.437991 between all 582 SD=0.070251 all 327744 rows pooled SD=0.435922
+complete intercepts >= 100 intercept_ball_minus_batter_pos_x_inches batters 525 rows 323251 between SD=2.109999 mean within SD=6.786683 RMS within SD=6.805604 between all 525 SD=2.109999 all 323251 rows pooled SD=7.156544
+complete intercepts >= 100 intercept_ball_minus_batter_pos_y_inches batters 525 rows 323251 between SD=3.403613 mean within SD=11.060088 RMS within SD=11.095959 between all 525 SD=3.403613 all 323251 rows pooled SD=11.556936
+complete intercepts >= 100 whiff batters 525 rows 323251 between SD=0.065751 mean within SD=0.434324 RMS within SD=0.435978 between all 525 SD=0.065751 all 323251 rows pooled SD=0.435477
+complete intercepts >= 150 intercept_ball_minus_batter_pos_x_inches batters 478 rows 317326 between SD=2.109215 mean within SD=6.796351 RMS within SD=6.813291 between all 478 SD=2.109215 all 317326 rows pooled SD=7.158637
+complete intercepts >= 150 intercept_ball_minus_batter_pos_y_inches batters 478 rows 317326 between SD=3.369012 mean within SD=11.036554 RMS within SD=11.069985 between all 478 SD=3.369012 all 317326 rows pooled SD=11.549361
+complete intercepts >= 150 whiff batters 478 rows 317326 between SD=0.063547 mean within SD=0.431931 RMS within SD=0.433587 between all 478 SD=0.063547 all 317326 rows pooled SD=0.434888
+complete intercepts >= 200 intercept_ball_minus_batter_pos_x_inches batters 445 rows 311639 between SD=2.118202 mean within SD=6.807901 RMS within SD=6.824692 between all 445 SD=2.118202 all 311639 rows pooled SD=7.162890
+complete intercepts >= 200 intercept_ball_minus_batter_pos_y_inches batters 445 rows 311639 between SD=3.318771 mean within SD=11.033006 RMS within SD=11.066675 between all 445 SD=3.318771 all 311639 rows pooled SD=11.545349
+complete intercepts >= 200 whiff batters 445 rows 311639 between SD=0.063606 mean within SD=0.431268 RMS within SD=0.432961 between all 445 SD=0.063606 all 311639 rows pooled SD=0.434687
+complete intercepts >= 300 intercept_ball_minus_batter_pos_x_inches batters 387 rows 297768 between SD=2.125471 mean within SD=6.813480 RMS within SD=6.829782 between all 387 SD=2.125471 all 297768 rows pooled SD=7.166404
+complete intercepts >= 300 intercept_ball_minus_batter_pos_y_inches batters 387 rows 297768 between SD=3.316592 mean within SD=11.015995 RMS within SD=11.050204 between all 387 SD=3.316592 all 297768 rows pooled SD=11.540140
+complete intercepts >= 300 whiff batters 387 rows 297768 between SD=0.061299 mean within SD=0.428714 RMS within SD=0.430428 between all 387 SD=0.061299 all 297768 rows pooled SD=0.433667
+tracked swings >= 0 bat_speed batters 668 rows 330142 between SD=3.808757 mean within SD=8.965650 RMS within SD=9.406843 between all 672 SD=3.850338 all 330146 rows pooled SD=9.287142
+tracked swings >= 0 swing_length batters 668 rows 330142 between SD=0.504773 mean within SD=0.947863 RMS within SD=0.974435 between all 672 SD=0.508749 all 330146 rows pooled SD=1.019400
+tracked swings >= 0 attack_angle batters 668 rows 330142 between SD=4.303558 mean within SD=11.422221 RMS within SD=11.713287 between all 672 SD=4.377888 all 330146 rows pooled SD=11.860853
+tracked swings >= 0 swing_path_tilt batters 668 rows 330139 between SD=3.993333 mean within SD=5.954162 RMS within SD=6.083795 between all 672 SD=4.015623 all 330143 rows pooled SD=7.137449
+tracked swings >= 50 bat_speed batters 582 rows 328195 between SD=2.992425 mean within SD=8.946919 RMS within SD=9.209138 between all 582 SD=2.992425 all 328195 rows pooled SD=9.274802
+tracked swings >= 50 swing_length batters 582 rows 328195 between SD=0.434349 mean within SD=0.943845 RMS within SD=0.961507 between all 582 SD=0.434349 all 328195 rows pooled SD=1.018207
+tracked swings >= 50 attack_angle batters 582 rows 328195 between SD=3.706712 mean within SD=11.372944 RMS within SD=11.559368 between all 582 SD=3.706712 all 328195 rows pooled SD=11.849990
+tracked swings >= 50 swing_path_tilt batters 582 rows 328192 between SD=3.850649 mean within SD=5.964932 RMS within SD=6.058114 between all 582 SD=3.850649 all 328192 rows pooled SD=7.134175
+tracked swings >= 100 bat_speed batters 525 rows 323701 between SD=2.948538 mean within SD=8.918212 RMS within SD=9.151874 between all 525 SD=2.948538 all 323701 rows pooled SD=9.258711
+tracked swings >= 100 swing_length batters 525 rows 323701 between SD=0.428612 mean within SD=0.939805 RMS within SD=0.956415 between all 525 SD=0.428612 all 323701 rows pooled SD=1.016717
+tracked swings >= 100 attack_angle batters 525 rows 323701 between SD=3.652325 mean within SD=11.337164 RMS within SD=11.511651 between all 525 SD=3.652325 all 323701 rows pooled SD=11.836868
+tracked swings >= 100 swing_path_tilt batters 525 rows 323698 between SD=3.825182 mean within SD=5.977820 RMS within SD=6.064207 between all 525 SD=3.825182 all 323698 rows pooled SD=7.133090
+tracked swings >= 150 bat_speed batters 478 rows 317764 between SD=2.950304 mean within SD=8.830656 RMS within SD=9.047193 between all 478 SD=2.950304 all 317764 rows pooled SD=9.232769
+tracked swings >= 150 swing_length batters 478 rows 317764 between SD=0.427830 mean within SD=0.932241 RMS within SD=0.947373 between all 478 SD=0.427830 all 317764 rows pooled SD=1.014405
+tracked swings >= 150 attack_angle batters 478 rows 317764 between SD=3.625037 mean within SD=11.325302 RMS within SD=11.486803 between all 478 SD=3.625037 all 317764 rows pooled SD=11.826918
+tracked swings >= 150 swing_path_tilt batters 478 rows 317761 between SD=3.839887 mean within SD=5.972568 RMS within SD=6.051969 between all 478 SD=3.839887 all 317761 rows pooled SD=7.131531
+tracked swings >= 200 bat_speed batters 445 rows 312070 between SD=2.965295 mean within SD=8.815910 RMS within SD=9.031403 between all 445 SD=2.965295 all 312070 rows pooled SD=9.224849
+tracked swings >= 200 swing_length batters 445 rows 312070 between SD=0.428499 mean within SD=0.930295 RMS within SD=0.945484 between all 445 SD=0.428499 all 312070 rows pooled SD=1.013621
+tracked swings >= 200 attack_angle batters 445 rows 312070 between SD=3.605845 mean within SD=11.326966 RMS within SD=11.489782 between all 445 SD=3.605845 all 312070 rows pooled SD=11.822776
+tracked swings >= 200 swing_path_tilt batters 445 rows 312067 between SD=3.840732 mean within SD=5.974624 RMS within SD=6.056062 between all 445 SD=3.840732 all 312067 rows pooled SD=7.131818
+tracked swings >= 300 bat_speed batters 387 rows 298180 between SD=2.966355 mean within SD=8.716676 RMS within SD=8.911980 between all 387 SD=2.966355 all 298180 rows pooled SD=9.177070
+tracked swings >= 300 swing_length batters 387 rows 298180 between SD=0.431175 mean within SD=0.920539 RMS within SD=0.933779 between all 387 SD=0.431175 all 298180 rows pooled SD=1.009560
+tracked swings >= 300 attack_angle batters 387 rows 298180 between SD=3.533964 mean within SD=11.236262 RMS within SD=11.381060 between all 387 SD=3.533964 all 298180 rows pooled SD=11.775127
+tracked swings >= 300 swing_path_tilt batters 387 rows 298177 between SD=3.878261 mean within SD=5.982432 RMS within SD=6.056158 between all 387 SD=3.878261 all 298177 rows pooled SD=7.138561
+league xwOBA 181167 673 0.31634964700437995
+outcome among BBE within uncapped canonical-swing splits launch_speed 389 0.78760220035549
+outcome among BBE within uncapped canonical-swing splits barrel 389 0.7596174712132635
+outcome among BBE within uncapped canonical-swing splits estimated_woba_using_speedangle 389 0.6720487564095187
+xwOBA/PA, eligible denominator 100 floor n 347 r=+0.531443 SB=+0.694042 k=88.167085
+xwOBA/PA, eligible denominator 200 floor n 212 r=+0.619447 SB=+0.765010 k=122.868812
+xwOBA/PA, eligible denominator 100 cap n 347 r=+0.394329 SB=+0.565618 k=153.595413
+xwOBA/PA, eligible denominator 200 cap n 212 r=+0.586773 SB=+0.739580 k=140.847415
+xwOBA/PA all terminal events 100 348 0.5682395901488598
+xwOBA/PA all terminal events 200 215 0.6364357516767338
+xwOBA/PA non-null woba_denom 100 348 0.522838181888814
+xwOBA/PA non-null woba_denom 200 215 0.6400907067784681
+ascending chronological bat speed 25 cap n 582 r=+0.783536 SB=+0.878632 k=6.906645
+ascending chronological bat speed 50 cap n 525 r=+0.860044 SB=+0.924757 k=8.136550
+ascending chronological bat speed 150 cap n 387 r=+0.940382 SB=+0.969275 k=9.509625
+ascending chronological legacy contact 150 floor n 387 r=+0.850037 SB=+0.918940 k=26.463001
+ascending chronological common swings 25 cap n 582 r=+0.701011 SB=+0.824229 k=10.662771
+ascending chronological common swings 50 cap n 525 r=+0.829337 SB=+0.906708 k=10.289114
+ascending chronological common swings 150 cap n 387 r=+0.936121 SB=+0.967007 k=10.235721
+ascending chronological common swings 25 cap n 582 r=+0.441640 SB=+0.612691 k=31.607173
+ascending chronological common swings 50 cap n 525 r=+0.527585 SB=+0.690744 k=44.771485
+ascending chronological common swings 150 cap n 387 r=+0.719591 SB=+0.836933 k=58.451761
+ascending chronological miss 25 cap n 438 r=+0.426551 SB=+0.598017 k=33.609609
+ascending chronological miss 50 cap n 308 r=+0.584181 SB=+0.737518 k=35.589981
+ascending chronological SwStr 25 cap n 782 r=+0.112714 SB=+0.202592 k=196.801044
+ascending chronological SwStr 50 cap n 726 r=+0.233624 SB=+0.378760 k=164.019444
+ascending chronological SwStr 150 cap n 572 r=+0.436516 SB=+0.607742 k=193.630128
+reverse chronology bat speed 25 cap n 582 r=+0.724501 SB=+0.840244 k=9.506523
+reverse chronology bat speed 50 cap n 525 r=+0.843935 SB=+0.915363 k=9.246299
+reverse chronology bat speed 150 cap n 387 r=+0.942970 SB=+0.970648 k=9.071941
+reverse chronology legacy contact 150 floor n 387 r=+0.849677 SB=+0.918730 k=26.537757
+reverse chronology common swings 25 cap n 582 r=+0.739753 SB=+0.850412 k=8.795046
+reverse chronology common swings 50 cap n 525 r=+0.844060 SB=+0.915437 k=9.237486
+reverse chronology common swings 150 cap n 387 r=+0.933409 SB=+0.965558 k=10.701309
+reverse chronology common swings 25 cap n 582 r=+0.390192 SB=+0.561350 k=39.071026
+reverse chronology common swings 50 cap n 525 r=+0.548392 SB=+0.708338 k=41.175580
+reverse chronology common swings 150 cap n 387 r=+0.757048 SB=+0.861727 k=48.137954
+reverse chronology miss 25 cap n 438 r=+0.468082 SB=+0.637678 k=28.409453
+reverse chronology miss 50 cap n 308 r=+0.566198 SB=+0.723022 k=38.308304
+reverse chronology SwStr 25 cap n 782 r=+0.233126 SB=+0.378105 k=82.238275
+reverse chronology SwStr 50 cap n 726 r=+0.339052 SB=+0.506406 k=97.470075
+reverse chronology SwStr 150 cap n 572 r=+0.503782 SB=+0.670020 k=147.747927
+ordering probe reversed stored
+probe whiff 25 cap n 583 r=+0.405887 SB=+0.577410 k=36.593521
+probe whiff 50 cap n 530 r=+0.527550 SB=+0.690714 k=44.777679
+probe whiff 150 cap n 389 r=+0.745540 SB=+0.854223 k=51.196550
+probe whiff 25 cap n 582 r=+0.441640 SB=+0.612691 k=31.607173
+probe whiff 50 cap n 525 r=+0.527585 SB=+0.690744 k=44.771485
+probe whiff 150 cap n 387 r=+0.719591 SB=+0.836933 k=58.451761
+probe intercept_ball_minus_batter_pos_y_inches 25 cap n 582 r=+0.701011 SB=+0.824229 k=10.662771
+probe intercept_ball_minus_batter_pos_y_inches 50 cap n 525 r=+0.829337 SB=+0.906708 k=10.289114
+probe intercept_ball_minus_batter_pos_y_inches 150 cap n 387 r=+0.936121 SB=+0.967007 k=10.235721
+probe bat_speed 25 cap n 582 r=+0.783536 SB=+0.878632 k=6.906645
+probe bat_speed 50 cap n 525 r=+0.860044 SB=+0.924757 k=8.136550
+probe bat_speed 150 cap n 387 r=+0.940382 SB=+0.969275 k=9.509625
+probe legacy_contact 150 floor n 387 r=+0.850037 SB=+0.918940 k=26.463001
+probe intercept_ball_minus_batter_pos_y_inches 150 cap n 387 r=+0.580084 SB=+0.734244 k=108.583457
+probe miss_distance 25 cap n 438 r=+0.426551 SB=+0.598017 k=33.609609
+probe miss_distance 50 cap n 308 r=+0.584181 SB=+0.737518 k=35.589981
+probe xnum 100 floor n 347 r=+0.530328 SB=+0.693090 k=88.562634
+probe xnum 200 floor n 212 r=+0.621012 SB=+0.766203 k=122.055179
+probe ends 100 348 0.5697032935295693
+probe ends 200 215 0.6345775053364119
+probe nonnull den 100 348 0.5248729933633883
+probe nonnull den 200 215 0.6362055173504502
+ordering probe date only
+probe whiff 25 cap n 583 r=+0.404234 SB=+0.575736 k=36.845345
+probe whiff 50 cap n 530 r=+0.510976 SB=+0.676352 k=47.851913
+probe whiff 150 cap n 389 r=+0.739360 SB=+0.850152 k=52.878203
+probe whiff 25 cap n 582 r=+0.389063 SB=+0.560180 k=39.256984
+probe whiff 50 cap n 525 r=+0.486179 SB=+0.654267 k=52.842752
+probe whiff 150 cap n 387 r=+0.751756 SB=+0.858288 k=49.532848
+probe intercept_ball_minus_batter_pos_y_inches 25 cap n 582 r=+0.745242 SB=+0.854027 k=8.546165
+probe intercept_ball_minus_batter_pos_y_inches 50 cap n 525 r=+0.833446 SB=+0.909158 k=9.991921
+probe intercept_ball_minus_batter_pos_y_inches 150 cap n 387 r=+0.937121 SB=+0.967540 k=10.064673
+probe bat_speed 25 cap n 582 r=+0.790759 SB=+0.883155 k=6.615209
+probe bat_speed 50 cap n 525 r=+0.869253 SB=+0.930054 k=7.520638
+probe bat_speed 150 cap n 387 r=+0.945726 SB=+0.972106 k=8.608245
+probe legacy_contact 150 floor n 387 r=+0.872444 SB=+0.931877 k=21.930785
+probe intercept_ball_minus_batter_pos_y_inches 150 cap n 387 r=+0.644763 SB=+0.784019 k=82.643568
+probe miss_distance 25 cap n 438 r=+0.445849 SB=+0.616730 k=31.072797
+probe miss_distance 50 cap n 308 r=+0.595381 SB=+0.746381 k=33.979874
+probe xnum 100 floor n 347 r=+0.550661 SB=+0.710227 k=81.600093
+probe xnum 200 floor n 212 r=+0.607047 SB=+0.755481 k=129.463673
+probe ends 100 348 0.5444445910642552
+probe ends 200 215 0.607352499153801
+probe nonnull den 100 348 0.5279628776368622
+probe nonnull den 200 215 0.5850525055857732
+ordering probe chronological
+probe whiff 25 cap n 583 r=+0.405887 SB=+0.577410 k=36.593521
+probe whiff 50 cap n 530 r=+0.527550 SB=+0.690714 k=44.777679
+probe whiff 150 cap n 389 r=+0.745540 SB=+0.854223 k=51.196550
+probe whiff 25 cap n 582 r=+0.441640 SB=+0.612691 k=31.607173
+probe whiff 50 cap n 525 r=+0.527585 SB=+0.690744 k=44.771485
+probe whiff 150 cap n 387 r=+0.719591 SB=+0.836933 k=58.451761
+probe intercept_ball_minus_batter_pos_y_inches 25 cap n 582 r=+0.701011 SB=+0.824229 k=10.662771
+probe intercept_ball_minus_batter_pos_y_inches 50 cap n 525 r=+0.829337 SB=+0.906708 k=10.289114
+probe intercept_ball_minus_batter_pos_y_inches 150 cap n 387 r=+0.936121 SB=+0.967007 k=10.235721
+probe bat_speed 25 cap n 582 r=+0.783536 SB=+0.878632 k=6.906645
+probe bat_speed 50 cap n 525 r=+0.860044 SB=+0.924757 k=8.136550
+probe bat_speed 150 cap n 387 r=+0.940382 SB=+0.969275 k=9.509625
+probe legacy_contact 150 floor n 387 r=+0.850037 SB=+0.918940 k=26.463001
+probe intercept_ball_minus_batter_pos_y_inches 150 cap n 387 r=+0.580084 SB=+0.734244 k=108.583457
+probe miss_distance 25 cap n 438 r=+0.426551 SB=+0.598017 k=33.609609
+probe miss_distance 50 cap n 308 r=+0.584181 SB=+0.737518 k=35.589981
+probe xnum 100 floor n 347 r=+0.530328 SB=+0.693090 k=88.562634
+probe xnum 200 floor n 212 r=+0.621012 SB=+0.766203 k=122.055179
+probe ends 100 348 0.5697032935295693
+probe ends 200 215 0.6345775053364119
+probe nonnull den 100 348 0.5248729933633883
+probe nonnull den 200 215 0.6362055173504502
+leaderboard pitch-file Luis Arraez {'mean': 60.367151411462785, 'size': 1169.0} era-cache fields 1.0 294.0
+leaderboard pitch-file Jonatan Clase {'mean': 65.39554455445544, 'size': 202.0} era-cache fields nan 29.0
+leaderboard pitch-file David Hamilton {'mean': 64.93455657492355, 'size': 327.0} era-cache fields nan 56.0
+leaderboard pitch-file Aaron Judge {'mean': 74.74782608695652, 'size': 1127.0} era-cache fields 97.0 198.0
+leaderboard pitch-file Victor Scott II {'mean': 62.57640306122449, 'size': 784.0} era-cache fields 10.0 141.0
+leaderboard pitch-file Juan Soto {'mean': 70.93372434017596, 'size': 1023.0} era-cache fields 72.0 196.0
+leaderboard pitch-file Giancarlo Stanton {'mean': 78.97575757575757, 'size': 495.0} era-cache fields nan 62.0
+leaderboard pitch-file Michael A. Taylor {'mean': 67.17053291536051, 'size': 638.0} era-cache fields nan 92.0
+batter correlations track>=150 and BBE>=0 n=478
+xsd contact -0.10350981141264347 residual/ xcon controlling contact -0.026561708541007853 residual/contact controlling speed -0.03059742237545004
+xsd legacy -0.10429106888633156 residual/ xcon controlling contact -0.027731765148018245 residual/contact controlling speed -0.02983881798503311
+xsd all_contact -0.10532600756309836 residual/ xcon controlling contact -0.02807943005766018 residual/contact controlling speed -0.030971980106917846
+xsd depth_contact -0.10220532882334464 residual/ xcon controlling contact -0.025898457789627127 residual/contact controlling speed -0.029303257864206442
+xsd barrel 0.003498068217337665 residual/barrel controlling speed -0.15533064995109194 corr/speed 0.16061591201485778
+ysd contact -0.5011313671294048 residual/ xcon controlling contact -0.002799000176184292 residual/contact controlling speed -0.37006310029745715
+ysd legacy -0.502162115330037 residual/ xcon controlling contact -0.0073642184154462135 residual/contact controlling speed -0.36818931555070683
+ysd all_contact -0.5040918785391674 residual/ xcon controlling contact -0.007726229891084128 residual/contact controlling speed -0.37051620669522967
+ysd depth_contact -0.49727499932511265 residual/ xcon controlling contact -0.0004566842089175281 residual/contact controlling speed -0.3655920925977652
+ysd barrel 0.2704839824126384 residual/barrel controlling speed -0.0547639494511058 corr/speed 0.4354678219942023
+length contact -0.3703047098985472 residual/ xcon controlling contact 0.21540857518191878 residual/contact controlling speed -0.09170857039781215
+length legacy -0.3785168581860838 residual/ xcon controlling contact 0.20998368441727616 residual/contact controlling speed -0.0949778389413682
+length all_contact -0.37512714046181383 residual/ xcon controlling contact 0.2117278694685332 residual/contact controlling speed -0.08952028640386292
+length depth_contact -0.3689959708834866 residual/ xcon controlling contact 0.21609030682733799 residual/contact controlling speed -0.09090285737597155
+length barrel 0.4547171294136453 residual/barrel controlling speed 0.005173363558613546 corr/speed 0.6439275200834035
+angle contact -0.4825136395480228 residual/ xcon controlling contact 0.19933746819402925 residual/contact controlling speed -0.4314056913246981
+angle legacy -0.4888370245797809 residual/ xcon controlling contact 0.19359056903472524 residual/contact controlling speed -0.4387820695256271
+angle all_contact -0.48502685913224736 residual/ xcon controlling contact 0.19568593957790528 residual/contact controlling speed -0.4342800577242469
+angle depth_contact -0.48238370120589497 residual/ xcon controlling contact 0.1996352734115057 residual/contact controlling speed -0.43127019819383916
+angle barrel 0.4900685946942425 residual/barrel controlling speed 0.4652682683692663 corr/speed 0.2397987913300206
+batter correlations track>=150 and BBE>=50 n=474
+xsd contact -0.09919050648724076 residual/ xcon controlling contact -0.02685857596634639 residual/contact controlling speed -0.024853596054667974
+xsd legacy -0.09988955640952607 residual/ xcon controlling contact -0.027987249363679363 residual/contact controlling speed -0.023958790505052997
+xsd all_contact -0.10129896073993269 residual/ xcon controlling contact -0.028518871694208844 residual/contact controlling speed -0.025505923554169294
+xsd depth_contact -0.09787756942429594 residual/ xcon controlling contact -0.026167706330347786 residual/contact controlling speed -0.023558803377663484
+xsd barrel 0.0055616882554337995 residual/barrel controlling speed -0.1538359869935418 corr/speed 0.16026198120897767
+ysd contact -0.5119401908172805 residual/ xcon controlling contact -0.016224155427628048 residual/contact controlling speed -0.38172183160437584
+ysd legacy -0.5127171603940038 residual/ xcon controlling contact -0.02090645595864164 residual/contact controlling speed -0.3796037999262985
+ysd all_contact -0.5148056057177954 residual/ xcon controlling contact -0.021298893420596876 residual/contact controlling speed -0.38210119664168263
+ysd depth_contact -0.5081042857399592 residual/ xcon controlling contact -0.01372998898539126 residual/contact controlling speed -0.3772651679187658
+ysd barrel 0.2739269268386833 residual/barrel controlling speed -0.053217826377353755 corr/speed 0.43613290359262896
+length contact -0.37677353107130507 residual/ xcon controlling contact 0.21409417117244853 residual/contact controlling speed -0.09606600597388945
+length legacy -0.3850370938448068 residual/ xcon controlling contact 0.20843605956496067 residual/contact controlling speed -0.0994166257579671
+length all_contact -0.3815684924529081 residual/ xcon controlling contact 0.21032660247106205 residual/contact controlling speed -0.09368271260174513
+length depth_contact -0.3754325026159137 residual/ xcon controlling contact 0.21482947466441416 residual/contact controlling speed -0.0952575067189128
+length barrel 0.4584201258880103 residual/barrel controlling speed 0.006709009059410089 corr/speed 0.6442983211747759
+angle contact -0.4717933720705584 residual/ xcon controlling contact 0.20577832288688439 residual/contact controlling speed -0.4176256502371163
+angle legacy -0.4786198298584839 residual/ xcon controlling contact 0.19982742755223867 residual/contact controlling speed -0.42555327736794235
+angle all_contact -0.4748079664398609 residual/ xcon controlling contact 0.20202408360629978 residual/contact controlling speed -0.42102526754196146
+angle depth_contact -0.47139715201039695 residual/ xcon controlling contact 0.20619780537043347 residual/contact controlling speed -0.4171868122857588
+angle barrel 0.49424778079720516 residual/barrel controlling speed 0.4704487171394665 corr/speed 0.24214824642823388
+batter correlations track>=300 and BBE>=0 n=387
+xsd contact -0.11690580266275685 residual/ xcon controlling contact -0.07450022363895872 residual/contact controlling speed -0.027041273378813513
+xsd legacy -0.11671518959096396 residual/ xcon controlling contact -0.0754070010725519 residual/contact controlling speed -0.025266357836256335
+xsd all_contact -0.11910187527972237 residual/ xcon controlling contact -0.07674450572432054 residual/contact controlling speed -0.027621626481024775
+xsd depth_contact -0.11489600808818326 residual/ xcon controlling contact -0.07321299978263117 residual/contact controlling speed -0.02493870578916882
+xsd barrel -0.002866264953782711 residual/barrel controlling speed -0.18409195216330726 corr/speed 0.17578983501757406
+ysd contact -0.5386754862897098 residual/ xcon controlling contact -0.04786492092941342 residual/contact controlling speed -0.37550335198105117
+ysd legacy -0.5397644469518997 residual/ xcon controlling contact -0.052899498597316644 residual/contact controlling speed -0.3739501728268307
+ysd all_contact -0.5429153253894472 residual/ xcon controlling contact -0.054793472275853544 residual/contact controlling speed -0.3772100638600056
+ysd depth_contact -0.5348190787002512 residual/ xcon controlling contact -0.04470237089419019 residual/contact controlling speed -0.3708967485451865
+ysd barrel 0.27886401085575796 residual/barrel controlling speed -0.10999517107244623 corr/speed 0.4881167644811244
+length contact -0.38894570971934256 residual/ xcon controlling contact 0.22283081193246704 residual/contact controlling speed -0.05544596256672209
+length legacy -0.39597111147010466 residual/ xcon controlling contact 0.2171650211953302 residual/contact controlling speed -0.058543831502784846
+length all_contact -0.39399890228755163 residual/ xcon controlling contact 0.21844509577092283 residual/contact controlling speed -0.05260633138591496
+length depth_contact -0.3871166619867341 residual/ xcon controlling contact 0.22396005120932896 residual/contact controlling speed -0.05420753335813058
+length barrel 0.4724753416608143 residual/barrel controlling speed 0.009707137832348613 corr/speed 0.6583595107782733
+angle contact -0.4646002199352891 residual/ xcon controlling contact 0.26463901163868697 residual/contact controlling speed -0.4016152685679852
+angle legacy -0.46985557701468617 residual/ xcon controlling contact 0.25959426051115003 residual/contact controlling speed -0.4080487421378241
+angle all_contact -0.46755205299185776 residual/ xcon controlling contact 0.2610406242231151 residual/contact controlling speed -0.4052089136209873
+angle depth_contact -0.4647527101626635 residual/ xcon controlling contact 0.2647576418857185 residual/contact controlling speed -0.4018187648619397
+angle barrel 0.5471462432171428 residual/barrel controlling speed 0.5374494356389503 corr/speed 0.2551506713430737
+batter correlations track>=300 and BBE>=50 n=387
+xsd contact -0.11690580266275685 residual/ xcon controlling contact -0.07450022363895872 residual/contact controlling speed -0.027041273378813513
+xsd legacy -0.11671518959096396 residual/ xcon controlling contact -0.0754070010725519 residual/contact controlling speed -0.025266357836256335
+xsd all_contact -0.11910187527972237 residual/ xcon controlling contact -0.07674450572432054 residual/contact controlling speed -0.027621626481024775
+xsd depth_contact -0.11489600808818326 residual/ xcon controlling contact -0.07321299978263117 residual/contact controlling speed -0.02493870578916882
+xsd barrel -0.002866264953782711 residual/barrel controlling speed -0.18409195216330726 corr/speed 0.17578983501757406
+ysd contact -0.5386754862897098 residual/ xcon controlling contact -0.04786492092941342 residual/contact controlling speed -0.37550335198105117
+ysd legacy -0.5397644469518997 residual/ xcon controlling contact -0.052899498597316644 residual/contact controlling speed -0.3739501728268307
+ysd all_contact -0.5429153253894472 residual/ xcon controlling contact -0.054793472275853544 residual/contact controlling speed -0.3772100638600056
+ysd depth_contact -0.5348190787002512 residual/ xcon controlling contact -0.04470237089419019 residual/contact controlling speed -0.3708967485451865
+ysd barrel 0.27886401085575796 residual/barrel controlling speed -0.10999517107244623 corr/speed 0.4881167644811244
+length contact -0.38894570971934256 residual/ xcon controlling contact 0.22283081193246704 residual/contact controlling speed -0.05544596256672209
+length legacy -0.39597111147010466 residual/ xcon controlling contact 0.2171650211953302 residual/contact controlling speed -0.058543831502784846
+length all_contact -0.39399890228755163 residual/ xcon controlling contact 0.21844509577092283 residual/contact controlling speed -0.05260633138591496
+length depth_contact -0.3871166619867341 residual/ xcon controlling contact 0.22396005120932896 residual/contact controlling speed -0.05420753335813058
+length barrel 0.4724753416608143 residual/barrel controlling speed 0.009707137832348613 corr/speed 0.6583595107782733
+angle contact -0.4646002199352891 residual/ xcon controlling contact 0.26463901163868697 residual/contact controlling speed -0.4016152685679852
+angle legacy -0.46985557701468617 residual/ xcon controlling contact 0.25959426051115003 residual/contact controlling speed -0.4080487421378241
+angle all_contact -0.46755205299185776 residual/ xcon controlling contact 0.2610406242231151 residual/contact controlling speed -0.4052089136209873
+angle depth_contact -0.4647527101626635 residual/ xcon controlling contact 0.2647576418857185 residual/contact controlling speed -0.4018187648619397
+angle barrel 0.5471462432171428 residual/barrel controlling speed 0.5374494356389503 corr/speed 0.2551506713430737
+batter correlations swings>=150 and BBE>=0 n=482
+xsd contact -0.10397127648424381 residual/ xcon controlling contact -0.02362997696035195 residual/contact controlling speed -0.033052018128402284
+xsd legacy -0.10466818883171684 residual/ xcon controlling contact -0.024779604006078947 residual/contact controlling speed -0.03220801436117754
+xsd all_contact -0.10584947935206312 residual/ xcon controlling contact -0.025192105464667512 residual/contact controlling speed -0.03354139242235925
+xsd depth_contact -0.10266743772413639 residual/ xcon controlling contact -0.022982225555484216 residual/contact controlling speed -0.03174847139637628
+xsd barrel 0.00672902945728338 residual/barrel controlling speed -0.14374219169234037 corr/speed 0.15707321991621223
+ysd contact -0.5031057982098861 residual/ xcon controlling contact -0.008200047791794243 residual/contact controlling speed -0.3726472959556365
+ysd legacy -0.5041523501702446 residual/ xcon controlling contact -0.012962324518021637 residual/contact controlling speed -0.37072826443316664
+ysd all_contact -0.506313695172418 residual/ xcon controlling contact -0.013446937268957678 residual/contact controlling speed -0.3734064236418813
+ysd depth_contact -0.49920195912020177 residual/ xcon controlling contact -0.0058743204151323804 residual/contact controlling speed -0.36810670192539785
+ysd barrel 0.2597383254403921 residual/barrel controlling speed -0.06500846271872714 corr/speed 0.43516140998357317
+length contact -0.37154158973617946 residual/ xcon controlling contact 0.2223433506991813 residual/contact controlling speed -0.09174435268464005
+length legacy -0.3799665688789489 residual/ xcon controlling contact 0.21683005096101135 residual/contact controlling speed -0.09504999845605289
+length all_contact -0.37654726606004907 residual/ xcon controlling contact 0.21855290796452811 residual/contact controlling speed -0.08968845429476786
+length depth_contact -0.37024683069326403 residual/ xcon controlling contact 0.22298866044468124 residual/contact controlling speed -0.09094186557784514
+length barrel 0.45314451832024755 residual/barrel controlling speed 0.008197012437748011 corr/speed 0.6466910164696842
+angle contact -0.4861852798667377 residual/ xcon controlling contact 0.20015512721124767 residual/contact controlling speed -0.43529944109999713
+angle legacy -0.4924255103593598 residual/ xcon controlling contact 0.1943198715256372 residual/contact controlling speed -0.44259419352005597
+angle all_contact -0.4884859026638756 residual/ xcon controlling contact 0.19644360750556883 residual/contact controlling speed -0.43793797547899316
+angle depth_contact -0.48608192138216516 residual/ xcon controlling contact 0.20041519947916261 residual/contact controlling speed -0.43519307070872515
+angle barrel 0.48349390789578467 residual/barrel controlling speed 0.4527605663221044 corr/speed 0.24071610767592988
+batter correlations swings>=150 and BBE>=50 n=476
+xsd contact -0.10259655786614869 residual/ xcon controlling contact -0.02623022731363477 residual/contact controlling speed -0.030289506170120894
+xsd legacy -0.1032395987036307 residual/ xcon controlling contact -0.02740117165270173 residual/contact controlling speed -0.02932872404294462
+xsd all_contact -0.10460826619869823 residual/ xcon controlling contact -0.02790991777340077 residual/contact controlling speed -0.03082774885602018
+xsd depth_contact -0.10127230079380463 residual/ xcon controlling contact -0.02552544367820742 residual/contact controlling speed -0.02897950991931009
+xsd barrel 0.006760408287766897 residual/barrel controlling speed -0.15052530246907758 corr/speed 0.15826055924266647
+ysd contact -0.5093025099521784 residual/ xcon controlling contact -0.017892328208838203 residual/contact controlling speed -0.37991135788183905
+ysd legacy -0.5100742234777309 residual/ xcon controlling contact -0.022788237518435346 residual/contact controlling speed -0.3776822638133817
+ysd all_contact -0.5121928859096143 residual/ xcon controlling contact -0.02319957161738309 residual/contact controlling speed -0.3802098264119074
+ysd depth_contact -0.5054956482285834 residual/ xcon controlling contact -0.015385234184458293 residual/contact controlling speed -0.37550827631015776
+ysd barrel 0.2727748233778142 residual/barrel controlling speed -0.053554359014485686 corr/speed 0.4341191542863035
+length contact -0.37736465491463583 residual/ xcon controlling contact 0.2205702570043779 residual/contact controlling speed -0.09749996247986285
+length legacy -0.3859133764057301 residual/ xcon controlling contact 0.21469985724480217 residual/contact controlling speed -0.1009220640973468
+length all_contact -0.38245661727883834 residual/ xcon controlling contact 0.2165814402947546 residual/contact controlling speed -0.09518759547528935
+length depth_contact -0.375999396497952 residual/ xcon controlling contact 0.22132502886052133 residual/contact controlling speed -0.0966754234306468
+length barrel 0.4614742722022045 residual/barrel controlling speed 0.00788578582379364 corr/speed 0.6467582501843894
+angle contact -0.4742439497333879 residual/ xcon controlling contact 0.20602552961257986 residual/contact controlling speed -0.42104399727718805
+angle legacy -0.481038906873231 residual/ xcon controlling contact 0.1998803402834517 residual/contact controlling speed -0.4289367951645021
+angle all_contact -0.47721666647641525 residual/ xcon controlling contact 0.2020962475614259 residual/contact controlling speed -0.42440452520606387
+angle depth_contact -0.4738318147669636 residual/ xcon controlling contact 0.20647335443689868 residual/contact controlling speed -0.4205851344973766
+angle barrel 0.49427514777139075 residual/barrel controlling speed 0.4717838154679282 corr/speed 0.24109289913014698
+batter correlations swings>=300 and BBE>=0 n=389
+xsd contact -0.11954233664450364 residual/ xcon controlling contact -0.07427797865847939 residual/contact controlling speed -0.028402362999557593
+xsd legacy -0.11932349308568083 residual/ xcon controlling contact -0.07517351271522929 residual/contact controlling speed -0.026590359468388204
+xsd all_contact -0.12146404487981104 residual/ xcon controlling contact -0.07637336778170634 residual/contact controlling speed -0.02870302934511934
+xsd depth_contact -0.11752065825163001 residual/ xcon controlling contact -0.07298220954847978 residual/contact controlling speed -0.026282528984708953
+xsd barrel -0.00038952115256732156 residual/barrel controlling speed -0.1814857859165445 corr/speed 0.1779713878604687
+ysd contact -0.5372984670229612 residual/ xcon controlling contact -0.05136891639194192 residual/contact controlling speed -0.37278134719427936
+ysd legacy -0.5384253537002873 residual/ xcon controlling contact -0.05638945892590561 residual/contact controlling speed -0.3712975227313142
+ysd all_contact -0.5417725775378349 residual/ xcon controlling contact -0.05849680545352041 residual/contact controlling speed -0.3749394313868059
+ysd depth_contact -0.5334877854064733 residual/ xcon controlling contact -0.048228581301268066 residual/contact controlling speed -0.36822788980964205
+ysd barrel 0.27600624465074597 residual/barrel controlling speed -0.11224723316472918 corr/speed 0.4881855387960164
+length contact -0.39141436851026695 residual/ xcon controlling contact 0.2191355565317951 residual/contact controlling speed -0.05589254796637275
+length legacy -0.39839207087493217 residual/ xcon controlling contact 0.21348018382122688 residual/contact controlling speed -0.058974390769202245
+length all_contact -0.3962067574257995 residual/ xcon controlling contact 0.2148488057396634 residual/contact controlling speed -0.05296366221474075
+length depth_contact -0.3895868369329115 residual/ xcon controlling contact 0.22027189254026225 residual/contact controlling speed -0.054649678385423665
+length barrel 0.4721306854025331 residual/barrel controlling speed 0.010046910030526643 corr/speed 0.6600247518763054
+angle contact -0.4639979390907161 residual/ xcon controlling contact 0.2596571055739846 residual/contact controlling speed -0.39995285868113806
+angle legacy -0.4692656733060226 residual/ xcon controlling contact 0.2546070949110081 residual/contact controlling speed -0.4064015590743367
+angle all_contact -0.4670927850816131 residual/ xcon controlling contact 0.25595235167107194 residual/contact controlling speed -0.403712757851814
+angle depth_contact -0.4641747572219349 residual/ xcon controlling contact 0.259771735607631 residual/contact controlling speed -0.40018935827599905
+angle barrel 0.5437546584174568 residual/barrel controlling speed 0.5300198513781881 corr/speed 0.25678518575033205
+batter correlations swings>=300 and BBE>=50 n=389
+xsd contact -0.11954233664450364 residual/ xcon controlling contact -0.07427797865847939 residual/contact controlling speed -0.028402362999557593
+xsd legacy -0.11932349308568083 residual/ xcon controlling contact -0.07517351271522929 residual/contact controlling speed -0.026590359468388204
+xsd all_contact -0.12146404487981104 residual/ xcon controlling contact -0.07637336778170634 residual/contact controlling speed -0.02870302934511934
+xsd depth_contact -0.11752065825163001 residual/ xcon controlling contact -0.07298220954847978 residual/contact controlling speed -0.026282528984708953
+xsd barrel -0.00038952115256732156 residual/barrel controlling speed -0.1814857859165445 corr/speed 0.1779713878604687
+ysd contact -0.5372984670229612 residual/ xcon controlling contact -0.05136891639194192 residual/contact controlling speed -0.37278134719427936
+ysd legacy -0.5384253537002873 residual/ xcon controlling contact -0.05638945892590561 residual/contact controlling speed -0.3712975227313142
+ysd all_contact -0.5417725775378349 residual/ xcon controlling contact -0.05849680545352041 residual/contact controlling speed -0.3749394313868059
+ysd depth_contact -0.5334877854064733 residual/ xcon controlling contact -0.048228581301268066 residual/contact controlling speed -0.36822788980964205
+ysd barrel 0.27600624465074597 residual/barrel controlling speed -0.11224723316472918 corr/speed 0.4881855387960164
+length contact -0.39141436851026695 residual/ xcon controlling contact 0.2191355565317951 residual/contact controlling speed -0.05589254796637275
+length legacy -0.39839207087493217 residual/ xcon controlling contact 0.21348018382122688 residual/contact controlling speed -0.058974390769202245
+length all_contact -0.3962067574257995 residual/ xcon controlling contact 0.2148488057396634 residual/contact controlling speed -0.05296366221474075
+length depth_contact -0.3895868369329115 residual/ xcon controlling contact 0.22027189254026225 residual/contact controlling speed -0.054649678385423665
+length barrel 0.4721306854025331 residual/barrel controlling speed 0.010046910030526643 corr/speed 0.6600247518763054
+angle contact -0.4639979390907161 residual/ xcon controlling contact 0.2596571055739846 residual/contact controlling speed -0.39995285868113806
+angle legacy -0.4692656733060226 residual/ xcon controlling contact 0.2546070949110081 residual/contact controlling speed -0.4064015590743367
+angle all_contact -0.4670927850816131 residual/ xcon controlling contact 0.25595235167107194 residual/contact controlling speed -0.403712757851814
+angle depth_contact -0.4641747572219349 residual/ xcon controlling contact 0.259771735607631 residual/contact controlling speed -0.40018935827599905
+angle barrel 0.5437546584174568 residual/barrel controlling speed 0.5300198513781881 corr/speed 0.25678518575033205
+frontier 476 deciles, unweighted hitter means
+                      speed   contact    legacy  all_contact    barrel      xcon       xpa         k      walk
+speed                                                                                                         
+(60.366, 65.396]   63.95521  0.801125  0.803395     0.805439  0.030317  0.301096  0.277708  0.189958  0.073141
+(65.396, 66.658]   66.06769  0.768214  0.770184     0.772472  0.042027  0.311078  0.278794  0.205967  0.073439
+(66.658, 67.762]  67.267699  0.761486  0.762431     0.765832  0.059716   0.33941  0.298917  0.211708  0.082193
+(67.762, 68.703]  68.260291  0.756388  0.757034     0.760261  0.071806  0.346744  0.299081  0.223920  0.076894
+(68.703, 69.417]  69.055469  0.752983  0.753351     0.755860  0.084222  0.367411  0.316695  0.215943  0.078074
+(69.417, 70.136]  69.782056  0.731822  0.732293     0.734053  0.087473  0.366798  0.309176  0.237223  0.084248
+(70.136, 70.907]   70.44823  0.730291  0.730611     0.733685  0.086025  0.367476  0.305331  0.245286  0.075263
+(70.907, 71.611]    71.2818  0.715701  0.716201     0.719472  0.107889  0.388986  0.322436  0.246332  0.085272
+(71.611, 72.822]  72.284677  0.709102  0.709366     0.712623  0.114027  0.399597  0.324378  0.255769  0.082780
+(72.822, 78.976]    74.2727  0.694529  0.694739     0.697122  0.139816  0.424931  0.335538  0.266031  0.083330
+decile counts [48, 48, 47, 48, 47, 48, 47, 48, 47, 48]
+mean per-PA xwOBA 0.3067673505043871 PA-weighted xwOBA 0.3184742426469749
+quadrants    size      mean
+0    74  0.348196
+1   164  0.326111
+2   164  0.398217
+3    74   0.37053
+one-mph bands (floor)
+        n       xpa         k
+speed                        
+70     67  0.309591  0.246720
+71     48  0.318873  0.251657
+72     39  0.327486  0.248094
+73     22  0.326613  0.258043
+74     13  0.360241  0.269144
+75      5  0.357656  0.246054
+76      5  0.284906  0.310930
+78      1  0.355679  0.345324
+frontier 458 deciles, unweighted hitter means
+                      speed   contact    legacy  all_contact    barrel      xcon       xpa         k      walk
+speed                                                                                                         
+(60.366, 65.413]  63.970972  0.802838  0.804813     0.806956  0.030671  0.301961  0.280741  0.182034  0.073660
+(65.413, 66.834]   66.10899  0.777067  0.779057     0.781218  0.043868   0.31658  0.285792  0.196260  0.074673
+(66.834, 67.839]  67.337725  0.755952  0.756928     0.760448   0.06277   0.34365  0.298962  0.219748  0.081313
+(67.839, 68.722]  68.319602  0.760899  0.761566     0.764543  0.069932  0.343926  0.299664  0.217130  0.077610
+(68.722, 69.438]  69.078268  0.749211  0.749542     0.752090  0.084526  0.368428  0.316013  0.219837  0.077793
+(69.438, 70.143]  69.809398  0.726822  0.727314     0.729292   0.09054  0.370239  0.311223  0.239459  0.085448
+(70.143, 70.942]  70.480861  0.732704  0.733038     0.736016  0.090135   0.37353  0.310856  0.244992  0.079946
+(70.942, 71.631]  71.311237  0.712430  0.712952     0.716114  0.107867  0.388849  0.320159  0.250069  0.081829
+(71.631, 72.913]  72.311615  0.712653  0.712924     0.715927  0.112899    0.3996  0.324699  0.254546  0.081953
+(72.913, 78.976]  74.334738  0.692514  0.692734     0.695049  0.140488  0.425708  0.335589  0.267523  0.084043
+decile counts [46, 46, 46, 45, 46, 46, 45, 46, 46, 46]
+mean per-PA xwOBA 0.30838326532763083 PA-weighted xwOBA 0.3189657594896396
+quadrants    size      mean
+0    70  0.353312
+1   159  0.326751
+2   159  0.399801
+3    70  0.373182
+one-mph bands (floor)
+        n       xpa         k
+speed                        
+70     64  0.311211  0.249414
+71     48  0.318873  0.251657
+72     37  0.327769  0.247607
+73     22  0.326613  0.258043
+74     13  0.360241  0.269144
+75      5  0.357656  0.246054
+76      5  0.284906  0.310930
+78      1  0.355679  0.345324
+frontier partial 0.41296343999810664 0.5314967774303156 0.08681654969913938 0.37614759065466435
+deciles PA-weighted
+(60.366, 65.413] 46 0.29121495605430486 0.15967775253046892 0.07450251325483716 xcon 0.30196098229784846 K/terminal PA 0.15751709199214783 BB/terminal PA 0.07446016381236038
+(65.413, 66.834] 46 0.2945682113178273 0.17617003883098303 0.078206962327134 xcon 0.3165799858631694 K/terminal PA 0.1745156081808396 BB/terminal PA 0.07851184068891282
+(66.834, 67.839] 46 0.30804241661253995 0.2143672373279624 0.08351795904665996 xcon 0.3436498253693816 K/terminal PA 0.21324996674205135 BB/terminal PA 0.08387654649461221
+(67.839, 68.722] 45 0.3089656595058501 0.20681996341782075 0.08146067415730338 xcon 0.3439263032974256 K/terminal PA 0.20588044815750275 BB/terminal PA 0.08270189754549576
+(68.722, 69.438] 46 0.3209253426612514 0.21115384615384616 0.07868131868131868 xcon 0.3684281916984027 K/terminal PA 0.20982215695872083 BB/terminal PA 0.08163376298471746
+(69.438, 70.143] 46 0.3177892585048955 0.23079522414958323 0.08526695201621987 xcon 0.3702392112075554 K/terminal PA 0.2291956970068558 BB/terminal PA 0.08695167493450755
+(70.143, 70.942] 45 0.3206366629743421 0.23103948248940442 0.08058219942003123 xcon 0.3735304847437725 K/terminal PA 0.22937503453611097 BB/terminal PA 0.08310769740841023
+(70.942, 71.631] 46 0.3271010991076483 0.23887828512700043 0.08334556844320462 xcon 0.38884854732424623 K/terminal PA 0.23789657514310664 BB/terminal PA 0.08639759386824489
+(71.631, 72.913] 46 0.33291570063692927 0.23887638040098638 0.08368178406776026 xcon 0.39959968991915423 K/terminal PA 0.23777376142887519 BB/terminal PA 0.08701892409100574
+(72.913, 78.976] 46 0.34890459952865693 0.26051500024712104 0.08802451440715663 xcon 0.42570778094363254 K/terminal PA 0.25871254704531016 BB/terminal PA 0.09511706339508284
+mph bands PA-weighted
+60 4 0.2847583093661377 0.11822660098522167 0.06157635467980296 xcon 0.2852825894109423 K/terminal PA 0.11679711017459361 BB/terminal PA 0.060204695966285374
+61 3 0.3032121201244215 0.09388646288209607 0.06622998544395925 xcon 0.2952205641783089 K/terminal PA 0.09312320916905444 BB/terminal PA 0.0673352435530086
+62 2 0.30112006585162104 0.21727748691099477 0.10209424083769633 xcon 0.3269601208365432 K/terminal PA 0.21092757306226176 BB/terminal PA 0.09911054637865312
+63 9 0.28381298499466473 0.1756859756097561 0.07888719512195122 xcon 0.2896669012279333 K/terminal PA 0.17448405253283303 BB/terminal PA 0.07917448405253283
+64 13 0.288443632010719 0.15792007703418393 0.06716417910447761 xcon 0.30650129156770944 K/terminal PA 0.15598290598290598 BB/terminal PA 0.06647673314339982
+65 35 0.286837449139047 0.18548110946239013 0.07590457710307043 xcon 0.309093688907788 K/terminal PA 0.18276674520363514 BB/terminal PA 0.07584427241108493
+66 33 0.30192560342351493 0.175891963987996 0.0820273424474825 xcon 0.32660647132889853 K/terminal PA 0.17460186484033335 BB/terminal PA 0.08284511923426026
+67 48 0.30556035208932314 0.21849014600929745 0.07942120081189026 xcon 0.3432370847965343 K/terminal PA 0.21728699260796266 BB/terminal PA 0.07995071975100505
+68 56 0.31689337924536465 0.20623973727422004 0.08383767300023458 xcon 0.3527000210956063 K/terminal PA 0.20525581395348838 BB/terminal PA 0.08534883720930232
+69 60 0.3185944066913067 0.21862365778376733 0.083597791592401 xcon 0.3689403336597963 K/terminal PA 0.21705092911218168 BB/terminal PA 0.08637302133516862
+70 64 0.3206703555607389 0.23683188315724052 0.07920292106898695 xcon 0.37759380200880377 K/terminal PA 0.2353620066169116 BB/terminal PA 0.08186504577979534
+71 48 0.32623460090972245 0.24249022615925175 0.08452516454693917 xcon 0.3876772650846924 K/terminal PA 0.24130146734062913 BB/terminal PA 0.08720616381214114
+72 37 0.33548276589934456 0.23080882826072968 0.08377839263882633 xcon 0.39966524941646175 K/terminal PA 0.22988065607249983 BB/terminal PA 0.08705086476482227
+73 22 0.33918798156065955 0.25650826446280994 0.07985537190082645 xcon 0.4099687859453219 K/terminal PA 0.2552952010641564 BB/terminal PA 0.08523483065588867
+74 13 0.37249886573111285 0.26264138389886893 0.10379241516966067 xcon 0.45567121947872213 K/terminal PA 0.25920471281296026 BB/terminal PA 0.11585665193912617
+75 5 0.36568601902586595 0.23605533244087462 0.0928157072735386 xcon 0.4430702261179447 K/terminal PA 0.2350597609561753 BB/terminal PA 0.09738822487826472
+76 5 0.30573822682427154 0.2888229475766568 0.07418397626112759 xcon 0.3816158080645259 K/terminal PA 0.2884520884520885 BB/terminal PA 0.07665847665847667
+78 1 0.35567934066560425 0.34532374100719426 0.09352517985611511 xcon 0.5160886084742726 K/terminal PA 0.3416370106761566 BB/terminal PA 0.10320284697508897
+quadrants PA-weighted
+0 70 0.29731226938039457 0.26227738801942796 0.07317862924986508 xcon 0.35331167111501965 K/terminal PA 0.2600992582314958 BB/terminal PA 0.07428357970009072
+1 159 0.3081314359151326 0.1734574693186627 0.08120186203977994 xcon 0.3267505659802369 K/terminal PA 0.17218875502008033 BB/terminal PA 0.0822289156626506
+2 159 0.32736461029109554 0.2660249187083481 0.08455941534400052 xcon 0.3998008380509347 K/terminal PA 0.2644690046728227 BB/terminal PA 0.08841682216161906
+3 70 0.3347634675538697 0.19227026698291066 0.08365261813537675 xcon 0.37318170165031755 K/terminal PA 0.19114990969295606 BB/terminal PA 0.0868151715833835
+conditioning 300+ tracked swings 387 0.002010312354982733 -0.5453470302181219 0.3156721496037168 >=73mph 42 >=73mph without bunts 42
+speed tercile (60.366, 68.455] 129 0.20719470882532104
+speed tercile (68.455, 70.677] 129 0.23404625622248842
+speed tercile (70.677, 78.976] 129 0.12942197929761637
+top speed decile 73.04521408995082 39 >=73mph mean RV/100 -1.583287772983331
+pitch conditioning >=150 FF/SI/FT, >=300 pitches 544 0.15840026507776145 0.9173874508201203
+pitch conditioning variant legacy_whiff 544 0.15924445648408697 0.9169272291277608
+pitch conditioning variant whiff 544 0.15840026507776145 0.9173874508201203
+velocity gap 1 tracked swings 150 387 -0.04341092302292417 -0.09076190407715577
+velocity gap 1 canonical swings 150 389 -0.04886663154981102 -0.10275453090124693
+velocity gap 1 all wOBA PAs 150 276 -0.22503647553442965 -0.5807666256024607
+velocity gap 1 all pitches 300 390 -0.015494327409019737 -0.03147635984309247
+conditioning PA cells 1
+              woba_value  woba_denom      woba
+contact tier                                  
+low     soft      5474.0       16016  0.341783
+        mid       5894.8       18293  0.322243
+        hard     5357.65       16943  0.316216
+mid     soft      5993.0       17713  0.338339
+        mid       6899.3       20443   0.33749
+        hard     5730.35       18247  0.314043
+high    soft      5787.1       17452  0.331601
+        mid      6434.05       19634  0.327699
+        hard     5699.45       18015  0.316372
+velocity gap 50 tracked swings 150 387 -0.05653551291815029 -0.11984661572798677
+velocity gap 50 canonical swings 150 389 -0.0439542215596134 -0.09195003534520418
+velocity gap 50 all wOBA PAs 150 276 -0.2128442049729913 -0.5407930839553515
+velocity gap 50 all pitches 300 390 -0.020658069762632965 -0.04218765504633501
+conditioning PA cells 50
+              woba_value  woba_denom      woba
+contact tier                                  
+low     soft      5839.3       17201  0.339474
+        mid       5525.6       17202  0.321218
+        hard     5145.05       16298  0.315686
+mid     soft     6466.05       19083  0.338838
+        mid       6421.5       19135  0.335589
+        hard      5489.3       17538  0.312995
+high    soft     6192.45       18740   0.33044
+        mid       6033.1       18437  0.327228
+        hard      5455.4       17292  0.315487
+velocity gap 100 tracked swings 150 387 -0.02583960069109769 -0.05304999199193285
+velocity gap 100 canonical swings 150 389 -0.03554145296212725 -0.07370239617096076
+velocity gap 100 all wOBA PAs 150 276 -0.20927836879266976 -0.5293351301724948
+velocity gap 100 all pitches 300 390 -0.017283603645683772 -0.0351751608293146
+conditioning PA cells 100
+              woba_value  woba_denom      woba
+contact tier                                  
+low     soft     5837.45       17309  0.337249
+        mid       5456.9       17038  0.320278
+        hard      4767.5       15159    0.3145
+mid     soft     6489.25       19222  0.337595
+        mid       6349.1       18984  0.334445
+        hard     5062.25       16271  0.311121
+high    soft     6226.75       18893   0.32958
+        mid       5945.7       18340  0.324193
+        hard     5049.55       15974  0.316111
+velocity gap 150 tracked swings 150 387 -0.007284548759747158 -0.014676005597870323
+velocity gap 150 canonical swings 150 389 0.007230675271746231 0.014357535863957735
+velocity gap 150 all wOBA PAs 150 276 -0.21804440626832872 -0.5576899967625293
+velocity gap 150 all pitches 300 390 -0.015499990399178347 -0.031488045196592776
+conditioning PA cells 150
+              woba_value  woba_denom      woba
+contact tier                                  
+low     soft     5720.75       17075  0.335037
+        mid      5262.95       16490   0.31916
+        hard      4534.6       14454  0.313726
+mid     soft      6389.2       18898  0.338089
+        mid      6155.65       18424   0.33411
+        hard     4787.85       15495  0.308993
+high    soft     6094.45       18611  0.327465
+        mid      5731.05       17771  0.322495
+        hard     4784.65       15187  0.315049

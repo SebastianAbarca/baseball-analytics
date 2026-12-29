@@ -1,0 +1,20 @@
+A alternate rows, stored order
+   n=25: pitchers 709, velo +0.996, swstr +0.275
+   n=50: pitchers 620, velo +0.998, swstr +0.374
+   n=150: pitchers 400, velo +0.999, swstr +0.664
+B odd vs even pitch_number
+   n=25: pitchers 689, velo +0.992, swstr +0.304
+   n=50: pitchers 588, velo +0.995, swstr +0.416
+   n=150: pitchers 348, velo +0.997, swstr +0.658
+C alternate rows, chronological
+   n=25: pitchers 709, velo +0.996, swstr +0.233
+   n=50: pitchers 620, velo +0.998, swstr +0.328
+   n=150: pitchers 400, velo +0.999, swstr +0.610
+D whiff per swing, alternate rows
+   n=25: pitchers 709, whiff/swing +0.222
+   n=50: pitchers 620, whiff/swing +0.324
+   n=150: pitchers 400, whiff/swing +0.629
+E whiff per swing, odd vs even pitch_number
+   n=25: pitchers 689, whiff/swing +0.270
+   n=50: pitchers 588, whiff/swing +0.363
+   n=150: pitchers 348, whiff/swing +0.614

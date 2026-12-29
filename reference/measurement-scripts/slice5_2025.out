@@ -1,0 +1,38 @@
+Input: baseball_construction\data\raw\statcast_2025.parquet; n=711,897 regular-season pitch rows, 2,428 games
+Talent swing: canonical-only hit_into_play_no_out; n=0 regular-season pitch rows
+Talent swing: canonical-only hit_into_play_score; n=0 regular-season pitch rows
+Talent whiff: canonical-only bunt_foul_tip; n=33 regular-season pitch rows
+Talent whiff: canonical-only foul_tip; n=7,297 regular-season pitch rows
+Talent CSW: canonical-only bunt_foul_tip; n=33 regular-season pitch rows
+Talent CSW: canonical-only foul_tip; n=7,297 regular-season pitch rows
+Pitch schema: n=0 columns containing 'birth', out of 119 columns
+Pitch schema: n=0 columns containing 'competitive', out of 119 columns
+Chadwick batter: n=673/673 distinct IDs on regular-season pitch rows match a valid birth date
+age_bat: n=711,897/711,897 regular-season pitch rows, 673/673 batters with any non-null
+age_bat_legacy: n=711,897/711,897 regular-season pitch rows, 673/673 batters with any non-null
+Chadwick pitcher: n=873/873 distinct IDs on regular-season pitch rows match a valid birth date
+age_pit: n=711,897/711,897 regular-season pitch rows, 873/873 pitchers with any non-null
+age_pit_legacy: n=711,897/711,897 regular-season pitch rows, 873/873 pitchers with any non-null
+Raw season-named files: n=8 files (2015, 2016, 2017, 2018, 2019, 2020, 2021, 2025), excluding test.
+Frozen count files: n=12 files (2015 to 2026); processed count files: n=0 matching CSVs.
+Frozen counts H: n=9,835 player-season rows, 2,824 distinct IDs; 1,978 appear in multiple years, 1,978 also have a valid Chadwick birth date.
+Frozen counts P: n=9,836 player-season rows, 2,778 distinct IDs; 1,976 appear in multiple years, 1,976 also have a valid Chadwick birth date.
+Median game date (one vote per game): 2025-06-27 00:00:00; n=2,428 regular-season games, 1,226 first-half games (<= cutoff), 1,202 second-half games (> cutoff).
+wOBA: r=+0.093431, chase r=-0.131270, partial r | chase=+0.035862, discrim–chase r=-0.473150; n=291 batters, 140,927 early IZ pitches, 138,678 early OZ pitches, 70,500 late PA, 69,884 late wOBA denominator; median-game-date split, early 150+ pitches in each zone, late 100+ completed PA and positive wOBA denominator.
+K%: r=+0.117217, chase r=+0.019805, partial r | chase=+0.143718, discrim–chase r=-0.473150; n=291 batters, 140,927 early IZ pitches, 138,678 early OZ pitches, 70,500 late PA, 69,884 late wOBA denominator; median-game-date split, early 150+ pitches in each zone, late 100+ completed PA and positive wOBA denominator.
+BB%: r=+0.253309, chase r=-0.572763, partial r | chase=-0.024502, discrim–chase r=-0.473150; n=291 batters, 140,927 early IZ pitches, 138,678 early OZ pitches, 70,500 late PA, 69,884 late wOBA denominator; median-game-date split, early 150+ pitches in each zone, late 100+ completed PA and positive wOBA denominator.
+wOBA: r=+0.070904, chase r=-0.134189, partial r | chase=+0.001008, discrim–chase r=-0.522045; n=379 batters, 158,338 early IZ pitches, 155,699 early OZ pitches, 80,259 late PA, 79,565 late wOBA denominator; median-game-date split, early 50+ pitches in each zone, late 50+ completed PA and positive wOBA denominator.
+K%: r=+0.072191, chase r=+0.063880, partial r | chase=+0.123992, discrim–chase r=-0.522045; n=379 batters, 158,338 early IZ pitches, 155,699 early OZ pitches, 80,259 late PA, 79,565 late wOBA denominator; median-game-date split, early 50+ pitches in each zone, late 50+ completed PA and positive wOBA denominator.
+BB%: r=+0.194504, chase r=-0.506392, partial r | chase=-0.094981, discrim–chase r=-0.522045; n=379 batters, 158,338 early IZ pitches, 155,699 early OZ pitches, 80,259 late PA, 79,565 late wOBA denominator; median-game-date split, early 50+ pitches in each zone, late 50+ completed PA and positive wOBA denominator.
+Framing: n=368,515 usable regular-season takes for model fit, 275,139 model-edge takes scored across 111 catchers.
+Framing distribution, residual strikes per 100 edge takes: n=111 catchers, 275,139 regular-season edge takes with 1+ per catcher; mean=-0.1672, SD=3.2729, min=-10.5346, p10=-1.8380, q1=-1.2738, median=-0.3723, q3=0.4844, p90=1.6517, max=24.0073
+Framing distribution, residual strikes per 100 edge takes: n=85 catchers, 271,001 regular-season edge takes with 500+ per catcher; mean=-0.3210, SD=1.2036, min=-3.0885, p10=-1.7696, q1=-0.9738, median=-0.3917, q3=0.3257, p90=1.1394, max=2.7617
+Framing distribution, residual strikes per 100 edge takes: n=72 catchers, 261,731 regular-season edge takes with 1000+ per catcher; mean=-0.3091, SD=1.1379, min=-3.0292, p10=-1.6839, q1=-0.9368, median=-0.3820, q3=0.1613, p90=1.0758, max=2.7617
+Framing thrown-order odd/even within catcher, first 25 eligible edge takes each half (fixed league expectation); n=106 catchers, 5,300 takes used, 25+ per half; Pearson r=+0.115286, Spearman–Brown=+0.206739.
+Framing thrown-order odd/even within catcher, first 50 eligible edge takes each half (fixed league expectation); n=101 catchers, 10,100 takes used, 50+ per half; Pearson r=+0.125696, Spearman–Brown=+0.223322.
+Framing thrown-order odd/even within catcher, first 150 eligible edge takes each half (fixed league expectation); n=89 catchers, 26,700 takes used, 150+ per half; Pearson r=+0.297999, Spearman–Brown=+0.459167.
+Framing thrown-order odd/even within catcher, first 500 eligible edge takes each half (fixed league expectation); n=72 catchers, 72,000 takes used, 500+ per half; Pearson r=+0.460920, Spearman–Brown=+0.630999.
+Framing thrown-order odd/even within catcher, first 1000 eligible edge takes each half (fixed league expectation); n=54 catchers, 108,000 takes used, 1000+ per half; Pearson r=+0.599204, Spearman–Brown=+0.749378.
+Bat speed (mph), <150 tracked swings; n=194 batters, 12,382 regular-season tracked swings; mean=67.8108, SD=5.3372, min=15.7000, p10=63.4976, q1=65.5377, median=68.6262, q3=70.7705, p90=72.3048, max=75.8000
+Bat speed (mph), 150+ tracked swings; n=478 batters, 317,764 regular-season tracked swings; mean=69.2801, SD=2.9503, min=60.3672, p10=65.4131, q1=67.3091, median=69.4396, q3=71.2637, p90=72.8216, max=78.9758
+Tracked swing count vs mean bat speed: Pearson r=+0.246601; n=672 batters, 330,146 regular-season swings with bat speed, at least one tracked swing per batter.

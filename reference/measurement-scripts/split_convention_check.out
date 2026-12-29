@@ -1,0 +1,5 @@
+contact, bat_speed.notna(), pitch_number parity, 150+/half: n=371 r=+0.869 SB=+0.930
+contact, SWING_EVENTS, pitch_number parity, 150+/half: n=376 r=+0.864 SB=+0.927
+barrel, pitch_number parity, 50+/half: n=382 r=+0.719 SB=+0.837
+barrel, pitch_number parity, cap 50: n=382 r=+0.557 SB=+0.715
+barrel, pitch_number parity, cap 100: n=263 r=+0.684 SB=+0.812

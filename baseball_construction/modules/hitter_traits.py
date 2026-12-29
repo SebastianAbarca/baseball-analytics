@@ -53,7 +53,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-from reliability import filter_traits, LIMITED_SAMPLE_PA  # noqa: F401
+from reliability import filter_traits, ordinal, LIMITED_SAMPLE_PA  # noqa: F401
 from hitter_archetypes import (
     compute_spectrum,
     compute_aggressive,
@@ -245,14 +245,14 @@ def build_hitter_traits(
     iso = gm.get("ISO_pct")
     vals = [float(v) for v in (gm.get("Barrel_pct_pct"), gm.get("HardHit_pct_pct")) if v is not None]
     contact = float(np.mean(vals)) if vals else None
-    iso_note = f" (ISO {iso:.0f}th pct)" if iso is not None else ""
+    iso_note = f" (ISO {ordinal(iso)} pct)" if iso is not None else ""
     power_bat = contact is not None and contact >= POWER_BAT_CONTACT
     if power_bat:
         # `hard contact` was 82% contained by this tag — one skill shouldn't
         # wear two chips, and "power" reads to a casual fan where "hard
         # contact" doesn't.
         traits.append(_trait("power bat", "bat", contact, contact,
-                             f"barrel + hard-hit {contact:.0f}th pct — elite "
+                             f"barrel + hard-hit {ordinal(contact)} pct — elite "
                              f"contact quality{iso_note}"))
 
     # ── bat: gap hitter — doubles, not homers ─────────────────────────────
@@ -276,11 +276,11 @@ def build_hitter_traits(
         traits.append(_trait("gap hitter", "bat", xb, xb,
                              "spray-confirmed extra-base production into the "
                              "gaps, without home-run power"
-                             + (f" (HR/FB {hrfb:.0f}th pct)" if hrfb is not None else "")))
+                             + (f" (HR/FB {ordinal(hrfb)} pct)" if hrfb is not None else "")))
     if (not power_bat and not gap_hitter and contact is not None
             and contact >= PLUS_POWER_CONTACT):
         traits.append(_trait("plus power", "bat", contact, contact,
-                             f"barrel + hard-hit {contact:.0f}th pct — real "
+                             f"barrel + hard-hit {ordinal(contact)} pct — real "
                              f"thump{iso_note}"))
 
     # ── bat: weak contact (no `hard contact` counterpart — see above) ──────
@@ -292,7 +292,7 @@ def build_hitter_traits(
     comp = float(np.mean(vals)) if vals else None
     if comp is not None and comp <= WEAK_CONTACT_COMPOSITE:
         traits.append(_trait("weak contact", "bat", comp, comp,
-                             f"barrel + hard-hit composite {comp:.0f}th pct"))
+                             f"barrel + hard-hit composite {ordinal(comp)} pct"))
 
     # ── approach: zone judgment only ───────────────────────────────────────
     # `walk machine` is a RESULT and stands on its own; `patient` / `free
@@ -302,17 +302,17 @@ def build_hitter_traits(
     bb = gm.get("BB_pct_pct")
     if bb is not None and float(bb) >= WALK_MACHINE_PCT:
         traits.append(_trait("walk machine", "approach", bb, bb,
-                             f"walk rate {bb:.0f}th pct"))
+                             f"walk rate {ordinal(bb)} pct"))
 
     chase = gm.get("OSwing_pct_pct")   # higher = chases more
     if chase is not None and not (isinstance(chase, float) and np.isnan(chase)):
         if float(chase) <= PATIENT_CHASE_PCT:
             traits.append(_trait("patient", "approach", chase, chase,
-                                 f"chase rate {chase:.0f}th pct — lays off "
+                                 f"chase rate {ordinal(chase)} pct — lays off "
                                  "pitches outside the zone"))
         elif float(chase) >= FREE_SWINGER_CHASE_PCT:
             traits.append(_trait("free swinger", "approach", chase, chase,
-                                 f"chase rate {chase:.0f}th pct — expands the zone"))
+                                 f"chase rate {ordinal(chase)} pct — expands the zone"))
 
     # `zone hunter` — swing DISCRIMINATION, not swing volume. Zone-swing rate
     # on its own was not worth a tag: it correlates +0.81 with first-pitch
@@ -326,19 +326,19 @@ def build_hitter_traits(
     if (discrim is not None and not (isinstance(discrim, float) and np.isnan(discrim))
             and float(discrim) >= ZONE_HUNTER_PCT):
         traits.append(_trait("zone hunter", "approach", discrim, discrim,
-                             f"swing discrimination {discrim:.0f}th pct — "
+                             f"swing discrimination {ordinal(discrim)} pct — "
                              "attacks strikes and lays off balls"))
 
     # ── bat-to-ball ────────────────────────────────────────────────────────
     k = gm.get("K_pct_raw_pct")
     if k is not None and float(k) >= HIGH_K_PCT:
         traits.append(_trait("high-K", "bat-to-ball", k, k,
-                             f"strikeout rate {k:.0f}th pct (more Ks than "
+                             f"strikeout rate {ordinal(k)} pct (more Ks than "
                              f"{k:.0f}% of this season's hitters)"))
     elif (k is not None and float(k) <= RARELY_K_PCT
             and pa is not None and pa >= RARELY_K_MIN_PA):
         traits.append(_trait("rarely strikes out", "bat-to-ball", k, k,
-                             f"strikeout rate {k:.0f}th pct of the season — "
+                             f"strikeout rate {ordinal(k)} pct of the season — "
                              "elite bat-to-ball"))
 
     if compute_aggressive(gm):
@@ -374,12 +374,12 @@ def build_hitter_traits(
             traits.append(_trait("high steal attempts", "running-game",
                                  rate, attempt_rate_pct,
                                  f"{attempts} attempts on {opportunities} times "
-                                 f"aboard ({attempt_rate_pct:.0f}th pct) — runs often"))
+                                 f"aboard ({ordinal(attempt_rate_pct)} pct) — runs often"))
         elif float(attempt_rate_pct) <= STEAL_ATTEMPTS_LOW_PCT:
             traits.append(_trait("low steal attempts", "running-game",
                                  rate, attempt_rate_pct,
                                  f"{attempts} attempts on {opportunities} times "
-                                 f"aboard ({attempt_rate_pct:.0f}th pct) — stays put"))
+                                 f"aboard ({ordinal(attempt_rate_pct)} pct) — stays put"))
 
     if attempts >= STEAL_RATE_MIN_ATTEMPTS:
         succ = sb / attempts
@@ -401,27 +401,27 @@ def build_hitter_traits(
                              adv.get("attempt_rate"), adv["xbt_pct"],
                              f"went for the extra base on {att} of "
                              f"{adv.get('opps', 0)} chances "
-                             f"({adv['xbt_pct']:.0f}th pct), made it {made} "
+                             f"({ordinal(adv['xbt_pct'])} pct), made it {made} "
                              f"of {att}{ft}"))
 
     # ── batted-ball direction ──────────────────────────────────────────────
     pull = gm.get("Pull_pct_pct")
     if pull is not None and float(pull) >= PULL_HEAVY_PCT:
         traits.append(_trait("pull-heavy", "batted-ball", pull, pull,
-                             f"pull-side BIP rate {pull:.0f}th pct"))
+                             f"pull-side BIP rate {ordinal(pull)} pct"))
     oppo = gm.get("Oppo_pct_pct")
     if oppo is not None and float(oppo) >= OPPO_BAT_PCT:
         traits.append(_trait("oppo bat", "batted-ball", oppo, oppo,
-                             f"opposite-field BIP rate {oppo:.0f}th pct"))
+                             f"opposite-field BIP rate {ordinal(oppo)} pct"))
     bat_gb = gm.get("BatGB_pct_pct")
     if bat_gb is not None:
         if float(bat_gb) <= AIR_BALL_GB_PCT:
             traits.append(_trait("air-ball bat", "batted-ball", bat_gb, bat_gb,
-                                 f"ground-ball rate {bat_gb:.0f}th pct — "
+                                 f"ground-ball rate {ordinal(bat_gb)} pct — "
                                  "lives in the air"))
         elif float(bat_gb) >= GROUND_BALL_GB_PCT:
             traits.append(_trait("ground-ball bat", "batted-ball", bat_gb, bat_gb,
-                                 f"ground-ball rate {bat_gb:.0f}th pct — "
+                                 f"ground-ball rate {ordinal(bat_gb)} pct — "
                                  "hits it into the ground"))
 
     # ── platoon structure (from statcast splits) ───────────────────────────
@@ -432,18 +432,18 @@ def build_hitter_traits(
     if oaa is not None and not (isinstance(oaa, float) and np.isnan(oaa)):
         if float(oaa) >= ELITE_DEFENDER_PCT:
             traits.append(_trait("elite defender", "fielding", oaa, oaa,
-                                 f"outs above average {oaa:.0f}th pct"))
+                                 f"outs above average {ordinal(oaa)} pct"))
         elif float(oaa) >= PLUS_DEFENDER_PCT:
             traits.append(_trait("plus defender", "fielding", oaa, oaa,
-                                 f"outs above average {oaa:.0f}th pct"))
+                                 f"outs above average {ordinal(oaa)} pct"))
         elif float(oaa) <= DEF_LIABILITY_PCT and (pa or 0) >= DEF_LIABILITY_MIN_PA:
             traits.append(_trait("defensive liability", "fielding", oaa, oaa,
-                                 f"outs above average {oaa:.0f}th pct"))
+                                 f"outs above average {ordinal(oaa)} pct"))
     arm = (season_metrics or {}).get("ArmStrength_pct")
     if (arm is not None and not (isinstance(arm, float) and np.isnan(arm))
             and float(arm) >= CANNON_ARM_PCT):
         traits.append(_trait("cannon arm", "fielding", arm, arm,
-                             f"arm strength {arm:.0f}th pct"))
+                             f"arm strength {ordinal(arm)} pct"))
 
     # ── catcher craft (framing / pop time; only for catchers) ──────────────
     traits.extend(_catcher_traits(catching))
@@ -464,7 +464,7 @@ def build_hitter_traits(
             and float(_pa_szn) >= EVERYDAY_PA_PCT):
         _pa_t = pa_team if pa_team is not None else pa
         traits.append(_trait("everyday player", "role", _pa_t, _pa_szn,
-                             f"{_pa_t or 0:,} PA with the team — {_pa_szn:.0f}th "
+                             f"{_pa_t or 0:,} PA with the team — {ordinal(_pa_szn)} "
                              "pct of the season (in the lineup daily)"))
 
     # Luck (`lucky` / `unlucky`, wOBA − xwOBA tails) is retired: the gap is a
@@ -507,11 +507,11 @@ def _catcher_traits(catching: Optional[dict]) -> list[dict]:
                   if above is not None else "")
         if float(fr) >= ELITE_FRAMER_PCT:
             out.append(_trait("elite framer", "catcher", fr, fr,
-                              f"strikes above expected {fr:.0f}th pct "
+                              f"strikes above expected {ordinal(fr)} pct "
                               f"among catchers{detail}"))
         elif float(fr) <= POOR_FRAMER_PCT:
             out.append(_trait("poor framer", "catcher", fr, fr,
-                              f"strikes above expected {fr:.0f}th pct "
+                              f"strikes above expected {ordinal(fr)} pct "
                               f"among catchers{detail}"))
 
     bl = c.get("blocking_pct")
@@ -524,10 +524,10 @@ def _catcher_traits(catching: Optional[dict]) -> list[dict]:
             det += f", {npb:.0f} PB+WP allowed)" if npb is not None else ")"
         if float(bl) >= GOOD_BLOCKER_PCT:
             out.append(_trait("good blocker", "catcher", baa, bl,
-                              f"blocking {bl:.0f}th pct among catchers{det}"))
+                              f"blocking {ordinal(bl)} pct among catchers{det}"))
         elif float(bl) <= BAD_BLOCKER_PCT:
             out.append(_trait("bad blocker", "catcher", baa, bl,
-                              f"blocking {bl:.0f}th pct among catchers{det}"))
+                              f"blocking {ordinal(bl)} pct among catchers{det}"))
 
     pop = c.get("pop_pct")
     if (pop is not None and not (isinstance(pop, float) and np.isnan(pop))
