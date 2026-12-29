@@ -7,6 +7,7 @@ tags:
 review: ready-for-human
 review_date: 2026-12-05
 reviewed_by: claude-opus-5-5
+human_read: false
 ---
 
 # The denominator is part of the claim

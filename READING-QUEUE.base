@@ -1,0 +1,65 @@
+# Reading queue: every note marked ready-for-human, as a live table.
+# Tick `human_read` in a note's properties as you finish reading it and it
+# moves from "To read" to "Read". Edit the views in Obsidian; this file is
+# their saved form.
+filters:
+  and:
+    - 'file.ext == "md"'
+    - 'review == "ready-for-human"'
+properties:
+  file.name:
+    displayName: Note
+  type:
+    displayName: Type
+  confidence:
+    displayName: Confidence
+  review_date:
+    displayName: Machine-read on
+  human_read:
+    displayName: Read by me
+views:
+  - type: table
+    name: To read
+    filters:
+      and:
+        - "human_read != true"
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - confidence
+      - review_date
+      - human_read
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Read
+    filters:
+      and:
+        - "human_read == true"
+    order:
+      - file.name
+      - type
+      - confidence
+      - human_read
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: All marked notes
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - confidence
+      - review_date
+      - reviewed_by
+      - human_read
+    sort:
+      - property: file.name
+        direction: ASC

@@ -15,6 +15,7 @@ implemented_in:
 review: ready-for-human
 review_date: 2026-12-22
 reviewed_by: claude-sonnet-5-5
+human_read: false
 ---
 
 # Swinging-strike rate

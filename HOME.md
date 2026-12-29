@@ -1,12 +1,13 @@
 ---
 type: index
 status: living
-updated: 2026-12-05
+updated: 2026-12-29
 tags:
   - vault/home
 review: ready-for-human
 review_date: 2026-12-05
 reviewed_by: claude-sonnet-5-5
+human_read: false
 ---
 
 # Home
@@ -29,6 +30,8 @@ Canonical, committed, public. These describe the system as it actually is.
 | [TODO](docs/TODO.md) | every open item — defects, doc/code mismatches, open questions |
 | [Review status](docs/REVIEW-STATUS.md) | one row per note — confidence, review marker, last update; generated |
 | [Code README](baseball_construction/README.md) | what the project is, the five views, the taxonomy, layout |
+| [Reading queue](READING-QUEUE.base) | every marked note as a live table; tick `human_read` in a note's properties when you finish it (opens in Obsidian) |
+| [Vault map](MAP.canvas) | the layers as a canvas, colour-matched to the graph view (opens in Obsidian) |
 
 Reviews — dated snapshots, not living documents:
 
@@ -75,3 +78,7 @@ If you are reading this on GitHub, that is why there is no link here.
   committed so both machines agree; `workspace.json` is ignored.
 - **Sync is git.** Pull on whichever machine you sit down at. `planning/` syncs
   through its own private remote.
+- **Colour is layer.** Graph view colours each note by folder: knowledge blue,
+  metrics green, measurement yellow, method purple, questions orange, other
+  reference notes teal, docs red, code brown. The vault map uses the same
+  colours. The groups live in `.obsidian/graph.json`.

@@ -5,6 +5,7 @@ updated: 2026-12-29
 review: ready-for-human
 review_date: 2026-12-29
 reviewed_by: claude-opus-5-5
+human_read: false
 tags:
   - knowledge/hitting
 depends_on:
