@@ -1,7 +1,10 @@
 ---
 type: method
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-29
+review: ready-for-human
+review_date: 2026-12-29
+reviewed_by: claude-opus-5-5
 tags:
   - method/inference
   - method/confounding
@@ -20,7 +23,8 @@ is right and the conclusion is still false.
 **Measured** on `statcast_2025.parquet`, 387 hitters with 300+ swings carrying
 a bat speed, 129 per bat-speed tercile; contact is the legacy three-event whiff
 definition, value is `delta_run_exp` per tracked swing. Correlation between
-contact rate and run value per 100 swings:
+contact rate and run value per 100 swings (`conflicts_2025.py`; scripts and
+outputs in [measurement scripts](../measurement-scripts/README.md)):
 
 | | |
 |---|---|
@@ -33,8 +37,9 @@ Unconditioned, contact looks worth exactly nothing. Conditioned, it is worth
 something everywhere.
 
 The confound is bat speed, which correlates **−0.545** with contact and
-**+0.316** with value. High-contact hitters are slow-bat hitters, slow bats cost
-runs, and the two effects cancel almost perfectly in the pooled number. Nothing
+**+0.316** with value (`reliability_measure.py`). High-contact hitters are
+slow-bat hitters, slow bats cost runs, and the two effects cancel almost
+perfectly in the pooled number. Nothing
 about the pooled correlation is miscalculated. It is simply answering a question
 nobody asked: *are high-contact hitters more valuable than other hitters* —
 rather than *is contact worth having*.
@@ -51,7 +56,8 @@ with where the group started. A group that begins low has less to lose.
 | mid | .3338 | .3095 | 92.7% |
 | high | .3221 | .3206 | 99.5% |
 
-**The sample for this table was not recorded, and it did not reproduce.** A
+**The sample for this table was not recorded, and it did not reproduce.** It
+is kept as dated history, from the session that found the trap. A
 rebuild on 2025 (387 hitters, 129 per contact tercile, 300+ tracked swings,
 wOBA by fastball-velocity tercile of the opposing pitcher) matched no
 combination of pitcher-eligibility floor tried, so the cells are kept as
@@ -74,10 +80,10 @@ Martín Maldonado scored **66** on the power side; Aaron Judge, **37**. Both are
 correct as ratios and neither is useful, because Maldonado's small amount of
 contact made his smaller amount of power look dominant. **43% of hitters above
 spectrum 80 had an xwOBA below the 40th percentile** — the score was finding
-high-variance hitters and reporting them as good ones. These figures come from
-a historical calculation recorded in
-[Decisions](../../docs/DECISIONS.md) on the retired score; the cohort it was
-run on is not stored locally and the cohort size is not recorded.
+high-variance hitters and reporting them as good ones. These figures are
+dated history: a calculation on the retired score, recorded in
+[Decisions](../../docs/DECISIONS.md). The cohort it was run on is not stored
+locally, its size is not recorded, and the score no longer exists to re-run.
 
 It was replaced by a two-axis plane with both axes absolute and the result
 carried in colour, so a hitter who is genuinely both sits in a corner instead of
@@ -115,8 +121,9 @@ xwOBA on contact is computed over batted balls. So it cannot be used to ask
 whether trading contact for damage is worth it — the plate appearances the trade
 costs are not in the denominator.
 
-**Measured** on `statcast_2025.parquet`, 476 batters with 150+ swings and 50+
-batted balls, split at the medians of mean tracked bat speed and contact rate:
+**Measured** on `statcast_2025.parquet` by `hitting-knowledge.py`, 476 batters
+with 150+ swings and 50+ batted balls, split at the medians of mean tracked bat
+speed and contact rate:
 
 | | n | xwOBAcon |
 |---|---|---|
@@ -139,7 +146,7 @@ amount of stratification fixes it — the denominator has to change.
 over plate appearances instead of batted balls. **Measured** on 458 batters with
 150+ swings, 50+ batted balls and 100+ PA in the wOBA denominator (cells of
 70 / 159 / 159 / 70 in table order; xwOBA per PA is the summed expected
-numerator over the summed wOBA denominator):
+numerator over the summed wOBA denominator; `reliability_measure.py`):
 
 | | xwOBAcon | xwOBA/PA |
 |---|---|---|
@@ -168,8 +175,11 @@ A second reading of the same data shows the first form and this one are the same
 error seen from two sides. Measured per plate appearance, contact rate
 correlates **+0.087** with value pooled and **+0.376** holding bat speed fixed;
 bat speed correlates +0.413 pooled and **+0.531** holding contact fixed (same
-458 batters, Pearson and partial Pearson on hitter xwOBA per PA; an earlier
-version printed +0.093 / +0.371 / +0.396 / +0.516). Pooling
+458 batters, Pearson and partial Pearson on hitter xwOBA per PA;
+`reliability_measure.py`). An earlier version printed +0.093 / +0.371 /
++0.396 / +0.516; those also reproduce, from `hitting-knowledge.py`, whose
+contact and per-PA definitions differ slightly, and they are the figures
+[the swing frontier](../knowledge/hitting/swing-frontier.md) prints. Pooling
 hides both axes behind each other, and conditioning recovers both at once.
 
 ## The project already does this correctly, once
@@ -188,7 +198,8 @@ and gates `whiffs above velo` on the rank. That is the right move, made for
 the right reason, before this vault existed.
 
 It also shows the limit of the technique. **Measured** on
-`statcast_2025.parquet`, 544 pitchers with 150+ fastballs (FF, SI, FT) and 300+
+`statcast_2025.parquet` by `missing_bats_2025.py`, 544 pitchers with 150+
+fastballs (FF, SI, FT) and 300+
 pitches: velocity explains only **15.8%** of swinging-strike rate, so the
 residual correlates **+0.917** with the raw rate it was supposed to separate
 from. Conditioning cannot remove more confounding than the confounder

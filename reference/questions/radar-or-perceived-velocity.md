@@ -1,7 +1,7 @@
 ---
 type: question
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-29
 depends_on:
   - "[[reference/metrics/borrowed/fastball-velocity]]"
   - "[[reference/knowledge/pitching/extension]]"
@@ -79,7 +79,9 @@ omits a small part of what the hitter faces.
   differ by less than two hundredths, and no uncertainty was measured. It
   could be noise.
 - **It is one season and one split.** The first-half/second-half design
-  admits real change as well as noise, and only 2025 is on disk.
+  admits real change as well as noise. Only 2025 was on disk when it was
+  measured; other seasons are local now, and the design has not been
+  repeated on them.
 - **The tags are percentiles, not correlations.** How many pitchers would
   gain or lose `elite velo`, `plus velo` or `soft tosser` under effective speed
   has not been counted. A 36-place mean rank move says many would.

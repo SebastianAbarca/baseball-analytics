@@ -1,7 +1,10 @@
 ---
 type: reference
 status: living
-updated: 2026-12-05
+review: ready-for-human
+review_date: 2026-12-29
+reviewed_by: claude-sonnet-5-5
+updated: 2026-12-29
 tags:
   - reference/rules
   - reference/roster
@@ -69,6 +72,11 @@ between consecutive lists. That monotonicity constraint is doing real work; it
 is the only thing distinguishing two same-named players with similar careers.
 
 ## How well it agrees
+
+The 96–99% figure is recorded in [Decisions](../docs/DECISIONS.md) from the
+comparison run when the design was chosen. The seasons compared are not named
+there ("every season compared"), the player count was not recorded, and it is
+not re-measured here.
 
 Lists and ledger agree **within 10 days for 96–99% of players** in every season
 compared. Two independent derivations landing that close is the reason to trust

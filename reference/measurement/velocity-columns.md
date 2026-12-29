@@ -1,7 +1,7 @@
 ---
 type: measurement
 confidence: measured
-updated: 2026-12-13
+updated: 2026-12-29
 tags:
   - measurement/statcast
   - measurement/pitching
@@ -122,8 +122,9 @@ expensive on the other.** Reliability is never a property of the instrument.
 - **`arm_angle` goes negative.** Observed range −61.32° to +72.70° across
   fastball means for the 544 pitchers (316,829 fastballs with a valid angle).
   `pitcher_traits.py` records, in a comment, that Statcast provides it only from
-  2020; that could not be checked here, where only 2025 is on disk. Any
-  multi-season use hits a hard start.
+  2020. The local 2015–2026 files agree: no pitch carries it before 2020
+  (`arm_angle_seasons.py`, 29 December 2026). Any multi-season use hits a hard
+  start.
 - **These are recorded, `description` is adjudicated.** Every whiff rate built
   from them inherits that, as in [swing columns](swing-columns.md).
 

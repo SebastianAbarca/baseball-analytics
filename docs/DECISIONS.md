@@ -2,6 +2,9 @@
 type: decisions
 status: living
 updated: 2026-12-29
+review: ready-for-human
+review_date: 2026-12-29
+reviewed_by: claude-sonnet-5-5
 tags:
   - project/decisions
 ---
@@ -13,9 +16,19 @@ Written down so they do not get re-litigated or quietly undone.
 
 Format: what was decided, why, and what breaks if you change it back.
 
+Figures here are dated history. Each was measured when its decision was made.
+Where a season or sample is named beside it, that is the population; where
+none is named, it was not recorded and cannot be recovered here. A figure has
+been re-measured only where the text says so (the −0.319 replay, the 2025 zone
+nulls); several sections repeat the caveat at their head.
+
 ---
 
 ## What can and cannot be a tag
+
+Caveat: the pitch counts, shares and correlations in this section were measured
+when each tag was decided. Unless a season or sample is named, it was not
+recorded.
 
 ### Late break is a constant, so it is not a tool
 
@@ -118,6 +131,10 @@ that choice is notable enough to say. `result` would have moved it beside
 ---
 
 ## Unit traps that produced wrong tags
+
+Caveat: the rates of bogus tags and the shares of pitches below were measured
+when each trap was found. Unless a season is named, the season and sample were
+not recorded.
 
 Every one of these was found because a tag fired at an implausible rate.
 
@@ -307,6 +324,10 @@ dropping the tags.
 
 ## Caching and staleness
 
+Caveat: the row counts and rates here (the elite-velo rate, the stale
+portraits, the double-counted home runs) are from the incidents that prompted
+each decision. Where no run is named, the sample was not recorded.
+
 ### Finished seasons are frozen, and only the season in progress moves
 
 The nightly job rebuilds one season, which needs the other 330 portraits not
@@ -335,7 +356,8 @@ what the "historical is fixed, current is live" model asked for anyway.
 
 The era pool had also been arbitrary. It came from `query_seeded_seasons()`,
 which read `player_batting` through the API's 1,000-row cap and returned
-whichever seasons came back first: 2015–2025, missing 2026, when replaced. So
+whichever seasons came back first: 2015–2025, with 2026 missing when it was
+replaced. So
 2026 portraits had ranked against a different era than every other season.
 
 ### The finished seasons' roots are committed
@@ -659,6 +681,9 @@ opens as a hitter, or the reverse, with no error.
 ---
 
 ## Reliability
+
+Caveat: the hitter-season share below and the others in this section were
+measured when the gate was designed. The season was not recorded.
 
 Tags are gated on sample size, and the gate refuses rather than hedges. A
 metric below its stabilisation point does not produce a weaker claim — it

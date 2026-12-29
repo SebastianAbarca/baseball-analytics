@@ -1,7 +1,10 @@
 ---
 type: question
 confidence: measured
-updated: 2026-12-13
+updated: 2026-12-29
+review: ready-for-human
+review_date: 2026-12-29
+reviewed_by: claude-opus-5-5
 depends_on:
   - "[[reference/knowledge/hitting/swing-frontier]]"
 tags:
@@ -10,14 +13,16 @@ tags:
 
 # Does more bat speed stop paying?
 
-In basketball the three-point shot has a break-even: below roughly 34% it stops
-being worth taking, and a team that keeps shooting past that point is overtuned
-rather than optimised. (The break-even is where three times the three-point
-rate equals two times the two-point rate. The 34% is a rule-of-thumb figure
-quoted from basketball, not sourced or computed here, and nothing below depends
-on it.) [The swing frontier](../knowledge/hitting/swing-frontier.md) has the
-same structure — speed buys damage and costs contact — so it should have the
-same kind of limit. Where is it?
+In basketball the three-point shot has a break-even: below some accuracy it
+stops being worth taking, and a team that keeps shooting past that point is
+overtuned rather than optimised. The break-even is where three times the
+three-point rate equals two times the two-point rate, so it is two-thirds of
+the two-point rate. For a team that makes 51% of its twos, an illustrative
+figure rather than a sourced one, that is 2 × 0.51 / 3 = 34%. Nothing below
+depends on the number.
+[The swing frontier](../knowledge/hitting/swing-frontier.md) has the same
+structure — speed buys damage and costs contact — so it should have the same
+kind of limit. Where is it?
 
 ## The stack beneath it
 
@@ -36,7 +41,9 @@ the overtuned strategy this question is about.
 ## What is measured
 
 Through the top of the league, **the break-even has not arrived yet.**
-**Measured** on `statcast_2025.parquet`, by decile of mean tracked bat speed,
+**Measured** on `statcast_2025.parquet` by `hitting-knowledge.py` (output in
+[the measurement scripts](../measurement-scripts/README.md)), by decile of
+mean tracked bat speed,
 476 batters with 150+ swings and 50+ classified batted balls (47–48 per decile,
 unweighted batter means):
 
@@ -69,9 +76,11 @@ The last step is **+0.016**, one of the largest gains on the curve, against a
 league value of .316 (mean over the 181,167 plate appearances with a positive
 wOBA denominator in the 2025 regular season, Statcast's estimate on batted
 balls and the actual wOBA value on everything else; this note first printed
-.320, which did not reproduce). Ten points of strikeouts bought .058 of xwOBA
-from the first decile to the last (first printed as .055), and the trade was
-still worth making at every rung.
+.320, which did not reproduce). Ten points of strikeouts bought .055 of xwOBA,
+from .294 in the first decile to .349 in the last, and the trade was still
+worth making at every rung. (An earlier edit printed .058. That is the spread
+in a second, PA-weighted aggregation in `reliability_measure.py`, .291 to
+.349, not in the table's own figures.)
 
 Part of why: **walk rate rises with bat speed as well**, 7.4% to 9.5%. The
 threat of damage is itself worth something, so the cost of selling out is not
@@ -80,7 +89,8 @@ purely the strikeouts.
 ## The one hint of a ceiling, on ten hitters
 
 In one-mph bands the curve finally bends — and the bend is made of almost
-nothing:
+nothing (same 458 batters, by whole mph of mean bat speed, PA-weighted;
+`reliability_measure.py`):
 
 | bat speed | batters | xwOBA/PA | K% |
 |---|---|---|---|
@@ -111,8 +121,8 @@ and the tighter the playing-time filter, the harder survivorship bites — see
 are.
 
 **It is also cross-sectional.** Stanton swinging at 79.0 mph (495 tracked
-swings) tells us about
-Stanton, not about what happens if a 70 mph hitter adds nine.
+swings, `reliability_measure.py`) tells us about Stanton, not about what
+happens if a 70 mph hitter adds nine.
 
 **The conditioning objection is now closed.** It used to be the first thing to
 raise here — xwOBAcon cannot see strikeouts — and the per-PA recompute above
@@ -127,7 +137,10 @@ design, which are the two that actually matter. See
   the result was not an artifact of the denominator.
 - **Within-hitter, across seasons.** The same hitter's bat speed and outcomes
   over several years is the only design that answers the prescriptive version of
-  the question. Requires seasons that are not cached locally.
+  the question. It needs several seasons of bat tracking. When this note was
+  written only 2025 was on disk; tracked bat speed is now in the local
+  2023–2026 files too (checked 29 December 2026), and the analysis has not
+  been run.
 - **Minor-league or spring data**, where the hitters who failed are still in the
   sample. Without them the survivorship problem has no fix.
 

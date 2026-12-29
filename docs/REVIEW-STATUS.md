@@ -17,7 +17,7 @@ vault is of the content. `ready-for-human` means a machine editorial
 pass is finished and a person should now read the note. It is not an
 approval.
 
-**69 notes. 60 marked `ready-for-human`.**
+**69 notes. 68 marked `ready-for-human`.**
 Layered notes by confidence: hunch 1, measured 50.
 
 Not covered: the repo and code READMEs, the generated `TAGS.md` and
@@ -27,9 +27,9 @@ the dated reviews, which carry no frontmatter by design.
 |---|---|---|---|---|---|
 | [HOME.md](../HOME.md) | index | — | ready-for-human | 2026-12-05 | 77 |
 | [docs/ARCHITECTURE.md](ARCHITECTURE.md) | architecture | — | ready-for-human | 2026-12-29 | 491 |
-| [docs/DECISIONS.md](DECISIONS.md) | decisions | — | — | 2026-12-29 | 774 |
+| [docs/DECISIONS.md](DECISIONS.md) | decisions | — | ready-for-human | 2026-12-29 | 799 |
 | [docs/OPERATIONS.md](OPERATIONS.md) | runbook | — | ready-for-human | 2026-12-29 | 365 |
-| [docs/REVIEW-STATUS.md](REVIEW-STATUS.md) | index | — | — | 2026-12-22 | 101 |
+| [docs/REVIEW-STATUS.md](REVIEW-STATUS.md) | index | — | — | 2026-12-29 | 101 |
 | [docs/TODO.md](TODO.md) | todo | — | ready-for-human | 2026-12-29 | 547 |
 | [reference/README.md](../reference/README.md) | index | — | ready-for-human | 2026-12-05 | 268 |
 | [reference/knowledge/README.md](../reference/knowledge/README.md) | index | — | ready-for-human | 2026-12-05 | 115 |
@@ -42,7 +42,7 @@ the dated reviews, which carry no frontmatter by design.
 | [reference/knowledge/hitting/contact.md](../reference/knowledge/hitting/contact.md) | knowledge | measured | ready-for-human | 2026-12-05 | 173 |
 | [reference/knowledge/hitting/damage.md](../reference/knowledge/hitting/damage.md) | knowledge | measured | ready-for-human | 2026-12-13 | 172 |
 | [reference/knowledge/hitting/swing-decisions.md](../reference/knowledge/hitting/swing-decisions.md) | knowledge | measured | ready-for-human | 2026-12-05 | 112 |
-| [reference/knowledge/hitting/swing-frontier.md](../reference/knowledge/hitting/swing-frontier.md) | knowledge | measured | — | 2026-12-05 | 252 |
+| [reference/knowledge/hitting/swing-frontier.md](../reference/knowledge/hitting/swing-frontier.md) | knowledge | measured | ready-for-human | 2026-12-29 | 267 |
 | [reference/knowledge/pitching/README.md](../reference/knowledge/pitching/README.md) | index | — | ready-for-human | 2026-12-05 | 87 |
 | [reference/knowledge/pitching/extension.md](../reference/knowledge/pitching/extension.md) | knowledge | measured | ready-for-human | 2026-12-05 | 202 |
 | [reference/knowledge/pitching/missing-bats.md](../reference/knowledge/pitching/missing-bats.md) | knowledge | measured | ready-for-human | 2026-12-13 | 132 |
@@ -53,47 +53,47 @@ the dated reviews, which carry no frontmatter by design.
 | [reference/knowledge/pitching/tunneling.md](../reference/knowledge/pitching/tunneling.md) | knowledge | measured | ready-for-human | 2026-12-05 | 77 |
 | [reference/knowledge/pitching/velocity.md](../reference/knowledge/pitching/velocity.md) | knowledge | measured | ready-for-human | 2026-12-05 | 127 |
 | [reference/knowledge/roles/README.md](../reference/knowledge/roles/README.md) | index | — | ready-for-human | 2026-12-05 | 70 |
-| [reference/measurement-scripts/README.md](../reference/measurement-scripts/README.md) | index | — | ready-for-human | 2026-12-29 | 78 |
+| [reference/measurement-scripts/README.md](../reference/measurement-scripts/README.md) | index | — | ready-for-human | 2026-12-29 | 79 |
 | [reference/measurement/bat-tracking-leaderboard.md](../reference/measurement/bat-tracking-leaderboard.md) | measurement | measured | ready-for-human | 2026-12-13 | 182 |
 | [reference/measurement/contact-point-columns.md](../reference/measurement/contact-point-columns.md) | measurement | measured | ready-for-human | 2026-12-13 | 163 |
 | [reference/measurement/description-column.md](../reference/measurement/description-column.md) | measurement | measured | ready-for-human | 2026-12-29 | 107 |
 | [reference/measurement/movement-columns.md](../reference/measurement/movement-columns.md) | measurement | measured | ready-for-human | 2026-12-05 | 240 |
-| [reference/measurement/release-columns.md](../reference/measurement/release-columns.md) | measurement | measured | ready-for-human | 2026-12-05 | 210 |
+| [reference/measurement/release-columns.md](../reference/measurement/release-columns.md) | measurement | measured | ready-for-human | 2026-12-29 | 212 |
 | [reference/measurement/spin-columns.md](../reference/measurement/spin-columns.md) | measurement | measured | ready-for-human | 2026-12-05 | 147 |
 | [reference/measurement/swing-columns.md](../reference/measurement/swing-columns.md) | measurement | measured | ready-for-human | 2026-12-13 | 190 |
-| [reference/measurement/velocity-columns.md](../reference/measurement/velocity-columns.md) | measurement | measured | ready-for-human | 2026-12-13 | 144 |
+| [reference/measurement/velocity-columns.md](../reference/measurement/velocity-columns.md) | measurement | measured | ready-for-human | 2026-12-29 | 145 |
 | [reference/measurement/zone-columns.md](../reference/measurement/zone-columns.md) | measurement | measured | ready-for-human | 2026-12-05 | 113 |
-| [reference/method/conditioning.md](../reference/method/conditioning.md) | method | measured | — | 2026-12-05 | 225 |
+| [reference/method/conditioning.md](../reference/method/conditioning.md) | method | measured | ready-for-human | 2026-12-29 | 236 |
 | [reference/method/denominator-choice.md](../reference/method/denominator-choice.md) | method | measured | ready-for-human | 2026-12-05 | 98 |
 | [reference/method/reliability.md](../reference/method/reliability.md) | method | measured | ready-for-human | 2026-12-05 | 226 |
 | [reference/method/survivorship.md](../reference/method/survivorship.md) | method | measured | ready-for-human | 2026-12-05 | 78 |
 | [reference/method/what-is-it-really-measuring.md](../reference/method/what-is-it-really-measuring.md) | method | measured | ready-for-human | 2026-12-05 | 95 |
-| [reference/metrics/borrowed/arm-angle.md](../reference/metrics/borrowed/arm-angle.md) | metric | measured | ready-for-human | 2026-12-13 | 252 |
+| [reference/metrics/borrowed/arm-angle.md](../reference/metrics/borrowed/arm-angle.md) | metric | measured | ready-for-human | 2026-12-29 | 254 |
 | [reference/metrics/borrowed/barrel-rate.md](../reference/metrics/borrowed/barrel-rate.md) | metric | measured | ready-for-human | 2026-12-13 | 189 |
 | [reference/metrics/borrowed/chase-rate.md](../reference/metrics/borrowed/chase-rate.md) | metric | measured | ready-for-human | 2026-12-13 | 134 |
-| [reference/metrics/borrowed/contact-rate.md](../reference/metrics/borrowed/contact-rate.md) | metric | measured | ready-for-human | 2026-12-29 | 161 |
+| [reference/metrics/borrowed/contact-rate.md](../reference/metrics/borrowed/contact-rate.md) | metric | measured | ready-for-human | 2026-12-29 | 162 |
 | [reference/metrics/borrowed/csw-rate.md](../reference/metrics/borrowed/csw-rate.md) | metric | measured | ready-for-human | 2026-12-29 | 176 |
 | [reference/metrics/borrowed/fastball-velocity.md](../reference/metrics/borrowed/fastball-velocity.md) | metric | measured | ready-for-human | 2026-12-13 | 141 |
-| [reference/metrics/borrowed/release-extension.md](../reference/metrics/borrowed/release-extension.md) | metric | measured | ready-for-human | 2026-12-05 | 216 |
-| [reference/metrics/borrowed/squared-up-rate.md](../reference/metrics/borrowed/squared-up-rate.md) | metric | measured | — | 2026-12-13 | 158 |
+| [reference/metrics/borrowed/release-extension.md](../reference/metrics/borrowed/release-extension.md) | metric | measured | ready-for-human | 2026-12-29 | 217 |
+| [reference/metrics/borrowed/squared-up-rate.md](../reference/metrics/borrowed/squared-up-rate.md) | metric | measured | ready-for-human | 2026-12-29 | 171 |
 | [reference/metrics/borrowed/swinging-strike-rate.md](../reference/metrics/borrowed/swinging-strike-rate.md) | metric | measured | ready-for-human | 2026-12-29 | 157 |
 | [reference/metrics/borrowed/whiff-rate.md](../reference/metrics/borrowed/whiff-rate.md) | metric | measured | ready-for-human | 2026-12-29 | 169 |
 | [reference/metrics/borrowed/zone-swing-rate.md](../reference/metrics/borrowed/zone-swing-rate.md) | metric | measured | ready-for-human | 2026-12-13 | 115 |
 | [reference/metrics/ours/discrimination.md](../reference/metrics/ours/discrimination.md) | metric | measured | ready-for-human | 2026-12-13 | 152 |
 | [reference/metrics/ours/framing.md](../reference/metrics/ours/framing.md) | metric | measured | ready-for-human | 2026-12-05 | 148 |
 | [reference/metrics/ours/spin-efficiency-percentile.md](../reference/metrics/ours/spin-efficiency-percentile.md) | metric | measured | ready-for-human | 2026-12-13 | 162 |
-| [reference/metrics/ours/talent-estimate.md](../reference/metrics/ours/talent-estimate.md) | metric | measured | ready-for-human | 2026-12-29 | 182 |
+| [reference/metrics/ours/talent-estimate.md](../reference/metrics/ours/talent-estimate.md) | metric | measured | ready-for-human | 2026-12-29 | 183 |
 | [reference/metrics/ours/tunnel-score.md](../reference/metrics/ours/tunnel-score.md) | metric | measured | ready-for-human | 2026-12-05 | 177 |
 | [reference/metrics/ours/whiffs-above-velocity.md](../reference/metrics/ours/whiffs-above-velocity.md) | metric | measured | ready-for-human | 2026-12-13 | 168 |
-| [reference/percentiles-vs-ranks.md](../reference/percentiles-vs-ranks.md) | reference | — | — | 2026-12-05 | 94 |
+| [reference/percentiles-vs-ranks.md](../reference/percentiles-vs-ranks.md) | reference | — | ready-for-human | 2026-12-29 | 101 |
 | [reference/questions/can-seam-shifted-wake-be-separated.md](../reference/questions/can-seam-shifted-wake-be-separated.md) | question | measured | ready-for-human | 2026-12-05 | 135 |
 | [reference/questions/does-contact-stabilize-early.md](../reference/questions/does-contact-stabilize-early.md) | question | measured | ready-for-human | 2026-12-13 | 261 |
 | [reference/questions/does-discrimination-predict-anything.md](../reference/questions/does-discrimination-predict-anything.md) | question | measured | ready-for-human | 2026-12-05 | 116 |
-| [reference/questions/does-more-bat-speed-stop-paying.md](../reference/questions/does-more-bat-speed-stop-paying.md) | question | measured | — | 2026-12-13 | 145 |
+| [reference/questions/does-more-bat-speed-stop-paying.md](../reference/questions/does-more-bat-speed-stop-paying.md) | question | measured | ready-for-human | 2026-12-29 | 158 |
 | [reference/questions/does-talent-need-an-age-curve.md](../reference/questions/does-talent-need-an-age-curve.md) | question | hunch | ready-for-human | 2026-12-05 | 110 |
-| [reference/questions/radar-or-perceived-velocity.md](../reference/questions/radar-or-perceived-velocity.md) | question | measured | ready-for-human | 2026-12-05 | 115 |
-| [reference/service-time.md](../reference/service-time.md) | reference | — | — | 2026-12-05 | 108 |
-| [reference/the-strike-zone.md](../reference/the-strike-zone.md) | reference | — | — | 2026-12-05 | 109 |
+| [reference/questions/radar-or-perceived-velocity.md](../reference/questions/radar-or-perceived-velocity.md) | question | measured | ready-for-human | 2026-12-29 | 117 |
+| [reference/service-time.md](../reference/service-time.md) | reference | — | ready-for-human | 2026-12-29 | 116 |
+| [reference/the-strike-zone.md](../reference/the-strike-zone.md) | reference | — | ready-for-human | 2026-12-29 | 120 |
 
 ## Related
 

@@ -74,8 +74,9 @@ them without checking the stamp. So the frozen files had to be rebuilt by
 hand. On 2026-12-22 none of the twelve, 2015–2026, had a `method_version`
 column (`era_counts_stamp.out`). #68, merged 2026-12-29, rebuilt every
 season from raw Statcast and froze the era again; all twelve now carry the
-column (`era_counts_stamp.after-68.out`). Whether the published estimates
-have been rebuilt from them was not checked ([TODO](../../../docs/TODO.md)).
+column (`era_counts_stamp.after-68.out`). The rebuilt seasons were
+published the same day (confirmed by the maintainer; not read from the
+database here) ([TODO](../../../docs/TODO.md)).
 (`talent.py:133–141`, `talent.py:150–158`, `talent.py:164–172`,
 `refresh.py:515–527`, `nightly.py:119–138`, `nightly.py:222`.)
 
