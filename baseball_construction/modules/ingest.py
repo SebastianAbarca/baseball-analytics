@@ -816,6 +816,8 @@ def _cached_aggregate(cache: Path, label: str) -> Optional[pd.DataFrame]:
 
 
 def _save_aggregate(df: pd.DataFrame, cache: Path) -> None:
+    if df.empty:
+        raise ValueError(f"refusing to cache an empty aggregate as {cache.name}")
     df.assign(agg_cache_version=AGG_CACHE_VERSION).to_csv(cache, index=False)
     log.info("Saved %d rows to %s", len(df), cache)
 
@@ -840,6 +842,9 @@ def pull_fg_batting(season: int, qual: int = 100) -> pd.DataFrame:
     try:
         log.info("Pulling FanGraphs batting %d (qual=%d)", season, qual)
         df = pybaseball.batting_stats(season, season, qual=qual)
+        if df.empty:
+            # FanGraphs now answers 200 with an empty table, not a 403.
+            raise ValueError("FanGraphs returned no rows")
         log.info("FanGraphs batting %d — %d rows", season, len(df))
     except Exception as e:
         log.warning("FanGraphs batting unavailable (%s) — trying Baseball Reference", e)
@@ -879,6 +884,9 @@ def pull_fg_pitching(season: int, qual: int = 30) -> pd.DataFrame:
     try:
         log.info("Pulling FanGraphs pitching %d (qual=%d)", season, qual)
         df = pybaseball.pitching_stats(season, season, qual=qual)
+        if df.empty:
+            # FanGraphs now answers 200 with an empty table, not a 403.
+            raise ValueError("FanGraphs returned no rows")
         log.info("FanGraphs pitching %d — %d rows", season, len(df))
     except Exception as e:
         log.warning("FanGraphs pitching unavailable (%s) — trying Baseball Reference", e)

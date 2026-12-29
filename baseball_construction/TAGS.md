@@ -34,7 +34,7 @@ Every tag is described by four things. `kind` is the one the UI colours by, beca
 | `switch hitter` | H | handedness | 809 | splits | — (an attribute of the player, not a rate) | left-handed hitter, right-handed hitter |
 | `wide release` | P | mechanics | 897 | mechanics | — (release geometry; the mechanics pool requires 150 pitches) | — |
 
-## tool  ·  10 tags, 9,597 firings
+## tool  ·  10 tags, 9,604 firings
 
 | tag | side | family | fires | population | reliability floor | exclusive with |
 |---|---|---|---|---|---|---|
@@ -42,74 +42,74 @@ Every tag is described by four things. `kind` is the one the UI colours by, beca
 | `elite speed` | H | athleticism | 635 | speed | — (a Savant leaderboard that publishes qualified players only) | fast, station-to-station |
 | `elite velo` | P | arsenal | 899 | all | — (a physical measurement, stable within the 20-BF roster minimum) | plus velo, soft tosser |
 | `fast` | H | athleticism | 1,568 | speed | — (a Savant leaderboard that publishes qualified players only) | elite speed, station-to-station |
-| `high spin efficiency` | P | deception | 941 | all | 100 (spin_efficiency) | — |
+| `high spin efficiency` | P | deception | 945 | all | 100 (spin_efficiency) | — |
 | `plus velo` | P | arsenal | 1,338 | all | — (a physical measurement, stable within the 20-BF roster minimum) | elite velo, soft tosser |
-| `quick pop` | H | catcher | 135 | catchers_pop | — (a Savant leaderboard that publishes qualified players only) | — |
+| `quick pop` | H | catcher | 137 | catchers_pop | — (a Savant leaderboard that publishes qualified players only) | — |
 | `ride four-seam` | P | arsenal | 2,219 | all | — (pitch usage and shape; pitch_mix requires 150 pitches and 50 of a type) | — |
-| `soft tosser` | P | arsenal | 870 | all | — (a physical measurement, stable within the 20-BF roster minimum) | elite velo, plus velo |
+| `soft tosser` | P | arsenal | 871 | all | — (a physical measurement, stable within the 20-BF roster minimum) | elite velo, plus velo |
 | `station-to-station` | H | athleticism | 722 | speed | — (a Savant leaderboard that publishes qualified players only) | elite speed, fast |
 
-## behavior  ·  32 tags, 22,121 firings
+## behavior  ·  32 tags, 22,153 firings
 
 | tag | side | family | fires | population | reliability floor | exclusive with |
 |---|---|---|---|---|---|---|
-| `aggressive` | H | approach | 1,325 | chase | 75 (FPS_pct) | — |
+| `aggressive` | H | approach | 1,324 | chase | 75 (FPS_pct) | — |
 | `air-ball bat` | H | batted-ball | 574 | all | 100 (BatGB_pct) | ground-ball bat |
-| `changeup out pitch` | P | arsenal | 508 | all | — | — |
+| `changeup out pitch` | P | arsenal | 510 | all | — | — |
 | `count-shifter` | P | sequencing | 730 | all | — (the sequencing pool requires 300 pitches) | — |
-| `curveball out pitch` | P | arsenal | 321 | all | — | — |
+| `curveball out pitch` | P | arsenal | 322 | all | — | — |
 | `cutter-primary` | P | arsenal | 499 | all | — (pitch usage and shape; pitch_mix requires 150 pitches and 50 of a type) | — |
 | `deep arsenal` | P | arsenal | 1,436 | all | — (pitch usage and shape; pitch_mix requires 150 pitches and 50 of a type) | two-pitch |
 | `extra base taker` | H | running-game | 801 | xbt | — (its gate carries a purpose-built floor: 10 advancement chances) | — |
 | `first-pitch attacker` | P | sequencing | 723 | all | 75 (FPS_pct) | — |
 | `forkball out pitch` | P | arsenal | 8 | all | — | — |
-| `free swinger` | H | approach | 1,066 | chase | 50 (OSwing_pct) | patient |
+| `free swinger` | H | approach | 1,068 | chase | 50 (OSwing_pct) | patient |
 | `ground-ball bat` | H | batted-ball | 319 | all | 100 (BatGB_pct) | air-ball bat |
 | `high steal attempts` | H | running-game | 728 | steal_opps | — (its gate carries a purpose-built floor: ranked league-wide among hitters with 50+ times on base) | low steal attempts |
 | `knuckle-curve out pitch` | P | arsenal | 102 | all | — | — |
 | `knuckleballer` | P | arsenal | 12 | all | — (pitch usage and shape; pitch_mix requires 150 pitches and 50 of a type) | — |
 | `low steal attempts` | H | running-game | 770 | steal_opps | — (its gate carries a purpose-built floor: ranked league-wide among hitters with 50+ times on base) | high steal attempts |
-| `oppo bat` | H | batted-ball | 548 | all | 100 (BatGB_pct) | pull-heavy |
+| `oppo bat` | H | batted-ball | 547 | all | 100 (BatGB_pct) | pull-heavy |
 | `patient` | H | approach | 1,039 | chase | 50 (OSwing_pct) | free swinger |
-| `patterned` | P | sequencing | 757 | all | — (the sequencing pool requires 300 pitches) | — |
+| `patterned` | P | sequencing | 760 | all | — (the sequencing pool requires 300 pitches) | — |
 | `pull-heavy` | H | batted-ball | 814 | all | 100 (BatGB_pct) | oppo bat |
-| `quick pitcher` | P | sequencing | 386 | tempo | — (the tempo pool requires 300 bases-empty pitches) | slow pitcher |
+| `quick pitcher` | P | sequencing | 398 | tempo | — (the tempo pool requires 300 bases-empty pitches) | slow pitcher |
 | `sinker-baller` | P | arsenal | 2,240 | all | — (pitch usage and shape; pitch_mix requires 150 pitches and 50 of a type) | — |
-| `slider out pitch` | P | arsenal | 748 | all | — | — |
-| `slow pitcher` | P | sequencing | 421 | tempo | — (the tempo pool requires 300 bases-empty pitches) | quick pitcher |
+| `slider out pitch` | P | arsenal | 746 | all | — | — |
+| `slow pitcher` | P | sequencing | 432 | tempo | — (the tempo pool requires 300 bases-empty pitches) | quick pitcher |
 | `slurve out pitch` | P | arsenal | 2 | all | — | — |
-| `splitter out pitch` | P | arsenal | 91 | all | — | — |
-| `steady mix` | P | sequencing | 736 | all | — (the sequencing pool requires 300 pitches) | — |
-| `sweeper out pitch` | P | arsenal | 153 | all | — | — |
-| `tunneler` | P | deception | 2,280 | all | 75 (tunnel_score) | — |
+| `splitter out pitch` | P | arsenal | 92 | all | — | — |
+| `steady mix` | P | sequencing | 735 | all | — (the sequencing pool requires 300 pitches) | — |
+| `sweeper out pitch` | P | arsenal | 159 | all | — | — |
+| `tunneler` | P | deception | 2,279 | all | 75 (tunnel_score) | — |
 | `two-pitch` | P | arsenal | 206 | starters | — (pitch usage and shape; pitch_mix requires 150 pitches and 50 of a type) | deep arsenal |
 | `unpredictable` | P | sequencing | 738 | all | — (the sequencing pool requires 300 pitches) | — |
 | `zone hunter` | H | approach | 1,040 | all | 50 (OSwing_pct) | — |
 
-## result  ·  25 tags, 18,044 firings
+## result  ·  25 tags, 18,045 firings
 
 | tag | side | family | fires | population | reliability floor | exclusive with |
 |---|---|---|---|---|---|---|
-| `bad blocker` | H | catcher | 88 | catchers_blocking | — (a Savant leaderboard that publishes qualified players only) | good blocker |
+| `bad blocker` | H | catcher | 87 | catchers_blocking | — (a Savant leaderboard that publishes qualified players only) | good blocker |
 | `bat-misser` | P | outcome | 1,561 | all | 75 (K_pct_pitch) | pitch-to-contact |
 | `contact suppressor` | P | outcome | 1,256 | all | 100 (HardHit_allowed) | — |
 | `controls runners` | P | running-game | 391 | runner_control | — (its gate carries a purpose-built floor: 100 runner opportunities) | — |
-| `defensive liability` | H | fielding | 257 | fielders_oaa | — (a Savant leaderboard that publishes qualified players only) | elite defender, plus defender |
+| `defensive liability` | H | fielding | 258 | fielders_oaa | — (a Savant leaderboard that publishes qualified players only) | elite defender, plus defender |
 | `elite control` | P | outcome | 691 | all | 75 (BB_pct_pitch) | plus control, walk prone |
 | `elite defender` | H | fielding | 159 | fielders_oaa | — (a Savant leaderboard that publishes qualified players only) | defensive liability, plus defender |
 | `elite framer` | H | catcher | 163 | catchers_framing | — (framing requires 500 taken pitches near the edge) | poor framer |
 | `fly-ball prone` | P | outcome | 479 | all | 100 (GB_pct_pitch) | — |
-| `gap hitter` | H | bat | 335 | spray | 150 (ISO) | — |
-| `good blocker` | H | catcher | 97 | catchers_blocking | — (a Savant leaderboard that publishes qualified players only) | bad blocker |
+| `gap hitter` | H | bat | 337 | spray | 150 (ISO) | — |
+| `good blocker` | H | catcher | 100 | catchers_blocking | — (a Savant leaderboard that publishes qualified players only) | bad blocker |
 | `ground-baller` | P | outcome | 1,614 | all | 100 (GB_pct_pitch) | — |
 | `high steal rate` | H | running-game | 722 | steal_attempts | — (its gate carries a purpose-built floor: 10 attempts) | — |
-| `high-K` | H | bat-to-ball | 721 | all | 30 (K_pct) | rarely strikes out |
+| `high-K` | H | bat-to-ball | 720 | all | 30 (K_pct) | rarely strikes out |
 | `pitch-to-contact` | P | outcome | 1,185 | all | 75 (K_pct_pitch) | bat-misser |
 | `plus control` | P | outcome | 1,200 | all | 75 (BB_pct_pitch) | elite control, walk prone |
-| `plus defender` | H | fielding | 272 | fielders_oaa | — (a Savant leaderboard that publishes qualified players only) | defensive liability, elite defender |
-| `plus power` | H | bat | 1,175 | all | 100 (HardHit_pct) | power bat, weak contact |
+| `plus defender` | H | fielding | 270 | fielders_oaa | — (a Savant leaderboard that publishes qualified players only) | defensive liability, elite defender |
+| `plus power` | H | bat | 1,178 | all | 100 (HardHit_pct) | power bat, weak contact |
 | `poor framer` | H | catcher | 155 | catchers_framing | — (framing requires 500 taken pitches near the edge) | elite framer |
-| `power bat` | H | bat | 994 | all | 100 (HardHit_pct) | plus power, weak contact |
+| `power bat` | H | bat | 990 | all | 100 (HardHit_pct) | plus power, weak contact |
 | `rarely strikes out` | H | bat-to-ball | 360 | pa200 | — (its gate carries a purpose-built floor: 200 PA) | high-K |
 | `walk machine` | H | approach | 1,524 | all | 60 (BB_pct) | — |
 | `walk prone` | P | outcome | 846 | all | 75 (BB_pct_pitch) | elite control, plus control |
