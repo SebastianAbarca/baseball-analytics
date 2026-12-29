@@ -1,7 +1,7 @@
 ---
 type: architecture
 status: living
-updated: 2026-12-22
+updated: 2026-12-29
 tags:
   - project/architecture
 review: ready-for-human
@@ -240,7 +240,7 @@ than every other season.
 The derived history and prior pools are not hashed. History is a pure function
 of the `fg` roots, prior comes from a finished season's database rows, but that
 does not make the current roots or rows identify the values a build used: the
-loaders prefer existing derived files (`ingest.py:917-920`, `:952-955`). Both
+loaders prefer existing derived files (`ingest.py:925-928`, `:960-963`). Both
 are written lazily during a build — hashing them is what used to move the
 fingerprint under a running rebuild and force a second pass.
 

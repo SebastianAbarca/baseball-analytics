@@ -1,7 +1,7 @@
 ---
 type: runbook
 status: living
-updated: 2026-12-22
+updated: 2026-12-29
 tags:
   - project/operations
 review: ready-for-human
@@ -324,10 +324,11 @@ data:
    `data/era/`, `TAGS.md`, `dashboard/tag_reference.json` and
    `dashboard/strike_zones.json`.
 
-Two open rows in [TODO](TODO.md) § 1 concern what step 4 freezes today: the
-twelve `data/era/talent_counts_*.csv` predate the foul-tip fix, and the 24
-`data/era/fg_*` roots carry no `agg_cache_version`. `freeze_era.py --check`
-exits 1 when `data/era` is out of date, and writes nothing.
+#68 rebuilt every season, 2015–2026, and refroze the era:
+the twelve `data/era/talent_counts_*.csv` now carry the foul-tip fix, and the
+24 `data/era/fg_*` roots carry `agg_cache_version` ([TODO](TODO.md) § 1).
+`freeze_era.py --check` exits 1 when `data/era` is out of date, and writes
+nothing; on 29 December 2026 it reported 0 files out of date.
 
 Before the first step, check SEASON_DATES' end date against MLB's schedule
 or Statcast's `game_type` (`R` regular, `F` wild card, `D` division series). The

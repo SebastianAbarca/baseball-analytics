@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-22
+updated: 2026-12-29
 tags:
   - metric/borrowed
   - metric/pitching
@@ -153,11 +153,11 @@ the same pitch-type and sample filters as the Savant join.
   the same whiff rate can get different numbers of misses per pitch if they
   draw swings at different rates.
 - **Check which counts supplied a whiff rate.** The talent code has used
-  these sets since #64, but the frozen counts the app ranks against were
-  built before it, with private sets that put both foul-tip codes in the
-  swing denominator and left them out of the whiff numerator. Until the era
-  is rebuilt, the served talent whiff rate and its complement,
-  [contact rate](contact-rate.md), follow the old sets.
+  these sets since #64. The frozen counts the app ranks against were built
+  before it, with private sets that put both foul-tip codes in the swing
+  denominator and left them out of the whiff numerator, until #68 rebuilt
+  them on 29 December 2026. A talent whiff rate or its complement,
+  [contact rate](contact-rate.md), from before that follows the old sets.
   [Talent estimate](../ours/talent-estimate.md) ·
   [`talent.py:54`](../../../baseball_construction/modules/talent.py#L54) ·
   [`talent.py:85`](../../../baseball_construction/modules/talent.py#L85) ·

@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-22
+updated: 2026-12-29
 tags:
   - metric/ours
   - metric/hitting
@@ -51,7 +51,7 @@ uses the current season alone. An estimate requires a positive weighted
 denominator. Hitter contact takes the complement of estimated whiff rate.
 (`talent.py:179–188`, `talent.py:200–201`, `talent.py:256–278`.)
 
-## Talent's code counts a foul tip as a whiff; its frozen counts do not
+## Talent counts a foul tip as a whiff, and since #68 so do its frozen counts
 
 Talent imports `SWING_EVENTS`, `WHIFF_EVENTS` and `CSW_EVENTS` from
 `pitch_aggregates`, so a foul tip is a whiff and a CSW event here as it is
@@ -66,23 +66,27 @@ its swings left out `hit_into_play_no_out` and `hit_into_play_score`. Both
 foul-tip codes stayed in the swing denominator as contact and were absent
 from the CSW numerator.
 
-The data the app ranks against still follows the old sets. A counts file
-now records the method that built it, and the league stage rebuilds an
-older or unstamped one, but only for a season whose raw Statcast is on the
-machine. The nightly job copies the frozen `data/era` counts in and stages
-only the season in progress. None of the twelve frozen files, 2015–2026,
-has a `method_version` column (`era_counts_stamp.py`, run 2026-12-22), and
-`load_counts` reads them without checking. The fix reaches the served
-estimates when the era is rebuilt from raw Statcast and frozen again, which
-has not been done ([TODO](../../../docs/TODO.md)).
+A counts file now records the method that built it, and the league stage
+rebuilds an older or unstamped one, but only for a season whose raw
+Statcast is on the machine. The nightly job copies the frozen `data/era`
+counts in and stages only the season in progress, and `load_counts` reads
+them without checking the stamp. So the frozen files had to be rebuilt by
+hand. On 2026-12-22 none of the twelve, 2015–2026, had a `method_version`
+column (`era_counts_stamp.out`). #68, merged 2026-12-29, rebuilt every
+season from raw Statcast and froze the era again; all twelve now carry the
+column (`era_counts_stamp.after-68.out`). Whether the published estimates
+have been rebuilt from them was not checked ([TODO](../../../docs/TODO.md)).
 (`talent.py:133–141`, `talent.py:150–158`, `talent.py:164–172`,
 `refresh.py:515–527`, `nightly.py:119–138`, `nightly.py:222`.)
 
 **Measured** by `era_counts_method.py`, which recomputes 2025 with the
-current code in memory: the frozen 2025 file was built with the old sets.
-Pitches, swings and plate appearances match it exactly; whiffs and CSW
-events come out 7,336 higher, which is the 7,303 `foul_tip` and 33
-`bunt_foul_tip` rows of the Statcast file it read. That file was replaced
+current code in memory. Before #68 the frozen 2025 file was built with the
+old sets: pitches, swings and plate appearances matched it exactly, and
+whiffs and CSW events came out 7,336 higher, which is the 7,303 `foul_tip`
+and 33 `bunt_foul_tip` rows of the Statcast file it read
+(`era_counts_method.out`, 2026-12-22). Re-run on the refrozen file on
+2026-12-29, every count matches, whiffs and CSW included
+(`era_counts_method.after-68.out`). That file was replaced
 on 2026-12-22 by a pull outside this review and now holds 712,528 rows in
 2,430 games from 2025-03-18, the frozen counts' own total; the table below
 was measured on the earlier 711,897-row, 2,428-game file.

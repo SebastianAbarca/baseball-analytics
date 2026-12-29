@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-22
+updated: 2026-12-29
 tags:
   - metric/borrowed
   - metric/pitching
@@ -162,11 +162,11 @@ design and understates CSW's repeatability.
   labels fall outside `CSW_EVENTS`. All-row measurements include them
   while a pitch-type filter drops them in this sample.
   [Description column](../../measurement/description-column.md)
-- **The talent estimate's frozen counts use an older set.** `talent.py`
+- **The talent estimate's frozen counts used an older set.** `talent.py`
   now builds its CSW numerator from `CSW_EVENTS` (#64) and divides it by
-  pitch rows. The frozen counts the app ranks against predate that: their
-  numerator is a private whiff set plus called strikes, without either
-  foul-tip code. [Talent estimate](../ours/talent-estimate.md)
+  pitch rows. Until #68 refroze them on 29 December 2026, the frozen counts
+  the app ranks against predated that: their numerator was a private whiff
+  set plus called strikes, without either foul-tip code. [Talent estimate](../ours/talent-estimate.md)
   · [`talent.py:54`](../../../baseball_construction/modules/talent.py#L54)
   · [`talent.py:101`](../../../baseball_construction/modules/talent.py#L101)
   · [`talent.py:217`](../../../baseball_construction/modules/talent.py#L217)

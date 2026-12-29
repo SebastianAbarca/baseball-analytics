@@ -1,7 +1,7 @@
 ---
 type: measurement
 confidence: measured
-updated: 2026-12-22
+updated: 2026-12-29
 tags:
   - measurement/statcast
   - measurement/pitching
@@ -73,9 +73,9 @@ absent. Zero counts include checked but unobserved labels and missing values.
 `foul` and `foul_bunt` count as swings with contact. The shared sets count
 `foul_tip`, `bunt_foul_tip` and `missed_bunt` as swings, whiffs and CSW events.
 The legacy aggregate treated `foul_tip` as contact, and so did the talent
-path's private sets until #64. Talent now uses the shared sets, but its
-frozen counts were built before the change and still count both tip labels
-as contact.
+path's private sets until #64. Talent now uses the shared sets. Its frozen
+counts were built before the change and counted both tip labels as contact
+until #68 rebuilt them on 29 December 2026.
 [Decisions](../../docs/DECISIONS.md#a-foul-tip-is-a-whiff-and-each-rate-says-what-it-divides-by) ·
 [`talent.py:54`](../../baseball_construction/modules/talent.py#L54) ·
 [`talent.py:84–101`](../../baseball_construction/modules/talent.py#L84) ·

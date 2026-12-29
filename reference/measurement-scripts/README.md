@@ -1,7 +1,7 @@
 ---
 type: index
 status: living
-updated: 2026-12-22
+updated: 2026-12-29
 tags:
   - reference/index
 review: ready-for-human
@@ -34,9 +34,12 @@ That count is the file as the scripts read it. On 2026-12-22 a later pull
 replaced it with 712,528 rows in 2,430 games from 2025-03-18
 (`era_counts_method.out`), so a re-run now prints slightly different counts.
 The README examples and the talent figures use the committed
-`baseball_construction/data/era/` files. Several scripts import the project's
-own event sets from `baseball_construction/modules/pitch_aggregates.py`, so a
-change there moves their output.
+`baseball_construction/data/era/` files. #68, merged 2026-12-29, rebuilt and
+refroze those. The README examples re-run identically on the new files
+(checked 2026-12-29); the other talent figures were not re-measured. Several
+scripts import the project's own event sets from
+`baseball_construction/modules/pitch_aggregates.py`, so a change there moves
+their output.
 
 ## The scripts
 
@@ -63,8 +66,8 @@ change there moves their output.
 | `zone_geometry_nulls.py` | share of pitches missing strike-zone geometry | [the strike zone](../the-strike-zone.md), [zone columns](../measurement/zone-columns.md) |
 | `pitch_counts.py` | 2025 pitch counts, swing-tracking coverage, extension | [velocity](../knowledge/pitching/velocity.md), [velocity columns](../measurement/velocity-columns.md), [fastball velocity](../metrics/borrowed/fastball-velocity.md), [swing columns](../measurement/swing-columns.md), [zone columns](../measurement/zone-columns.md) |
 | `readme_examples.py` | the README's example tags, through the app's own tag code | [README](../../README.md) |
-| `era_counts_stamp.py` | whether the frozen talent counts carry the method stamp #64 added | [talent estimate](../metrics/ours/talent-estimate.md) |
-| `era_counts_method.py` | which whiff set built the frozen 2025 counts, by recomputing them | [talent estimate](../metrics/ours/talent-estimate.md) |
+| `era_counts_stamp.py` | whether the frozen talent counts carry the method stamp #64 added; `.out` is 2026-12-22, `.after-68.out` the re-run after #68 | [talent estimate](../metrics/ours/talent-estimate.md) |
+| `era_counts_method.py` | which whiff set built the frozen 2025 counts, by recomputing them; `.out` is 2026-12-22, `.after-68.out` the re-run after #68 | [talent estimate](../metrics/ours/talent-estimate.md) |
 
 `reliability_measure.py` was `reliability.py` while it was being written; it
 is renamed here so it cannot be mistaken for the project's

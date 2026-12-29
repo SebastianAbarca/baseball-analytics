@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-22
+updated: 2026-12-29
 tags:
   - metric/borrowed
   - metric/pitching
@@ -140,9 +140,9 @@ with different workloads. The tag's evidence gate uses batters faced.
 - **Name the denominator.** Savant's arsenal whiff rate is per swing. Putting
   it against a per-pitch floor changes which pitches clear the gate.
 - **Match the event definition.** The talent code has used the shared
-  `WHIFF_EVENTS` since #64 (`talent.py:54`, `talent.py:85`), but its frozen
-  counts predate that and exclude both foul-tip codes
-  ([talent estimate](../ours/talent-estimate.md)).
+  `WHIFF_EVENTS` since #64 (`talent.py:54`, `talent.py:85`). Its frozen
+  counts excluded both foul-tip codes until #68 rebuilt them on 29 December
+  2026 ([talent estimate](../ours/talent-estimate.md)).
 - **Match pitch coverage.** A taken pitch stays in the all-pitch denominator.
   An automatic call changes the count and adds a row, while the arsenal rate
   drops rows without a pitch type.

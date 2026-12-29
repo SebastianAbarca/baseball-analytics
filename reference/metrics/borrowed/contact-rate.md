@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-22
+updated: 2026-12-29
 tags:
   - metrics/hitting
   - metrics/borrowed
@@ -48,21 +48,22 @@ _WHIFF = {swinging_strike, swinging_strike_blocked, missed_bunt}
 foul tip counted as **contact**. #64 replaced both with the canonical
 `SWING_EVENTS` and `WHIFF_EVENTS` (`talent.py:54`, `talent.py:85`). The talent
 counts frozen in `data/era`, which the app ranks against, were all built with
-the old sets and carry no method stamp, so the served talent contact rate
-still counts a foul tip as contact until the era is rebuilt
+the old sets and carried no method stamp until #68, merged 29 December 2026,
+rebuilt and refroze them with the canonical sets
 ([talent estimate](../ours/talent-estimate.md), [TODO](../../../docs/TODO.md)).
 
-So two contact rates still exist in this project's output, and they are not
-the same number. This note states the difference; the rebuild removes it.
+Until then two contact rates existed in this project's output, and they were
+not the same number. The rebuild removed the difference from the frozen
+counts; whether the published estimates carry it was not checked.
 
 Everything measured in this note and in
 [contact](../../knowledge/hitting/contact.md) counts a foul tip as a whiff, per
 the Decisions convention, with the three-event set `{swinging_strike,
 swinging_strike_blocked, foul_tip}` (bunts not counted). The canonical
 `WHIFF_EVENTS` (`pitch_aggregates.py:54-57`) add `missed_bunt` and
-`bunt_foul_tip`. Either way **those figures are not the ones the frozen talent
-counts produce.** Until the rebuild they are different metrics wearing one
-name, which is the thing a metric register exists to catch.
+`bunt_foul_tip`. Before #68 **those figures were not the ones the frozen
+talent counts produced**: different metrics wearing one name, which is the
+thing a metric register exists to catch.
 
 ## The denominator: what counts as a swing
 
@@ -147,9 +148,6 @@ in [Decisions](../../../docs/DECISIONS.md).
 
 ## Open questions
 
-- When is the era rebuilt? #64 settled which convention wins: `talent.py`
-  changed to the canonical sets. The frozen counts still predate it, and the
-  rebuild has not been run ([TODO](../../../docs/TODO.md)).
 - Is `missed_bunt` a whiff? It is one in the canonical `WHIFF_EVENTS`, which
   `talent.py` now shares, beside `bunt_foul_tip`
   (`pitch_aggregates.py:54-57`), but the stated convention does not mention

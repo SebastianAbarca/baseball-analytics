@@ -1,7 +1,7 @@
 ---
 type: decisions
 status: living
-updated: 2026-12-22
+updated: 2026-12-29
 tags:
   - project/decisions
 ---
@@ -143,9 +143,9 @@ non-strict merge, and on both Savant-only fallbacks, the rank columns are
 still dropped, so a rate goes missing instead of a rank passing as one (#64;
 V31 holds it). The database seed is strict and raises instead. Season
 aggregates are stamped `agg_cache_version` on save, and an unstamped cache is
-re-pulled rather than trusted (`ingest.py:803-820`) — which is also why the
-frozen `data/era` roots, written before the stamp, are an open row in
-[TODO](TODO.md) § 1.
+re-pulled rather than trusted (`ingest.py:803-822`) — which is also why the
+frozen `data/era` roots, written before the stamp, had to be refrozen (#68;
+[TODO](TODO.md) § 1).
 
 ### Foul balls carry `launch_speed`
 
@@ -689,8 +689,8 @@ tips as whiffs, whiffs per swing match its arsenal whiff% within 0.04 points on
 definitions everywhere, `talent.py` included since #64 (`talent.py:54`; V23
 checks that the importers share the exact set objects). The talent counts
 written before that still treat a foul tip as contact: they carry a
-`method_version` now (`talent.py:133-141`), but the frozen `data/era` copies
-predate it, and that is OPEN in [TODO](TODO.md) § 1. See
+`method_version` now (`talent.py:133-141`). The frozen `data/era` copies
+predated it until #68 rebuilt and refroze them ([TODO](TODO.md) § 1). See
 [contact rate](../reference/metrics/borrowed/contact-rate.md) and
 [the description column](../reference/measurement/description-column.md).
 `foul_bunt` is in `SWING_EVENTS` only (it counts as contact, like a foul);
@@ -708,7 +708,7 @@ numbers until someone remembered `--force-league`. Each now stamps
 on its next load and in refresh's `league` stage. Spin already worked this way.
 The same lesson reached two stores outside that stage: the talent counts stamp
 `method_version` (`talent.py:133-158`) and the season aggregates stamp
-`agg_cache_version` (`ingest.py:803-820`), and an unstamped file is rebuilt or
+`agg_cache_version` (`ingest.py:803-822`), and an unstamped file is rebuilt or
 re-pulled rather than trusted.
 
 ### Service time is MLB's own number, checked against every roster day
