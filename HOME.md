@@ -80,5 +80,8 @@ If you are reading this on GitHub, that is why there is no link here.
   through its own private remote.
 - **Colour is layer.** Graph view colours each note by folder: knowledge blue,
   metrics green, measurement yellow, method purple, questions orange, other
-  reference notes teal, docs red, code brown. The vault map uses the same
-  colours. The groups live in `.obsidian/graph.json`.
+  reference notes teal, docs red, dated reviews grey, code brown. The vault
+  map uses the same colours. The graph hides the three pages that link to
+  nearly everything (Home, the reference index, the review status), because
+  as hubs they pull every note toward them and hide the real structure. The
+  colours and the filter live in `.obsidian/graph.json`.
