@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-13
+updated: 2026-12-29
 tags:
   - metric/borrowed
   - metric/pitching
@@ -229,7 +229,9 @@ all-pitch angle was not split.
 - **A percentile sits beside a degree gate.** `arm_angle_pct` is computed and
   published but gates nothing; reading it as the threshold misreads the tag.
 - **Before 2020 there is no angle.** The code comment says so
-  (`pitcher_traits.py:51-54`); only 2025 is on disk, so it was not checked.
+  (`pitcher_traits.py:51-54`), and the local 2015–2026 files agree: none
+  before 2020, 75.1% of 2020 pitches, 96.5–99.5% from 2021
+  (`arm_angle_seasons.py`, 29 December 2026).
   Any multi-season slot claim hits a hard start, and the family reports
   `missing_data`.
 

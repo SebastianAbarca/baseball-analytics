@@ -1,7 +1,10 @@
 ---
 type: reference
 status: living
-updated: 2026-12-05
+review: ready-for-human
+review_date: 2026-12-29
+reviewed_by: claude-sonnet-5-5
+updated: 2026-12-29
 tags:
   - reference/methodology
   - reference/data-quality
@@ -29,6 +32,10 @@ Two consequences follow, and both bite:
    type.
 
 ## Why it matters here
+
+Figures in this section (the medians of 49, the 26.2%) were recorded in
+[Decisions](../docs/DECISIONS.md) when the episode was fixed. The season,
+sample size and filter were not recorded, and they are not re-measured here.
 
 This is the single most expensive data-quality trap the project has hit.
 Savant's leaderboard columns are *named* like rates and sometimes *are* ranks:

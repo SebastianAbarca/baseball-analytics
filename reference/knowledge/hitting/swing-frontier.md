@@ -1,7 +1,10 @@
 ---
 type: knowledge
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-29
+review: ready-for-human
+review_date: 2026-12-29
+reviewed_by: claude-opus-5-5
 tags:
   - knowledge/hitting
 depends_on:
@@ -22,8 +25,11 @@ and they are nearly independent of each other at +0.241.
 
 ## The trade, measured
 
-**Measured** on `statcast_2025.parquet`, 476 batters with 150+ swings and 50+
-batted balls, by decile of mean tracked bat speed (47–48 batters per decile):
+**Measured** on `statcast_2025.parquet` by `hitting-knowledge.py`, as is every
+table in this note not marked as Savant's ([measurement
+scripts](../../measurement-scripts/README.md)). 476 batters with 150+ swings
+and 50+ batted balls, by decile of mean tracked bat speed (47–48 batters per
+decile):
 
 | decile | bat speed | contact | barrel | hard-hit | xwOBAcon |
 |---|---|---|---|---|---|
@@ -94,9 +100,10 @@ instance of the same error.
 **Measured** 16 November 2026 — 458 batters with 150+ swings, 50+ batted balls
 and 100+ plate appearances in the wOBA denominator, using the project's own
 xwOBA construction from `_contact_quality_flags`: Statcast's estimate on batted
-balls, the actual wOBA value on everything else. The sample returns league
-xwOBA **.320**, wOBA .327, K% 21.8%, BB% 8.4%, which are the right league
-figures and the check that the construction is sound. Eighteen batters from the
+balls, the actual wOBA value on everything else. The sample pools to xwOBA
+**.320**, wOBA .327, K% 21.8%, BB% 8.4%; the whole league, 181,167 plate
+appearances in the wOBA denominator, pools to .316, .323, 22.2% and 8.4%. That
+closeness is the check that the construction is sound. Eighteen batters from the
 tables above are missing here because they clear 150 swings without clearing 100
 plate appearances in the wOBA denominator, so the cell counts run 70/159 rather
 than 74/164.
@@ -119,7 +126,11 @@ This is the conditioning prediction tested rather than asserted, and it held.
 
 ## Both axes carry value, and neither shows it alone
 
-Correlation with xwOBA per plate appearance, on the per-PA sample above:
+Correlation with xwOBA per plate appearance, on the per-PA sample above
+(Pearson, and partial Pearson for the second column;
+[conditioning](../../method/conditioning.md) prints a second measurement, from
+`reliability_measure.py`, whose contact and per-PA definitions differ
+slightly: +0.087 / +0.376 / +0.413 / +0.531):
 
 | | raw | holding the other fixed |
 |---|---|---|
@@ -150,7 +161,7 @@ Through the whole league, yes:
 | 10 | 74.3 | .695 | **25.9%** | **9.5%** | **.147** | **.349** |
 
 Ten points of strikeout rate is the price, and it is paid: .294 to .349 is a
-large spread in a metric whose league value is .320. The 9→10 step is
+large spread in a metric whose league value is .316. The 9→10 step is
 **+0.016**, among the largest on the curve, so there is still no turning point —
 see [does more bat speed stop
 paying](../../questions/does-more-bat-speed-stop-paying.md) for the one hint of
@@ -171,7 +182,9 @@ would suggest more speed always pays. Two reasons not to believe that yet:
   construction. The sample cannot see the cutoff it is being asked about.
 - **It is cross-sectional.** Comparing different hitters at different bat speeds
   says nothing about what happens when *one* hitter swings harder. That needs
-  multiple seasons, and only 2025 is cached locally.
+  multiple seasons. When this was measured only 2025 was on disk; tracked bat
+  speed is now in the local 2023–2026 files too (checked 29 December 2026),
+  and the within-hitter analysis has not been run.
 
 The question has its own note: [does more bat speed stop
 paying](../../questions/does-more-bat-speed-stop-paying.md).
@@ -182,10 +195,11 @@ paying](../../questions/does-more-bat-speed-stop-paying.md).
 swing's energy reaches the ball — correlates **−0.434** with bat speed. It is
 not an independent dial, it is a third leg of the same trade, and its corner is
 thin in the same way: 90 of 524 batters above median on both speed and squaring
-up, **17.2%** against 25%. Both figures are borrowed from Savant's 2025
-regular-season leaderboard (100+ swings, published competitive bat speed and
-squared-up rate per contact); the leaderboard is not stored locally and they
-were not re-measured here.
+up, **17.2%** against 25%. **This section's figures are dated history:** they
+are borrowed from Savant's 2025 regular-season leaderboard (100+ swings,
+published competitive bat speed and squared-up rate per contact), pulled when
+the squared-up note was written. The pulls were not stored, so none of them can
+be re-measured here.
 
 That resolves what this note could previously only ask. The corner is **a real
 second route, not a lucky draw.** From Savant's run-value leaders:
@@ -232,11 +246,12 @@ with nothing behind it produces nothing.
 
 - The per-PA pricing above is still cross-sectional, so it says what *kind* of
   hitter is worth more, not what happens when one hitter swings harder.
-- xwOBA per plate appearance is the least reliable quantity measured anywhere in
-  this vault — **+0.611** split-half (215 batters with 200+ PA endings per half;
-  [damage](damage.md) has the table and its split convention). The frontier is
-  priced in the noisiest currency available, which is unavoidable and worth
-  remembering before ranking individuals on it.
+- xwOBA per plate appearance is the least reliable link in the damage chain —
+  **+0.611** split-half as first printed, which does not reproduce; an odd/even
+  recomputation on the same 215 batters (200+ PA endings per half) gives
+  +0.615 ([damage](damage.md) has the table and its split convention). The
+  frontier is priced in the noisiest currency available, which is unavoidable
+  and worth remembering before ranking individuals on it.
 - Squaring up trades against bat speed *across* hitters. Does it within one?
   That is what decides whether a hitter picks a point on this leg or is born on
   it, and it is the same unanswered question as the main axis.

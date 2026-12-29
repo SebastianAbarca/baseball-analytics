@@ -54,7 +54,8 @@ rebuilt and refroze them with the canonical sets
 
 Until then two contact rates existed in this project's output, and they were
 not the same number. The rebuild removed the difference from the frozen
-counts; whether the published estimates carry it was not checked.
+counts, and the rebuilt seasons were published on 29 December 2026
+(confirmed by the maintainer; not read from the database here).
 
 Everything measured in this note and in
 [contact](../../knowledge/hitting/contact.md) counts a foul tip as a whiff, per

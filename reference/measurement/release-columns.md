@@ -1,7 +1,7 @@
 ---
 type: measurement
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-29
 tags:
   - measurement/statcast
   - measurement/pitching
@@ -143,7 +143,9 @@ pitcher-mean correlation does not rule out a per-pitch function of X and Z.
 The project's gate is on the season mean in degrees, over every pitch type
 the pitcher threw — see [arm angle](../metrics/borrowed/arm-angle.md).
 `pitcher_traits.py:51` and `team_portrait.py:3033` both say Statcast supplies
-the field only from 2020; only 2025 is on disk, so that is unchecked here.
+the field only from 2020. **Measured** on the local 2015–2026 files by
+`arm_angle_seasons.py` (29 December 2026): no pitch carries it before 2020,
+75.1% do in 2020, and 96.5–99.5% from 2021.
 
 ## Release-measurement reliability
 

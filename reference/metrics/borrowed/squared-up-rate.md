@@ -1,7 +1,10 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-13
+updated: 2026-12-29
+review: ready-for-human
+review_date: 2026-12-29
+reviewed_by: claude-opus-5-5
 tags:
   - metric/borrowed
   - metric/hitting
@@ -23,10 +26,16 @@ sits beside it and combines squaring up with a fast swing in a single column.
 
 **The rule behind it is not in the feed and is not quoted here.** After
 [barrel rate](barrel-rate.md) — where the version that circulates over-counts
-by 2.3× (**measured** on `statcast_2025.parquet`: 24,217 batted balls against
-10,732 coded 6, of 124,357 with `bb_type` and `launch_speed`) — a definition
+by 2.3× (**measured** on `statcast_2025.parquet` by `swing-metrics.py`: 24,217
+batted balls against 10,732 coded 6, of 124,357 with `bb_type` and
+`launch_speed`) — a definition
 reconstructed from memory is worth less than nothing. What follows is what the
 published numbers do, not what the classifier does.
+
+**Every leaderboard figure in this note is dated history.** It comes from
+Savant pulls made while the note was written. The pulls were not stored, so
+none of them can be re-run here, and where a cutoff, window or pair count was
+not recorded the note says so beside the figure.
 
 League shape, from the 2025 Savant bat-tracking leaderboard, 524 full-season
 batters with 100+ competitive swings (not measured on the local parquet; the
@@ -119,7 +128,8 @@ question really is "given that he hit it, how well did he hit it."
 
 - **Not in the pitch-level feed.** `pybaseball.statcast()` returns 119 columns
   and none of them is this (**measured** on `statcast_2025.parquet`, 711,897
-  pitches; the upstream schema beyond that snapshot is unverified). It exists
+  pitches, by `swing-metrics.py`; the upstream schema beyond that snapshot is
+  unverified). It exists
   only as a season aggregate, so it cannot be split odd/even like everything
   else in this vault, and it cannot be computed per pitch, per count or per
   pitch type from what is cached locally.
@@ -134,7 +144,10 @@ question really is "given that he hit it, how well did he hit it."
   measures at +0.730 on the same 335 batters, better than squared-up per
   contact does.
 - **Nothing in the project reads any of this.** It is one `requests.get` away,
-  using a pattern the codebase already contains three times.
+  using a pattern the codebase already contains three times: the
+  catcher-blocking and pitch-tempo leaderboards
+  (`pitch_aggregates.py:1248-1251`, `:1284-1288`) and active spin
+  (`spin_efficiency.py:71`, `:247`).
 
 ## Open questions
 

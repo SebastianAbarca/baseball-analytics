@@ -1,7 +1,7 @@
 ---
 type: metric
 confidence: measured
-updated: 2026-12-05
+updated: 2026-12-29
 tags:
   - metric/borrowed
   - metric/pitching
@@ -75,8 +75,9 @@ or above the 90th percentile and, `elif`, `short extension` at or below the
 are percentiles, so by construction each tag goes to about a tenth of the pool
 whatever the feet are. The module records, in a comment, the feet they
 corresponded to in 2023 — 5.89 ft at the 10th percentile, 6.90 at the 90th,
-from 684 pitchers (`pitcher_traits.py:58–60`); only 2025 is on disk here, so
-that was not re-measured.
+from 684 pitchers (`pitcher_traits.py:58–60`). Only 2025 was on disk when
+this note was written, so that was not re-measured; the 2023 file is local
+now, and it still has not been.
 
 **Measured** on `statcast_2025.parquet`, regular season without the two Tokyo
 Series games, firing rate among the 544 pitchers with 150+ fastballs

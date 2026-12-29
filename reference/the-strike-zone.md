@@ -1,7 +1,10 @@
 ---
 type: reference
 status: living
-updated: 2026-12-05
+review: ready-for-human
+review_date: 2026-12-29
+reviewed_by: claude-sonnet-5-5
+updated: 2026-12-29
 tags:
   - reference/rules
   - reference/umpiring
@@ -12,6 +15,13 @@ tags:
 > There are at least three zones in play: the rulebook zone, the zone ABS
 > actually judges, and the zone umpires used to call. The project keeps
 > separate constants for them on purpose.
+
+Figures in this note that name no season or sample (the 2,350 verdicts, the
+umpire edge, the league mean top, the 2.9 inches) were recorded in
+[Decisions](../docs/DECISIONS.md) when the zone decisions were made. Their
+seasons and filters were not recorded, and they are not re-measured here. The
+0.833 constant and the 0.27% fallback also appear in code
+(`baseball_construction/modules/pitch_aggregates.py:114`, `:118`).
 
 ## The rulebook zone
 
@@ -81,8 +91,9 @@ now fall back to the median of the same data, which makes the fallback
 era-correct without being told the era.
 
 How large a fraction depends on the season, and the figure first recorded here,
-**0.27%**, did not say which season it covered. **Measured** on
-`statcast_2025.parquet`, all 711,897 pitches: `sz_top` and `sz_bot` are null on
+**0.27%**, did not say which season it covered. **Measured** by
+`measurement-scripts/zone_geometry_nulls.py` on `statcast_2025.parquet`, all
+711,897 pitches: `sz_top` and `sz_bot` are null on
 **2,613, 0.37%** — the same rows that lack `plate_x`, `plate_z` and `zone`, so
 a pitch either has its whole geometry or none of it.
 

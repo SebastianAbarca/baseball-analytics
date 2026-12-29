@@ -68,6 +68,7 @@ their output.
 | `readme_examples.py` | the README's example tags, through the app's own tag code | [README](../../README.md) |
 | `era_counts_stamp.py` | whether the frozen talent counts carry the method stamp #64 added; `.out` is 2026-12-22, `.after-68.out` the re-run after #68 | [talent estimate](../metrics/ours/talent-estimate.md) |
 | `era_counts_method.py` | which whiff set built the frozen 2025 counts, by recomputing them; `.out` is 2026-12-22, `.after-68.out` the re-run after #68 | [talent estimate](../metrics/ours/talent-estimate.md) |
+| `arm_angle_seasons.py` | which local Statcast seasons carry `arm_angle` | [arm angle](../metrics/borrowed/arm-angle.md), [release columns](../measurement/release-columns.md), [velocity columns](../measurement/velocity-columns.md) |
 
 `reliability_measure.py` was `reliability.py` while it was being written; it
 is renamed here so it cannot be mistaken for the project's
