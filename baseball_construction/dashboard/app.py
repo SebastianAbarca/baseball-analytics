@@ -37,6 +37,10 @@ logging.basicConfig(
 # App init
 # ---------------------------------------------------------------------------
 
+_DESCRIPTION = ("How every MLB roster since 2015 is built, read from pitch-level "
+                "Statcast: what each team is made of, what each player does, "
+                "and who plays like whom.")
+
 app = dash.Dash(
     __name__,
     external_stylesheets=[
@@ -45,9 +49,23 @@ app = dash.Dash(
     ],
     title="Baseball Construction",
     suppress_callback_exceptions=True,
+    # What a pasted link shows in a chat or a feed. Without these it shows a
+    # bare URL. No image yet: a preview card needs a 1200x630 picture.
+    meta_tags=[
+        {"name": "viewport", "content": "width=device-width, initial-scale=1"},
+        {"name": "description", "content": _DESCRIPTION},
+        {"property": "og:type", "content": "website"},
+        {"property": "og:title", "content": "Baseball Construction"},
+        {"property": "og:description", "content": _DESCRIPTION},
+        {"name": "twitter:card", "content": "summary"},
+        {"name": "twitter:title", "content": "Baseball Construction"},
+        {"name": "twitter:description", "content": _DESCRIPTION},
+    ],
 )
 
-app.layout = layout.full_layout()
+# A function, not a tree: built per page load, so the default season and the
+# season pickers follow what is published rather than what was there at boot.
+app.layout = layout.full_layout
 
 server = app.server   # for WSGI deployment (gunicorn, etc.)
 

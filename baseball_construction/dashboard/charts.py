@@ -771,8 +771,9 @@ def hitter_plane(portrait: dict) -> go.Figure:
 
     Two axes keep the magnitude the ratio throws away. Power and contact
     correlate at only +0.19, so the plane genuinely spreads: Arraez lands top
-    left, Judge top right, Maldonado bottom left where he belongs rather than
-    beside Stanton.
+    left (contact 100th, ISO 17th in 2025), Judge 2024 bottom right (ISO
+    100th, contact 19th), Soto 2024 top right (97th, 71st), Maldonado bottom
+    left where he belongs rather than beside Stanton.
 
     Results (xwOBA) is the COLOUR, not a third axis — it correlates +0.63 with
     power, so it is largely downstream of the other two rather than
@@ -902,6 +903,14 @@ def roster_table(portrait: dict, unit: str, page: int = 0):
     n_pages = max(1, -(-len(players) // ROSTER_PAGE_SIZE))
     page = max(0, min(page, n_pages - 1))
     shown = players[page * ROSTER_PAGE_SIZE:(page + 1) * ROSTER_PAGE_SIZE]
+    # Two players of one name on one staff (SEA 2025 had two Luis Castillos)
+    # are told apart by age, across starters and bullpen alike.
+    _all = [x for grp in (portrait.get("players") or {}).values()
+            if isinstance(grp, list) for x in grp if isinstance(x, dict)]
+    _ids: dict = {}
+    for x in _all:
+        _ids.setdefault((x.get("name") or "").strip(), set()).add(x.get("player_id"))
+    shared_names = {n for n, v in _ids.items() if n and len(v) > 1}
 
     def th(label, w=None, align="left", color=None):
         # Kind headers carry the kind's colour, which makes the header row
@@ -951,6 +960,8 @@ def roster_table(portrait: dict, unit: str, page: int = 0):
     for p in shown:
         limited = bool(p.get("limited_sample"))
         name = (p.get("name") or "").strip() or f"ID {p.get('player_id', '?')}"
+        if name in shared_names and p.get("age"):
+            name = f"{name} ({p['age']})"
         war = p.get("war")
         dim = COLORS["subtext"] if limited else COLORS["text"]
         groups = _kind_groups(p.get("traits") or [])
@@ -973,8 +984,16 @@ def roster_table(portrait: dict, unit: str, page: int = 0):
             ]), size="0.78rem"),
             td(str(slot) if slot not in (None, "") else "—",
                align="center", color=COLORS["subtext"]),
-            td(_with_total(work, work_total, "{:,.0f}"), align="right", color=dim),
-            td(_with_total(war, p.get("war_total"), "{:+.1f}"), align="right"),
+            # The season total only for a player who changed clubs. For one
+            # who did not, the two numbers come from different sources —
+            # this team's stint is counted from Statcast pitches, the season
+            # from the season-stats row — and can differ by a plate
+            # appearance with no pitch in it (an automatic intentional walk),
+            # which put "691" over "692 total" on players never traded.
+            td(_with_total(work, work_total if len(teams) > 1 else None, "{:,.0f}"),
+               align="right", color=dim),
+            td(_with_total(war, p.get("war_total") if len(teams) > 1 else None, "{:+.1f}"),
+               align="right"),
         ]
         if is_pitcher:
             cells.append(td(_arsenal_cell(p, season)))
@@ -1018,7 +1037,7 @@ def roster_table(portrait: dict, unit: str, page: int = 0):
             + [th(k, kind_w[k], color=KIND_COLORS[k]) for k in shown_kinds]
         )),
         html.Tbody(body),
-    ], style={"width": "100%", "borderCollapse": "collapse",
+    ], className="bc-table bc-roster", style={"width": "100%", "borderCollapse": "collapse",
               "tableLayout": "fixed"})
     return table, page, n_pages
 
@@ -1752,6 +1771,10 @@ def _unit_trait_density_figure(arms: list, weight_key: str,
     fig.add_trace(go.Bar(
         x=shares, y=tags, orientation="h",
         name="This team",
+        # No legend entry: its bars are coloured by kind, so its swatch could
+        # only show whichever kind happened to come first — purple on one
+        # chart, red on the next. The kind entries below name the colours.
+        showlegend=False,
         width=0.5,
         marker_color=colors,
         text=[f"{s:.0f}%" for s in shares],
@@ -1769,8 +1792,10 @@ def _unit_trait_density_figure(arms: list, weight_key: str,
             # claims a legend slot in Plotly, which is how the legend ended up
             # advertising kinds that were not on the chart.
             x=[0], y=[tags[0]], orientation="h", name=k,
+            # Zero length draws nothing; full opacity is what the legend
+            # swatch takes (opacity 0 left every kind with a blank swatch).
             marker_color=KIND_COLORS[k], showlegend=True, hoverinfo="skip",
-            width=0.001, opacity=0,
+            width=0.001,
         ))
 
     fig.update_layout(
@@ -3059,7 +3084,8 @@ COMP_APPROACH, COMP_RESULTS = "#378ADD", "#1D9E75"  # the two score colours
 
 
 def team_comp_dots(rows: list[dict], za: list, zb: list,
-                   team_a: str, team_b: str, scale: str = "z") -> go.Figure:
+                   team_a: str, team_b: str, scale: str = "z",
+                   colors: tuple[str, str] | None = None) -> go.Figure:
     """
     Both units on every comparison row, with the gap between them drawn.
     Rows not in the score are faded; centred rows are scored on the gap after
@@ -3107,17 +3133,22 @@ def team_comp_dots(rows: list[dict], za: list, zb: list,
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=line_x, y=line_y, mode="lines", hoverinfo="skip",
                              line=dict(color=COLORS["subtext"], width=2), showlegend=False))
-    for x, name, color, hover in ((xb, team_b, COMP_B, hover_b), (xa, team_a, COMP_A, hover_a)):
+    # Teams in their own colours (team_colors.pair_colors); player-seasons,
+    # which have no colours of their own, keep the neutral pair.
+    col_a, col_b = colors or (COMP_A, COMP_B)
+    for x, name, color, hover in ((xb, team_b, col_b, hover_b), (xa, team_a, col_a, hover_a)):
         fig.add_trace(go.Scatter(
             x=x, y=ys, mode="markers", name=name, hovertext=hover,
             hovertemplate="%{hovertext}<extra></extra>",
             marker=dict(size=11, color=color, opacity=op, line=dict(width=0))))
     fig.add_vline(x=50 if pct else 0, line=dict(color=COLORS["border"], width=1))
     fig.update_layout(
-        **{**_DARK_LAYOUT, "margin": dict(l=10, r=10, t=10, b=40)},
-        height=max(420, int(-y * 19) + 70), showlegend=True,
-        legend=dict(orientation="h", x=1, xanchor="right", y=-0.04, yanchor="top",
-                    font=dict(size=11)),
+        **{**_DARK_LAYOUT, "margin": dict(l=10, r=10, t=34, b=40)},
+        height=max(420, int(-y * 19) + 94), showlegend=True,
+        # Above the plot, not under it: the chart runs ~30 rows deep and a
+        # legend at the foot was below the fold for anyone reading the top.
+        legend=dict(orientation="h", x=1, xanchor="right", y=1.0, yanchor="bottom",
+                    font=dict(size=12, color=COLORS["text"]), traceorder="reversed"),
         annotations=notes, shapes=shapes,
         xaxis=dict(range=[lo, hi], zeroline=False, showgrid=True,
                    gridcolor=COLORS["border"],
@@ -4937,7 +4968,7 @@ def scout_results(rows: list[dict], page: int = 0):
             className="text-secondary",
             style={"fontSize": "0.7rem", "marginBottom": "6px"}),
         html.Table([head, html.Tbody(body)],
-                   style={"width": "100%", "borderCollapse": "collapse"}),
+                   className="bc-table", style={"width": "100%", "borderCollapse": "collapse"}),
     ])
 
 
@@ -4980,10 +5011,44 @@ def compare_player_options(query: str | None, side: str = "H",
     if len(q) < 2:
         return []
     import store
-    return [{"label": f"{p['n']} · {p['t']} {p['s']} · "
-                      f"{p.get('v') or 0:,} {'PA' if p['d'] == 'H' else 'BF'}",
-             "value": compare_key(p)}
-            for p in store.scout_name_search(q, side, limit)]
+    rows = store.scout_name_search(q, side, limit)
+    return [{"label": player_season_label(p, ages), "value": compare_key(p)}
+            for ages in [_ages_if_ambiguous(rows)] for p in rows]
+
+
+def _ages_if_ambiguous(rows: list[dict]) -> dict:
+    """
+    {(player_id, team, season): age} for rows whose name is shared by another
+    player in the same list, else {}. Eighteen names in the index belong to
+    more than one player — four Luis Garcías, two Max Muncys, and two Luis
+    Castillos who both pitched for Seattle in 2025 — and a label of name, team
+    and season cannot tell those apart. Age can. Looked up only when needed.
+    """
+    ids_by_name: dict[str, set] = {}
+    for r in rows:
+        ids_by_name.setdefault(r.get("n"), set()).add(r.get("i"))
+    ids = sorted({i for v in ids_by_name.values() if len(v) > 1 for i in v
+                  if i is not None})
+    if not ids:
+        return {}
+    import store
+    try:
+        data = (store._db().table("scout_players")
+                .select("player_id,team,season,age").in_("player_id", ids)
+                .execute().data or [])
+    except Exception:
+        return {}
+    return {(int(d["player_id"]), d["team"], int(d["season"])): d.get("age")
+            for d in data}
+
+
+def player_season_label(p: dict, ages: dict | None = None) -> str:
+    """'Aaron Judge · NYY 2024 · 704 PA', with the age after the name when
+    another player shares it."""
+    age = (ages or {}).get((p.get("i"), p.get("t"), p.get("s")))
+    name = f"{p['n']} (age {age})" if age else p["n"]
+    return (f"{name} · {p['t']} {p['s']} · "
+            f"{p.get('v') or 0:,} {'PA' if p['d'] == 'H' else 'BF'}")
 
 
 def compare_rows(keys: list[str] | None) -> list[dict]:
@@ -5066,7 +5131,7 @@ def compare_tag_matrix(rows: list[dict]):
                  ] if n_have == 1 and len(rows) > 1 else t, style=label_style)] + cells))
 
     return html.Table([head, html.Tbody(body)],
-                      style={"width": "100%", "borderCollapse": "collapse"})
+                      className="bc-table", style={"width": "100%", "borderCollapse": "collapse"})
 
 
 # Percentile axes, in a deliberate order: what the player brings, then what
@@ -5340,4 +5405,4 @@ def comp_results(target: dict | None, comps: list[tuple[float, dict]]):
                             html.Th("player-season", style={**th, "textAlign": "left"}),
                             html.Th("tags in common", style={**th, "textAlign": "left"})])),
         html.Tbody(rows),
-    ], style={"width": "100%", "borderCollapse": "collapse"})
+    ], className="bc-table", style={"width": "100%", "borderCollapse": "collapse"})
