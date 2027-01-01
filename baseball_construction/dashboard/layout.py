@@ -13,6 +13,7 @@ import dash_bootstrap_components as dbc
 from dash import dcc, html, dash_table
 
 import charts   # KIND_COLORS — the tag palette lives with the charts
+import store
 
 # ---------------------------------------------------------------------------
 # Theme constants
@@ -35,6 +36,13 @@ _PHIL_FULL: dict[str, str] = {
     "C2": "Roster Continuity",
     "C3": "Youth and Development",
     "C4": "Veteran Experience",
+}
+
+MODE_LABELS = {
+    "early":      ("EARLY SEASON", "Too few games for this season alone — "
+                                   "blended with the team's recent history"),
+    "historical": ("PRE-SEASON", "Not enough of this season yet — "
+                                 "shown from the team's recent history"),
 }
 
 MODE_COLORS = {
@@ -82,12 +90,34 @@ MLB_TEAMS = [
     "PHI", "PIT", "SD", "SEA", "SF", "STL", "TB", "TEX", "TOR", "WSH",
 ]
 
-SEASONS = list(range(2015, 2027))
-_SEASON_LABELS = {s: (f"⚡ {s} (60G)" if s == 2020 else str(s)) for s in SEASONS}
+FIRST_SEASON = 2015
+
+
+def seasons() -> list[int]:
+    """Published seasons, read at page load, so a new season appears in every
+    picker once its first portraits are published, without a deploy."""
+    import datetime as _dt
+    return store.published_seasons() or list(range(FIRST_SEASON, _dt.date.today().year + 1))
+
+
+def default_season() -> int:
+    return store.default_season() or seasons()[-1]
+
+
+def _season_label(s: int) -> str:
+    return f"⚡ {s} (60G)" if s == 2020 else str(s)
+
+
+def _season_options() -> list[dict]:
+    return [{"label": _season_label(s), "value": s} for s in seasons()]
 
 
 def controls_row() -> dbc.Row:
     return dbc.Row([
+        # One team picker and one season picker for the whole app. Each tab
+        # shows only the ones it reads (see the clientside callback on
+        # main-tabs): a picker that changes nothing on the tab in front of
+        # the reader should not be there.
         dbc.Col([
             html.Label("Team", className="text-secondary small mb-1"),
             dbc.Select(
@@ -95,15 +125,15 @@ def controls_row() -> dbc.Row:
                 options=[{"label": t, "value": t} for t in MLB_TEAMS],
                 value="HOU",
             ),
-        ], md=3, xs=6),
+        ], md=3, xs=6, id="team-picker-col"),
         dbc.Col([
             html.Label("Season", className="text-secondary small mb-1"),
             dbc.Select(
                 id="season-dropdown",
-                options=[{"label": _SEASON_LABELS[s], "value": s} for s in SEASONS],
-                value="2025",
+                options=_season_options(),
+                value=str(default_season()),
             ),
-        ], md=2, xs=6),
+        ], md=2, xs=6, id="season-picker-col"),
         dbc.Col([
             html.Div(id="status-banner", className="mt-1"),
         ], md=7, xs=12),
@@ -136,9 +166,13 @@ def team_header(portrait: dict) -> html.Div:
         ),
         dbc.Row([
             dbc.Col([
-                dbc.Badge(
-                    mode.upper(), color=badge_color, className="me-2", style=BADGE_STYLE,
-                ),
+                # `mode` is the sample-size mode (temporal.py), not "this is
+                # the current season": a full season reads "current" forever.
+                # So a full sample says nothing, and only a thin one is marked.
+                *([dbc.Badge(
+                    MODE_LABELS[mode][0], color=badge_color, className="me-2",
+                    style=BADGE_STYLE, title=MODE_LABELS[mode][1],
+                )] if mode in MODE_LABELS else []),
                 *([dbc.Badge(
                     "⚡ 60-GAME SEASON", color="warning", className="me-2",
                     style={**BADGE_STYLE, "fontSize": "0.65rem"},
@@ -202,22 +236,29 @@ def _roster_card(title: str, unit: str) -> dbc.Card:
     ], style=CARD_STYLE, className="mb-3")
 
 
-def _card(title: str, graph_id: str, height: int = 380) -> dbc.Card:
+def _card(title: str, graph_id: str, height: int = 380,
+          caption: str | None = None) -> dbc.Card:
     return dbc.Card([
         dbc.CardHeader(
             html.Small(title, className="text-secondary fw-semibold text-uppercase",
                        style={"letterSpacing": "0.07em", "fontSize": "0.7rem"}),
             style={"backgroundColor": "#1a2233", "borderBottom": "1px solid #374151"},
         ),
-        dbc.CardBody(
+        dbc.CardBody([
             dcc.Graph(
                 id=graph_id,
                 config={"displayModeBar": False},
                 style={"height": f"{height}px"},
             ),
-            style={"padding": "8px"},
-        ),
+            *([html.Div(caption, className="text-secondary", style={
+                "fontSize": "0.72rem", "maxWidth": "820px",
+                "padding": "6px 8px 2px", "lineHeight": "1.5"})] if caption else []),
+        ], style={"padding": "8px"}),
     ], style=CARD_STYLE, className="mb-3")
+
+
+_NUMBERS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
+            7: "seven", 8: "eight"}
 
 
 def tag_footer() -> html.Div:
@@ -276,7 +317,8 @@ def tag_footer() -> html.Div:
                        className="text-secondary fw-semibold text-uppercase",
                        style={"letterSpacing": "0.08em", "fontSize": "0.7rem"}),
             html.Div(
-                "Every tag is one of six KINDS, ordered by who controls the "
+                f"Every tag is one of {_NUMBERS.get(len(sections), len(sections))} "
+                "kinds, ordered by who controls the "
                 "thing it describes — from what nobody chose to what the club "
                 "decided. A player carries a tag only when the evidence clears "
                 "its gate and the sample can support the claim; the middle of "
@@ -290,11 +332,8 @@ def tag_footer() -> html.Div:
         # start_collapsed made dbc hand React an unexpected value.
         dbc.Accordion(sections, start_collapsed=True,
                       flush=True, id="tag-footer-accordion"),
-        html.Div("Generated from the tag maps by scripts/tag_reference.py — "
-                 "regenerate after changing a gate.",
-                 className="text-secondary",
-                 style={"fontSize": "0.62rem", "marginTop": "10px",
-                        "marginBottom": "18px", "fontStyle": "italic"}),
+        # Regenerated by scripts/tag_reference.py after any change to a gate.
+        html.Div(style={"marginBottom": "18px"}),
     ], className="mt-3")
 
 
@@ -428,260 +467,6 @@ def data_notes() -> html.Div:
     ], className="mt-2", style={"marginBottom": "18px"})
 
 
-def _archetype_guide_card() -> dbc.Card:
-    """
-    Static reference card — trait glossary, grouped by family.
-    No callbacks needed; content never changes with portrait load.
-    """
-    # ── Hitter trait families ────────────────────────────────────────────────
-    ARCHETYPES = [
-        {
-            "code": "SPEC", "color": "#6366f1", "name": "Power–Contact Spectrum (continuous)",
-            "desc": (
-                "Every hitter gets a 0–100 spectrum score: 0 = extreme contact "
-                "(Arraez), 100 = extreme power (Gallo). It is a ratio of power "
-                "production to contact production, shown as a number — not a box. "
-                "Tags mark only the tails, with absolute floors so the ratio "
-                "can't mislead."
-            ),
-            "gates": [
-                "no tags come off the spectrum — a ratio cannot describe a hitter "
-                "who is moderate in both, which is where doubles hitters live",
-                "kept as a continuous field for the Scout search band",
-                "blank for hitters under 100 PA — the ratio is undefined when "
-                "both power and contact are near zero",
-            ],
-            "examples": "0 = Arraez · 100 = Gallo · doubles hitters sit near the middle",
-        },
-        {
-            "code": "BAT", "color": "#f97316", "name": "Bat traits",
-            "desc": "Production shape, measured directly rather than as a ratio.",
-            "gates": [
-                "power bat — barrel + hard-hit composite ≥ 80 (the process; ISO, the outcome, is in the evidence)",
-                "plus power — barrel + hard-hit composite ≥ 60 in a non-power-bat (suppressed by gap hitter)",
-                "gap hitter — doubles/triples into the gaps WITHOUT home-run power (XB ≥ 60th + gap tendency ≥ 55th + HR/FB ≤ 70th)",
-                "weak contact — Barrel% + HardHit% composite bottom 30%",
-            ],
-            "examples": "gap hitter now means doubles, not homers",
-        },
-        {
-            "code": "APPR", "color": "#22c55e", "name": "Approach traits",
-            "desc": (
-                "Swing decisions. Chase rate alone separates patient from free "
-                "swinger — the old composite mixed the decision with its "
-                "result, which is why free swinger fired on 30% of the league."
-            ),
-            "gates": [
-                "patient — chase ≤ 15th pct · free swinger — chase ≥ 85th pct",
-                "zone hunter — swing discrimination (zone-swing rate minus chase "
-                "rate) ≥ 85th pct: attacks strikes AND lays off balls",
-                "walk machine — BB% ≥ 80th pct (a result, so it stands alone)",
-                "aggressive — first-pitch swing ≥ 65th pct AND chase ≥ 60th pct",
-            ],
-            "examples": ("zone hunter: Seager 2023 (100th), Semien, Judge · "
-                         "aggressive: Tucker, Acuña 2023 · walk machine: Soto"),
-        },
-        {
-            "code": "B2B", "color": "#fb923c", "name": "Bat-to-ball traits",
-            "desc": (
-                "Contact ability, kept separate from approach on purpose. Chase "
-                "rate and strikeout rate correlate +0.02 — swing decisions and "
-                "bat-to-ball skill are orthogonal, so filing strikeouts under "
-                "approach was simply wrong."
-            ),
-            "gates": [
-                "high-K — strikeout rate ≥ 80th pct of the season",
-                "rarely strikes out — ≤ 10th pct (min 200 PA; small samples "
-                "produce fake 8% strikeout rates)",
-            ],
-            "examples": "rarely strikes out: Arraez, Kwan · high-K: Gallo",
-        },
-    ]
-
-    # ── Athleticism + pitcher trait families ─────────────────────────────────
-    MODIFIERS = [
-        {
-            "tag": "elite speed / fast / station-to-station / high|low steal attempts / high steal rate / extra base taker / everyday player / super-utility", "color": "#a78bfa",
-            "desc": (
-                "Speed is a tool; running is a choice; getting there safely is a "
-                "result — so they are separate tags. steal attempts = how often he "
-                "goes (top/bottom 15% of attempt rate). steal rate = how often he "
-                "makes it (≥80% / ≤65%, min 10 attempts). The old disruptive / "
-                "chaotic pair blended the two. extra base taker = top-15% rate of "
-                "taking the extra base on hits; runners thrown out are not "
-                "recorded, so it measures willingness rather than success. "
-                "Speed tiers from raw sprint speed (elite ≥ 29 ft/s, fast ≥ 28). "
-                "super-utility = real innings at 4+ positions."
-            ),
-            "examples": "elite speed: Witt Jr., Peña",
-        },
-        {
-            "tag": "Hitter: batted-ball family", "color": "#ec4899",
-            "desc": (
-                "Where the ball goes off the bat. pull-heavy / oppo bat "
-                "(directional BIP rate ≥ 85th pct), air-ball bat / ground-ball "
-                "bat (batter GB% bottom/top decile)."
-            ),
-            "examples": "pull-heavy: Maldonado 2023 · ground-ball bat: Peña 2023",
-        },
-        {
-            "tag": "Hitter: platoon family", "color": "#14b8a6",
-            "desc": (
-                "Handedness: left- or right-handed hitter, or switch hitter "
-                "(≥15% of PAs from each side). There are no split tags: a "
-                "season's platoon split is mostly noise and did not carry into "
-                "later seasons (rho +0.07 over 2,620 hitter-seasons), so the "
-                "split is shown as numbers on the team split card instead."
-            ),
-            "examples": "switch hitter: Lindor 2023"
-        },
-        {
-            "tag": "Pitcher: role family", "color": "#84cc16",
-            "desc": (
-                "Usage shape vs the season's starter/reliever pools. workhorse "
-                "(starter BF ≥ 85th pct), short-outing starter (BF/start ≤ 15th "
-                "pct, non-workhorse), heavy usage (reliever appearances ≥ 85th), "
-                "multi-inning reliever (BF/appearance ≥ 85th), swingman (3+ "
-                "starts and 5+ relief outings)."
-            ),
-            "examples": "workhorse: Framber, Verlander 2023 · swingman: Urquidy 2023",
-        },
-        {
-            "tag": "Pitcher: platoon family", "color": "#f43f5e",
-            "desc": (
-                "Deployment: platoon specialist (≥ 60% of BF vs same-hand "
-                "hitters — sheltered/specialist usage). The split tags "
-                "(platoon-vulnerable, reverse split) are retired: a pitcher's "
-                "split barely carries into the next season (rho ~0.2), so the "
-                "tags described the ordinary platoon effect, not the pitcher."
-            ),
-            "examples": "platoon specialist: Graveman 2023",
-        },
-        {
-            "tag": "Pitcher: mechanics family", "color": "#8b5cf6",
-            "desc": (
-                "Where the ball comes from. submarine (< 10° arm angle), sidearm "
-                "(10–25°), over-the-top (≥ 55°), deep/short extension (top/bottom "
-                "decile of release extension), wide release (cross-fire angle). "
-                "A normal three-quarters slot carries no tag. Also tempo: "
-                "quick pitcher / slow pitcher (fastest/slowest 15% between "
-                "pitches, bases empty)."
-            ),
-            "examples": "submarine: Ryan Thompson · sidearm: Cimber, Nola · over-the-top: Kershaw, Verlander",
-        },
-        {
-            "tag": "Pitcher: sequencing family", "color": "#06b6d4",
-            "desc": (
-                "How the arsenal is deployed. unpredictable / patterned (pitch-to-pitch "
-                "transition entropy, arsenal-size adjusted), count-shifter / steady mix "
-                "(how much the mix moves between ahead and behind counts), "
-                "first-pitch attacker (F-strike ≥ 90th pct)."
-            ),
-            "examples": "unpredictable: Cole, Kershaw 2023 · patterned: Gausman · count-shifter: Framber",
-        },
-        {
-            "tag": "Pitcher: deception family", "color": "#f59e0b",
-            "desc": (
-                "How the stuff plays beyond its raw quality. tunneler (league tunnel "
-                "score ≥ 75th pct), whiffs above velo (whiff rate above what velocity "
-                "predicts, ≥ 90th pct residual), high spin efficiency. The old "
-                "gyro-heavy tag retired — 79% of the pitchers carrying it also "
-                "threw a slider as their out pitch, so it mostly restated the "
-                "pitch."
-            ),
-            "examples": "tunneler: Javier, Pressly 2023 · whiffs above velo: Luis García, Abreu 2023",
-        },
-        {
-            "tag": "Pitcher: arsenal + outcome families", "color": "#3b82f6",
-            "desc": (
-                "Arsenal: sinker-baller / ride four-seam / cutter-primary, the out "
-                "pitch, deep arsenal / two-pitch (starters only), velo tiers. Outcome: bat-misser / "
-                "pitch-to-contact, ground-baller / fly-ball prone, contact suppressor, "
-                "elite/plus control (walk avoidance), walk prone, controls runners (fewest mid-PA "
-                "runner advances allowed — steals, WP and PB included), and the "
-                "ace badge (dominance composite ≥ 70 with 2+ elite traits)."
-            ),
-            "examples": "sinker-baller + ground-baller: Webb, Framber · ace: Pressly, Abreu, Maton 2023",
-        },
-    ]
-
-    def _arch_item(a: dict) -> dbc.AccordionItem:
-        badge = dbc.Badge(a["code"], pill=True,
-                          style={"backgroundColor": a["color"], "fontSize": "0.65rem",
-                                 "color": "#fff", "fontWeight": "700"})
-        return dbc.AccordionItem(
-            html.Div([
-                html.P(a["desc"], className="text-white mb-2", style={"fontSize": "0.84rem"}),
-                html.P("Classification gates:", className="mb-1",
-                       style={"fontSize": "0.72rem", "color": "#6b7280", "fontWeight": "600",
-                              "textTransform": "uppercase", "letterSpacing": "0.04em"}),
-                html.Ul([
-                    html.Li(g, style={"fontSize": "0.8rem", "color": "#9ca3af", "marginBottom": "2px"})
-                    for g in a["gates"]
-                ], className="mb-2 ps-3"),
-                html.Small(f"📋  {a['examples']}", className="fst-italic",
-                           style={"color": "#6ee7b7", "fontSize": "0.78rem"}),
-            ], style={"padding": "4px 2px"}),
-            title=html.Span([badge, html.Span(f"  {a['name']}", className="ms-2 fw-semibold",
-                                              style={"color": "#f3f4f6"})]),
-        )
-
-    def _mod_item(m: dict) -> dbc.AccordionItem:
-        badge = dbc.Badge("TAG", pill=True,
-                          style={"backgroundColor": m["color"], "fontSize": "0.6rem",
-                                 "color": "#fff", "fontWeight": "700"})
-        return dbc.AccordionItem(
-            html.Div([
-                html.P(m["desc"], className="text-white mb-2", style={"fontSize": "0.84rem"}),
-                html.Small(f"📋  {m['examples']}", className="fst-italic",
-                           style={"color": "#6ee7b7", "fontSize": "0.78rem"}),
-            ], style={"padding": "4px 2px"}),
-            title=html.Span([badge, html.Span(f"  {m['tag']}", className="ms-2 fw-semibold",
-                                              style={"color": "#f3f4f6"})]),
-        )
-
-    _acc_style = {
-        "backgroundColor": "transparent",
-        "--bs-accordion-bg": "#1f2937",
-        "--bs-accordion-color": "#f3f4f6",
-        "--bs-accordion-border-color": "#374151",
-        "--bs-accordion-btn-color": "#f3f4f6",
-        "--bs-accordion-btn-bg": "#1a2233",
-        "--bs-accordion-active-bg": "#1a2233",
-        "--bs-accordion-active-color": "#f3f4f6",
-    }
-
-    return dbc.Card([
-        dbc.CardHeader(
-            html.Span([
-                html.Small("Trait Guide", className="fw-semibold text-uppercase",
-                           style={"fontSize": "0.7rem", "letterSpacing": "0.07em",
-                                  "color": "#9ca3af"}),
-                html.Small(" — expand any row to see gates, examples, and definitions",
-                           style={"fontSize": "0.65rem", "color": "#6b7280"}),
-            ]),
-            style={"backgroundColor": "#1a2233", "borderBottom": "1px solid #374151"},
-        ),
-        dbc.CardBody([
-            html.P("Hitter Traits & Spectrum", className="mb-2",
-                   style={"fontSize": "0.7rem", "textTransform": "uppercase",
-                          "letterSpacing": "0.06em", "color": "#6b7280", "fontWeight": "600"}),
-            dbc.Accordion(
-                [_arch_item(a) for a in ARCHETYPES],
-                flush=True, always_open=False, style=_acc_style, className="mb-3",
-            ),
-            html.Hr(style={"borderColor": "#374151", "margin": "10px 0"}),
-            html.P("Athleticism & Pitcher Trait Families", className="mb-2",
-                   style={"fontSize": "0.7rem", "textTransform": "uppercase",
-                          "letterSpacing": "0.06em", "color": "#6b7280", "fontWeight": "600"}),
-            dbc.Accordion(
-                [_mod_item(m) for m in MODIFIERS],
-                flush=True, always_open=False, style=_acc_style,
-            ),
-        ], style={"padding": "12px"}),
-    ], style=CARD_STYLE, className="mb-3")
-
-
 def team_comps_card() -> dbc.Card:
     """
     The team comps, as the picture they are computed from (team_similarity
@@ -775,20 +560,10 @@ def league_tab() -> dbc.Tab:
                 style={"backgroundColor": "#1a2233", "borderBottom": "1px solid #374151"},
             ),
             dbc.CardBody([
-                dbc.Row([
-                    dbc.Col([
-                        html.Label("Season", className="text-secondary small mb-1"),
-                        dbc.Select(
-                            id="league-board-season",
-                            options=[{"label": _SEASON_LABELS[s], "value": s} for s in SEASONS],
-                            value=SEASONS[-1],   # the latest season
-                        ),
-                    ], md=2),
-                ], className="mb-2"),
+                # Follows the season picker at the top of the page.
                 html.Div(id="league-board-table"),
                 html.Small(
-                    "Click a column header to sort. Built by scripts/build_league_identity.py "
-                    "and published with scripts/publish.py.",
+                    "Click a column header to sort.",
                     className="text-secondary",
                     style={"fontSize": "0.65rem"},
                 ),
@@ -954,49 +729,23 @@ def players_tab() -> dbc.Tab:
         # Two absolute axes instead of the one ratio between them — see
         # charts.hitter_plane for why the spectrum could not do this.
         _card("How the lineup is built — power against contact",
-              "hitter-plane", height=520),
+              "hitter-plane", height=520, caption=(
+                  "Each dot is a hitter, placed by two percentiles against the "
+                  "league: across, power (isolated power); up, contact (how "
+                  "often a swing makes contact). The colour is how well it "
+                  "worked: expected wOBA, from the quality of contact. Two "
+                  "axes rather than one power-to-contact ratio, because a "
+                  "ratio cannot tell a hitter who is good at both from one who "
+                  "is bad at both. Arraez sits top left, all contact; Judge "
+                  "2024 bottom right, all power; Soto 2024 top right, both.")),
         _roster_card("The rotation", "starters"),
         _roster_card("The bullpen",  "bullpen_arms"),
         # Under the bullpen, beside the arsenal column it illustrates.
         arsenal_3d_card(),
-        dbc.Card([
-            dbc.CardHeader(
-                html.Small("Compare hitters head-to-head", className="text-secondary fw-semibold text-uppercase",
-                           style={"fontSize": "0.7rem", "letterSpacing": "0.07em"}),
-                style={"backgroundColor": "#1a2233", "borderBottom": "1px solid #374151"},
-            ),
-            dbc.CardBody([
-                html.Label("Select players to compare", className="text-secondary small mb-1"),
-                dcc.Dropdown(
-                    id="player-select-dropdown",
-                    options=[],
-                    value=[],
-                    multi=True,
-                    placeholder="Select one or more hitters…",
-                    style={"backgroundColor": "#1f2937", "color": "#111827"},
-                    className="mb-3",
-                ),
-                dbc.Row([
-                    dbc.Col(
-                        dcc.Graph(
-                            id="player-radar-chart",
-                            config={"displayModeBar": False},
-                            style={"height": "420px"},
-                        ),
-                        md=6,
-                    ),
-                    dbc.Col(
-                        dcc.Graph(
-                            id="player-bars-chart",
-                            config={"displayModeBar": False},
-                            style={"height": "420px"},
-                        ),
-                        md=6,
-                    ),
-                ]),
-            ], style={"padding": "12px"}),
-        ], style=CARD_STYLE, className="mb-3"),
-        _archetype_guide_card(),
+        # The hitter head-to-head and the hand-written trait guide that sat
+        # here are gone: Compare does the first for any player-seasons, and
+        # the vocabulary under every tab is the second, generated from the
+        # tag maps so it cannot drift as the hand-written one did.
     ])
 
 
@@ -1180,10 +929,10 @@ def scout_tab() -> dbc.Tab:
                     dbc.Col([
                         html.Label("Seasons", **_lbl),
                         dbc.Row([
-                            dbc.Col(dbc.Select(id="scout-season-min", value=str(SEASONS[0]),
-                                options=[{"label": str(s), "value": str(s)} for s in SEASONS]), width=6),
-                            dbc.Col(dbc.Select(id="scout-season-max", value=str(SEASONS[-1]),
-                                options=[{"label": str(s), "value": str(s)} for s in SEASONS]), width=6),
+                            dbc.Col(dbc.Select(id="scout-season-min", value=str(seasons()[0]),
+                                options=[{"label": str(s), "value": str(s)} for s in seasons()]), width=6),
+                            dbc.Col(dbc.Select(id="scout-season-max", value=str(seasons()[-1]),
+                                options=[{"label": str(s), "value": str(s)} for s in seasons()]), width=6),
                         ], className="g-1"),
                     ], md=3),
                     dbc.Col([
@@ -1352,12 +1101,20 @@ def full_layout() -> html.Div:
             html.Div(id="team-header", className="mb-3 p-3 rounded",
                      style={"backgroundColor": "#1f2937", "border": "1px solid #374151"}),
             dcc.Store(id="portrait-store"),
-            dcc.Loading(
-                id="global-spinner",
-                type="circle",
-                color="#1a56db",
-                children=tabs_layout(),
-            ),
+            # The player card: opens from any player's name (rosters, Scout,
+            # Compare) and slides over the page, so the reader keeps their place.
+            dbc.Offcanvas(id="player-card", is_open=False, placement="end",
+                          scrollable=True, className="bc-player-card",
+                          children=html.Div()),
+            # No dcc.Loading around the tabs. It hid every tab whenever ANY
+            # callback inside one ran — a keystroke in a player search
+            # included — and hiding the box being typed in took its focus,
+            # so a search stopped after one letter. Loading is shown instead
+            # by the bar across the top of the window (assets/overrides.css),
+            # which reads the data-dash-is-loading flag Dash sets on each
+            # component it is updating; Compare and Scout keep their own
+            # spinners around their results.
+            tabs_layout(),
             # Sits below every tab rather than inside one: the vocabulary is
             # what the whole app is written in, so it should be reachable from
             # wherever the reader hits a tag they do not recognise.

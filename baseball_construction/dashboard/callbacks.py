@@ -17,13 +17,14 @@ import sys
 import time
 from pathlib import Path
 
-from dash import (Input, Output, State, callback, no_update, MATCH, ctx,
+from dash import (Input, Output, State, callback, no_update, MATCH, ALL, ctx,
                   clientside_callback, html)
 
 _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE.parent / "modules"))
 
 import charts
+import team_colors
 import plotly.graph_objects as go
 import store
 from dash.exceptions import PreventUpdate
@@ -96,12 +97,10 @@ def build_portrait(team: str, season: int):
              "replaced. It will appear after the next publish."],
             color="warning", className="py-1 mb-0")
 
-    mode = portrait.get("temporal", {}).get("mode", "—")
-    cov = portrait.get("data_coverage", 0.0)
     log.info("Portrait %s %s served in %.2fs", team, season, time.perf_counter() - t0)
-    return _store_key(team, season), dbc.Alert(
-        [html.Strong(f"{team} {season}"), f" loaded · mode={mode} · coverage={cov:.0%}"],
-        color="success", className="py-1 mb-0")
+    # Success needs no banner: the header below already names the team and
+    # season. The banner is kept for what a reader has to be told.
+    return _store_key(team, season), None
 
 
 # ---------------------------------------------------------------------------
@@ -210,12 +209,13 @@ def drift_tag_options(team, kind, selected, comp_id):
     for t in available:
         colour = (charts.DRIFT_LINE_COLORS[slot[t] % len(charts.DRIFT_LINE_COLORS)]
                   if t in slot else None)
-        label = (html.Span([
+        # The hover says what the trait means and how it is decided.
+        label = html.Span([
             html.Span(style={"display": "inline-block", "width": "8px",
                              "height": "8px", "borderRadius": "2px",
                              "backgroundColor": colour, "marginRight": "6px"}),
             t,
-        ]) if colour else t)
+        ] if colour else [t], title=charts.tag_help(t))
         options.append({"label": label, "value": t,
                         "disabled": full and t not in slot})
     return options, value
@@ -317,41 +317,6 @@ def rotation_trait_density_chart(data):
 # ---------------------------------------------------------------------------
 # Callback 10b — Populate player dropdown options from portrait
 # ---------------------------------------------------------------------------
-
-@callback(
-    Output("player-select-dropdown", "options"),
-    Output("player-select-dropdown", "value"),
-    Input("portrait-store", "data"),
-)
-def populate_player_dropdown(data):
-    portrait = _deserialize(data)
-    if not portrait:
-        return [], []
-    options = charts.player_options_from_portrait(portrait)
-    # Default: pre-select top-3 by PA
-    default = [o["value"] for o in options[:3]]
-    return options, default
-
-
-# ---------------------------------------------------------------------------
-# Callback 10c — Render player comparison charts from dropdown selection
-# ---------------------------------------------------------------------------
-
-@callback(
-    Output("player-radar-chart", "figure"),
-    Output("player-bars-chart",  "figure"),
-    Input("player-select-dropdown", "value"),
-    State("portrait-store", "data"),
-)
-def update_player_comparison(selected_ids, data):
-    portrait = _deserialize(data)
-    if not portrait or not selected_ids:
-        empty = charts.empty_figure("Select players from the dropdown above")
-        return empty, empty
-    radar = charts.player_metrics_radar(portrait, selected_ids)
-    bars  = charts.player_metrics_bars(portrait, selected_ids)
-    return radar, bars
-
 
 # ---------------------------------------------------------------------------
 # Callback 11 — Toggle philosophy collapse open/closed
@@ -459,9 +424,7 @@ def cmp_player_options(search, side, chosen):
     for row in charts.compare_rows(chosen or []):
         k = charts.compare_key(row)
         if k not in have:
-            opts.append({"label": f"{row['n']} · {row['t']} {row['s']} · "
-                                  f"{row.get('v') or 0:,} {'PA' if row['d']=='H' else 'BF'}",
-                         "value": k})
+            opts.append({"label": charts.player_season_label(row), "value": k})
     return opts
 
 
@@ -599,9 +562,7 @@ def comp_player_options(search, side, chosen):
     for row in charts.compare_rows([chosen] if chosen else []):
         k = charts.compare_key(row)
         if k not in have:
-            opts.append({"label": f"{row['n']} · {row['t']} {row['s']} · "
-                                  f"{row.get('v') or 0:,} {'PA' if row['d']=='H' else 'BF'}",
-                         "value": k})
+            opts.append({"label": charts.player_season_label(row), "value": k})
     return opts
 
 
@@ -746,7 +707,8 @@ def team_comps(data, unit, picked, click):
     summary = (f"{p.get('team')} vs {b}: approach {ap} + results {rs} = {ap + rs} "
                f"of 200 · {rank} of {len(teams)}")
     return ([{"label": t, "value": t} for t in sorted(teams)], b,
-            charts.team_comp_dots(rows, za, zb, p.get("team"), b),
+            charts.team_comp_dots(rows, za, zb, p.get("team"), b,
+                                  colors=team_colors.pair_colors(p.get("team"), b)),
             charts.team_comp_ranking(comps, b), summary)
 
 
@@ -894,7 +856,7 @@ def arsenal_figures(player_ids, pitch_types, baseline, show_league, data):
 
 @callback(
     Output("league-board-table", "children"),
-    Input("league-board-season", "value"),
+    Input("season-dropdown", "value"),   # the one season picker, in the header
 )
 def league_identity_board(season):
     if not season:
@@ -1006,3 +968,59 @@ def dbc_alert_no_data(season):
         f"build machine: build_league_identity.py {season}, then publish.py.",
         color="warning", className="py-2 mb-0",
     )
+
+
+# ---------------------------------------------------------------------------
+# Which pickers each tab shows
+# ---------------------------------------------------------------------------
+#
+# One team and one season picker serve the whole app. A tab shows only those
+# it reads: Compare and Scout choose their own player-seasons, League is every
+# team in one season, Through the Years is one team across every season. The
+# team header is about one team-season, so it shows where both apply.
+
+clientside_callback(
+    """
+    function(tab) {
+        var uses = {
+            "tab-identity": [1, 1], "tab-players": [1, 1],
+            "tab-years":    [1, 0], "tab-league":  [0, 1],
+            "tab-compare":  [0, 0], "tab-scout":   [0, 0]
+        }[tab] || [1, 1];
+        var show = function(on) { return on ? {} : {"display": "none"}; };
+        var header = {"backgroundColor": "#1f2937", "border": "1px solid #374151"};
+        if (!(uses[0] && uses[1])) header.display = "none";
+        return [show(uses[0]), show(uses[1]), header];
+    }
+    """,
+    Output("team-picker-col", "style"),
+    Output("season-picker-col", "style"),
+    Output("team-header", "style"),
+    Input("main-tabs", "active_tab"),
+)
+
+
+
+# ---------------------------------------------------------------------------
+# Player card
+# ---------------------------------------------------------------------------
+
+@callback(
+    Output("player-card", "is_open"),
+    Output("player-card", "title"),
+    Output("player-card", "children"),
+    Input({"type": "player-link", "key": ALL}, "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_player_card(_clicks):
+    """
+    Open the card for the name clicked. A table re-rendering adds its links
+    with n_clicks 0, which fires this too; only a real click (n_clicks > 0
+    on the link that triggered) opens the card.
+    """
+    trig = ctx.triggered_id
+    if not isinstance(trig, dict) or not any(
+            (t.get("value") or 0) > 0 for t in ctx.triggered):
+        raise PreventUpdate
+    title, body = charts.player_card(trig.get("key"))
+    return True, title or "Player", body

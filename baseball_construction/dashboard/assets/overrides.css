@@ -55,3 +55,71 @@
 .Select .Select-control * {
     color: #f9fafb !important;
 }
+
+/* ── Loading bar ─────────────────────────────────────────────────────────
+ * A thin bar pinned to the top of the window while any callback is running.
+ * Dash marks each component it is updating with data-dash-is-loading; the
+ * bar shows while one is. Pinned to the window rather than drawn inside a
+ * card, so it is seen wherever the reader has scrolled to, and it hides
+ * nothing — the page-wide dcc.Loading it replaced hid every tab, focus and
+ * all, which is why the player searches stopped after one letter.
+ */
+body:has([data-dash-is-loading="true"])::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 35%;
+    z-index: 10000;
+    background: #60a5fa;
+    animation: bc-loading 1.1s ease-in-out infinite;
+}
+
+@keyframes bc-loading {
+    0%   { left: -35%; }
+    100% { left: 100%; }
+}
+
+/* Components being refreshed fade a little, so stale numbers read as stale. */
+[data-dash-is-loading="true"] .js-plotly-plot,
+[data-dash-is-loading="true"].js-plotly-plot {
+    opacity: 0.55;
+    transition: opacity 0.2s;
+}
+
+/* ── Phones ──────────────────────────────────────────────────────────────
+ * The data tables keep their desktop proportions and scroll sideways inside
+ * their card, instead of squeezing every column until PA wraps one digit per
+ * line and names break mid-word. The tab strip scrolls too, rather than
+ * wrapping onto three rows.
+ */
+div:has(> table.bc-table) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+    table.bc-table        { min-width: 640px; }
+    table.bc-table.bc-roster { min-width: 860px; }
+
+    .nav-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+    .nav-tabs .nav-link { white-space: nowrap; }
+}
+
+/* Player names open the player card. */
+.bc-player-link { cursor: pointer; }
+.bc-player-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* The player card: a side panel on desktop, the full width on a phone. */
+.bc-player-card.offcanvas { width: 460px; background: #111827; color: #f9fafb;
+  border-left: 1px solid #374151; }
+.bc-player-card .offcanvas-header { border-bottom: 1px solid #374151; }
+.bc-player-card .offcanvas-title { font-weight: 700; }
+.bc-player-card .btn-close { filter: invert(1); }
+@media (max-width: 575px) { .bc-player-card.offcanvas { width: 100%; } }

@@ -155,6 +155,46 @@ def _get_portrait(key: str, team: str, season: int) -> tuple[Optional[dict], str
     return row["data"], FOUND
 
 
+_SEASONS: tuple[float, list[int]] | None = None
+
+
+def published_seasons() -> list[int]:
+    """
+    Seasons with at least one published portrait, ascending. Read from the
+    table instead of a hard-coded range, so a new season shows up in the
+    pickers when its first portraits are published, with no deploy.
+    """
+    global _SEASONS
+    if _SEASONS and time.time() - _SEASONS[0] < REVALIDATE_S:
+        return _SEASONS[1]
+    try:
+        rows = _db().table("portraits").select("season").limit(PAGE).execute().data
+        seasons = sorted({int(r["season"]) for r in rows})
+    except Exception as exc:
+        log.warning("published_seasons read failed: %s", exc)
+        return _SEASONS[1] if _SEASONS else []
+    if seasons:
+        _SEASONS = (time.time(), seasons)
+    return seasons
+
+
+def default_season(today=None) -> Optional[int]:
+    """
+    The season a visitor lands on: this calendar year once it has published
+    data, and until then (the winter, before Opening Day) the year before.
+    """
+    import datetime as _dt
+    year = (today or _dt.date.today()).year
+    seasons = published_seasons()
+    if not seasons:
+        return None
+    if year in seasons:
+        return year
+    if year - 1 in seasons:
+        return year - 1
+    return seasons[-1]
+
+
 # ---------------------------------------------------------------------------
 # League seasons
 # ---------------------------------------------------------------------------
@@ -278,3 +318,37 @@ def scout_comps(key: str, limit: int, min_vol: int,
         row["approach"], row["results"] = d.get("approach"), d.get("results")
         out.append(row)
     return out
+
+
+# ---------------------------------------------------------------------------
+# Player card
+# ---------------------------------------------------------------------------
+
+_CAREERS: "OrderedDict[int, tuple[float, list[dict]]]" = OrderedDict()
+_CAREERS_MAX = 64
+
+
+def player_seasons(player_id: int) -> list[dict]:
+    """
+    Every published player-season-group for one player, oldest first: the
+    rows the player card reads. One query; a career is at most a few dozen
+    rows. Cached REVALIDATE_S, like the Scout catalogue.
+    """
+    pid = int(player_id)
+    hit = _CAREERS.get(pid)
+    if hit and time.time() - hit[0] < REVALIDATE_S:
+        _CAREERS.move_to_end(pid)
+        return hit[1]
+    try:
+        rows = (_db().table("scout_players")
+                .select("season,team,grp,side,name,age,volume,war,limited,"
+                        "position,hand,tag_detail")
+                .eq("player_id", pid).order("season").execute().data or [])
+    except Exception as exc:
+        log.warning("player_seasons %s failed: %s", pid, exc)
+        return hit[1] if hit else []
+    _CAREERS[pid] = (time.time(), rows)
+    _CAREERS.move_to_end(pid)
+    while len(_CAREERS) > _CAREERS_MAX:
+        _CAREERS.popitem(last=False)
+    return rows

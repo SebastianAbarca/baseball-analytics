@@ -475,7 +475,7 @@ def arsenal_traits(
                              f"sinker-led fastball family ({fb_usage:.0%} usage)"))
     elif family == "4-seam" and (fb.get("avg_ivb") or 0) >= 1.4:
         traits.append(_trait("ride four-seam", "arsenal", fb["avg_ivb"], None,
-                             f"4-seam with {fb['avg_ivb']:.2f} ft IVB — "
+                             f"4-seam with {fb['avg_ivb'] * 12:.1f} in of induced vertical break — "
                              "carry through the top of the zone"))
     elif family == "cutter":
         traits.append(_trait("cutter-primary", "arsenal", fb_usage * 100, None,
