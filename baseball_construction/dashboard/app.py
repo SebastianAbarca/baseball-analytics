@@ -11,6 +11,7 @@ Or with auto-reload:
 from __future__ import annotations
 
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -41,6 +42,12 @@ _DESCRIPTION = ("How every MLB roster since 2015 is built, read from pitch-level
                 "Statcast: what each team is made of, what each player does, "
                 "and who plays like whom.")
 
+# Link previews need an absolute image URL. The screenshot is SD 2025 on the
+# Identity tab, taken at 1200x630 from the live site.
+_SITE_URL = os.environ.get("SITE_URL",
+                           "https://baseball-construction-production.up.railway.app")
+_PREVIEW_IMAGE = f"{_SITE_URL}/assets/og-image.png"
+
 app = dash.Dash(
     __name__,
     external_stylesheets=[
@@ -50,14 +57,18 @@ app = dash.Dash(
     title="Baseball Construction",
     suppress_callback_exceptions=True,
     # What a pasted link shows in a chat or a feed. Without these it shows a
-    # bare URL. No image yet: a preview card needs a 1200x630 picture.
+    # bare URL.
     meta_tags=[
         {"name": "viewport", "content": "width=device-width, initial-scale=1"},
         {"name": "description", "content": _DESCRIPTION},
         {"property": "og:type", "content": "website"},
         {"property": "og:title", "content": "Baseball Construction"},
         {"property": "og:description", "content": _DESCRIPTION},
-        {"name": "twitter:card", "content": "summary"},
+        {"property": "og:image", "content": _PREVIEW_IMAGE},
+        {"property": "og:image:width", "content": "1200"},
+        {"property": "og:image:height", "content": "630"},
+        {"name": "twitter:card", "content": "summary_large_image"},
+        {"name": "twitter:image", "content": _PREVIEW_IMAGE},
         {"name": "twitter:title", "content": "Baseball Construction"},
         {"name": "twitter:description", "content": _DESCRIPTION},
     ],

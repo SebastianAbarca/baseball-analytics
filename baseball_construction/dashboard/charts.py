@@ -1805,7 +1805,7 @@ def _unit_trait_density_figure(arms: list, weight_key: str,
         **{**_DARK_LAYOUT, "margin": dict(l=118, r=42, t=44, b=30)},
         barmode="overlay",
         showlegend=True,
-        legend=dict(orientation="h", x=0, y=1.10,
+        legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom",
                     font=dict(size=10, color=COLORS["subtext"]),
                     bgcolor="rgba(0,0,0,0)"),
         xaxis=dict(title=x_title, range=[0, xmax * 1.25],
@@ -2037,9 +2037,12 @@ def team_drift_chart(team: str, unit: str,
         ))
 
     fig.update_layout(
+        # Anchored above the plot, not inside it: on a phone the six entries
+        # wrap to a column, and a legend inside the plot area sat on the lines.
+        # Outside, Plotly grows the top margin to fit it.
         **{**_DARK_LAYOUT, "margin": dict(l=50, r=20, t=28, b=36)},
         showlegend=True,
-        legend=dict(orientation="h", x=0, y=1.12,
+        legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom",
                     font=dict(size=11, color=COLORS["text"]),
                     bgcolor="rgba(0,0,0,0)"),
         xaxis=dict(tickmode="array", tickvals=years,
