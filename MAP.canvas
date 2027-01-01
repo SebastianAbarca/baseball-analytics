@@ -1,0 +1,751 @@
+{
+ "nodes": [
+  {
+   "id": "t001",
+   "type": "text",
+   "text": "# Vault map\nUnderstanding is built in a loop: a **question** asks for **measurement**, **metrics** and **method**, which build **knowledge**, which supports a **prescription**, which raises new questions. Each box is one layer; colours match the graph view. Click a card to open the note. See [[reference/README|the reference index]] for what each layer must pass.",
+   "x": 0,
+   "y": -620,
+   "width": 1500,
+   "height": 160
+  },
+  {
+   "id": "g002",
+   "type": "group",
+   "x": 0,
+   "y": -420,
+   "width": 660,
+   "height": 370,
+   "label": "Start here \u00b7 project docs",
+   "color": "#E45756"
+  },
+  {
+   "id": "f003",
+   "type": "file",
+   "file": "HOME.md",
+   "x": 20,
+   "y": -370,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f004",
+   "type": "file",
+   "file": "reference/README.md",
+   "x": 20,
+   "y": -290,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f005",
+   "type": "file",
+   "file": "reference/knowledge/README.md",
+   "x": 20,
+   "y": -210,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f006",
+   "type": "file",
+   "file": "docs/ARCHITECTURE.md",
+   "x": 20,
+   "y": -130,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f007",
+   "type": "file",
+   "file": "docs/OPERATIONS.md",
+   "x": 340,
+   "y": -370,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f008",
+   "type": "file",
+   "file": "docs/DECISIONS.md",
+   "x": 340,
+   "y": -290,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f009",
+   "type": "file",
+   "file": "docs/TODO.md",
+   "x": 340,
+   "y": -210,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f010",
+   "type": "file",
+   "file": "docs/REVIEW-STATUS.md",
+   "x": 340,
+   "y": -130,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "g011",
+   "type": "group",
+   "x": 0,
+   "y": 0,
+   "width": 340,
+   "height": 530,
+   "label": "Questions \u2014 what we do not know",
+   "color": "#F58518"
+  },
+  {
+   "id": "f012",
+   "type": "file",
+   "file": "reference/questions/can-seam-shifted-wake-be-separated.md",
+   "x": 20,
+   "y": 50,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f013",
+   "type": "file",
+   "file": "reference/questions/does-contact-stabilize-early.md",
+   "x": 20,
+   "y": 130,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f014",
+   "type": "file",
+   "file": "reference/questions/does-discrimination-predict-anything.md",
+   "x": 20,
+   "y": 210,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f015",
+   "type": "file",
+   "file": "reference/questions/does-more-bat-speed-stop-paying.md",
+   "x": 20,
+   "y": 290,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f016",
+   "type": "file",
+   "file": "reference/questions/does-talent-need-an-age-curve.md",
+   "x": 20,
+   "y": 370,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f017",
+   "type": "file",
+   "file": "reference/questions/radar-or-perceived-velocity.md",
+   "x": 20,
+   "y": 450,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "g018",
+   "type": "group",
+   "x": 0,
+   "y": 610,
+   "width": 340,
+   "height": 290,
+   "label": "Essays",
+   "color": "#72B7B2"
+  },
+  {
+   "id": "f019",
+   "type": "file",
+   "file": "reference/percentiles-vs-ranks.md",
+   "x": 20,
+   "y": 660,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f020",
+   "type": "file",
+   "file": "reference/service-time.md",
+   "x": 20,
+   "y": 740,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f021",
+   "type": "file",
+   "file": "reference/the-strike-zone.md",
+   "x": 20,
+   "y": 820,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "g022",
+   "type": "group",
+   "x": 500,
+   "y": 0,
+   "width": 340,
+   "height": 770,
+   "label": "Measurement \u2014 what the instrument gives",
+   "color": "#EECA3B"
+  },
+  {
+   "id": "f023",
+   "type": "file",
+   "file": "reference/measurement/bat-tracking-leaderboard.md",
+   "x": 520,
+   "y": 50,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f024",
+   "type": "file",
+   "file": "reference/measurement/contact-point-columns.md",
+   "x": 520,
+   "y": 130,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f025",
+   "type": "file",
+   "file": "reference/measurement/description-column.md",
+   "x": 520,
+   "y": 210,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f026",
+   "type": "file",
+   "file": "reference/measurement/movement-columns.md",
+   "x": 520,
+   "y": 290,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f027",
+   "type": "file",
+   "file": "reference/measurement/release-columns.md",
+   "x": 520,
+   "y": 370,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f028",
+   "type": "file",
+   "file": "reference/measurement/spin-columns.md",
+   "x": 520,
+   "y": 450,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f029",
+   "type": "file",
+   "file": "reference/measurement/swing-columns.md",
+   "x": 520,
+   "y": 530,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f030",
+   "type": "file",
+   "file": "reference/measurement/velocity-columns.md",
+   "x": 520,
+   "y": 610,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f031",
+   "type": "file",
+   "file": "reference/measurement/zone-columns.md",
+   "x": 520,
+   "y": 690,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "g032",
+   "type": "group",
+   "x": 500,
+   "y": 850,
+   "width": 340,
+   "height": 450,
+   "label": "Method \u2014 how not to fool yourself",
+   "color": "#B279A2"
+  },
+  {
+   "id": "f033",
+   "type": "file",
+   "file": "reference/method/conditioning.md",
+   "x": 520,
+   "y": 900,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f034",
+   "type": "file",
+   "file": "reference/method/denominator-choice.md",
+   "x": 520,
+   "y": 980,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f035",
+   "type": "file",
+   "file": "reference/method/reliability.md",
+   "x": 520,
+   "y": 1060,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f036",
+   "type": "file",
+   "file": "reference/method/survivorship.md",
+   "x": 520,
+   "y": 1140,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f037",
+   "type": "file",
+   "file": "reference/method/what-is-it-really-measuring.md",
+   "x": 520,
+   "y": 1220,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "g038",
+   "type": "group",
+   "x": 1000,
+   "y": 0,
+   "width": 660,
+   "height": 1010,
+   "label": "Metrics \u2014 what we measure it with",
+   "color": "#54A24B"
+  },
+  {
+   "id": "t039",
+   "type": "text",
+   "x": 1020,
+   "y": 50,
+   "width": 300,
+   "height": 60,
+   "text": "**borrowed**"
+  },
+  {
+   "id": "f040",
+   "type": "file",
+   "file": "reference/metrics/borrowed/arm-angle.md",
+   "x": 1020,
+   "y": 130,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f041",
+   "type": "file",
+   "file": "reference/metrics/borrowed/barrel-rate.md",
+   "x": 1020,
+   "y": 210,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f042",
+   "type": "file",
+   "file": "reference/metrics/borrowed/chase-rate.md",
+   "x": 1020,
+   "y": 290,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f043",
+   "type": "file",
+   "file": "reference/metrics/borrowed/contact-rate.md",
+   "x": 1020,
+   "y": 370,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f044",
+   "type": "file",
+   "file": "reference/metrics/borrowed/csw-rate.md",
+   "x": 1020,
+   "y": 450,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f045",
+   "type": "file",
+   "file": "reference/metrics/borrowed/fastball-velocity.md",
+   "x": 1020,
+   "y": 530,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f046",
+   "type": "file",
+   "file": "reference/metrics/borrowed/release-extension.md",
+   "x": 1020,
+   "y": 610,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f047",
+   "type": "file",
+   "file": "reference/metrics/borrowed/squared-up-rate.md",
+   "x": 1020,
+   "y": 690,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f048",
+   "type": "file",
+   "file": "reference/metrics/borrowed/swinging-strike-rate.md",
+   "x": 1020,
+   "y": 770,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f049",
+   "type": "file",
+   "file": "reference/metrics/borrowed/whiff-rate.md",
+   "x": 1020,
+   "y": 850,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f050",
+   "type": "file",
+   "file": "reference/metrics/borrowed/zone-swing-rate.md",
+   "x": 1020,
+   "y": 930,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "t051",
+   "type": "text",
+   "x": 1340,
+   "y": 50,
+   "width": 300,
+   "height": 60,
+   "text": "**ours**"
+  },
+  {
+   "id": "f052",
+   "type": "file",
+   "file": "reference/metrics/ours/discrimination.md",
+   "x": 1340,
+   "y": 130,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f053",
+   "type": "file",
+   "file": "reference/metrics/ours/framing.md",
+   "x": 1340,
+   "y": 210,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f054",
+   "type": "file",
+   "file": "reference/metrics/ours/spin-efficiency-percentile.md",
+   "x": 1340,
+   "y": 290,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f055",
+   "type": "file",
+   "file": "reference/metrics/ours/talent-estimate.md",
+   "x": 1340,
+   "y": 370,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f056",
+   "type": "file",
+   "file": "reference/metrics/ours/tunnel-score.md",
+   "x": 1340,
+   "y": 450,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f057",
+   "type": "file",
+   "file": "reference/metrics/ours/whiffs-above-velocity.md",
+   "x": 1340,
+   "y": 530,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "g058",
+   "type": "group",
+   "x": 1820,
+   "y": 0,
+   "width": 660,
+   "height": 770,
+   "label": "Knowledge \u2014 what the game does",
+   "color": "#4C78A8"
+  },
+  {
+   "id": "t059",
+   "type": "text",
+   "x": 1840,
+   "y": 50,
+   "width": 300,
+   "height": 60,
+   "text": "**hitting**"
+  },
+  {
+   "id": "f060",
+   "type": "file",
+   "file": "reference/knowledge/hitting/attack-angle.md",
+   "x": 1840,
+   "y": 130,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f061",
+   "type": "file",
+   "file": "reference/knowledge/hitting/bat-speed.md",
+   "x": 1840,
+   "y": 210,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f062",
+   "type": "file",
+   "file": "reference/knowledge/hitting/contact.md",
+   "x": 1840,
+   "y": 290,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f063",
+   "type": "file",
+   "file": "reference/knowledge/hitting/damage.md",
+   "x": 1840,
+   "y": 370,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f064",
+   "type": "file",
+   "file": "reference/knowledge/hitting/swing-decisions.md",
+   "x": 1840,
+   "y": 450,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f065",
+   "type": "file",
+   "file": "reference/knowledge/hitting/swing-frontier.md",
+   "x": 1840,
+   "y": 530,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "t066",
+   "type": "text",
+   "x": 2160,
+   "y": 50,
+   "width": 300,
+   "height": 60,
+   "text": "**pitching**"
+  },
+  {
+   "id": "f067",
+   "type": "file",
+   "file": "reference/knowledge/pitching/extension.md",
+   "x": 2160,
+   "y": 130,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f068",
+   "type": "file",
+   "file": "reference/knowledge/pitching/missing-bats.md",
+   "x": 2160,
+   "y": 210,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f069",
+   "type": "file",
+   "file": "reference/knowledge/pitching/movement.md",
+   "x": 2160,
+   "y": 290,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f070",
+   "type": "file",
+   "file": "reference/knowledge/pitching/release-point.md",
+   "x": 2160,
+   "y": 370,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f071",
+   "type": "file",
+   "file": "reference/knowledge/pitching/spin-efficiency.md",
+   "x": 2160,
+   "y": 450,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f072",
+   "type": "file",
+   "file": "reference/knowledge/pitching/spin-rate.md",
+   "x": 2160,
+   "y": 530,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f073",
+   "type": "file",
+   "file": "reference/knowledge/pitching/tunneling.md",
+   "x": 2160,
+   "y": 610,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "f074",
+   "type": "file",
+   "file": "reference/knowledge/pitching/velocity.md",
+   "x": 2160,
+   "y": 690,
+   "width": 300,
+   "height": 60
+  },
+  {
+   "id": "t075",
+   "type": "text",
+   "text": "## Prescription\nWhat to do about it. Kept in the private `planning/` repository, so nothing links there.",
+   "x": 2640,
+   "y": 300,
+   "width": 360,
+   "height": 160
+  }
+ ],
+ "edges": [
+  {
+   "id": "e076",
+   "fromNode": "g011",
+   "fromSide": "right",
+   "toNode": "g022",
+   "toSide": "left",
+   "toEnd": "arrow",
+   "label": "asks for"
+  },
+  {
+   "id": "e077",
+   "fromNode": "g011",
+   "fromSide": "right",
+   "toNode": "g032",
+   "toSide": "left",
+   "toEnd": "arrow",
+   "label": "asks for"
+  },
+  {
+   "id": "e078",
+   "fromNode": "g022",
+   "fromSide": "right",
+   "toNode": "g038",
+   "toSide": "left",
+   "toEnd": "arrow",
+   "label": "columns feed"
+  },
+  {
+   "id": "e079",
+   "fromNode": "g032",
+   "fromSide": "right",
+   "toNode": "g038",
+   "toSide": "left",
+   "toEnd": "arrow",
+   "label": "guards"
+  },
+  {
+   "id": "e080",
+   "fromNode": "g038",
+   "fromSide": "right",
+   "toNode": "g058",
+   "toSide": "left",
+   "toEnd": "arrow",
+   "label": "operationalize"
+  },
+  {
+   "id": "e081",
+   "fromNode": "g058",
+   "fromSide": "right",
+   "toNode": "t075",
+   "toSide": "left",
+   "toEnd": "arrow",
+   "label": "supports"
+  },
+  {
+   "id": "e082",
+   "fromNode": "t075",
+   "fromSide": "bottom",
+   "toNode": "g011",
+   "toSide": "bottom",
+   "toEnd": "arrow",
+   "label": "raises new questions"
+  }
+ ]
+}

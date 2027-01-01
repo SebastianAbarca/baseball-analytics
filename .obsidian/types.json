@@ -1,0 +1,7 @@
+{
+  "types": {
+    "human_read": "checkbox",
+    "review_date": "date",
+    "updated": "date"
+  }
+}

@@ -9,6 +9,7 @@ depends_on:
 review: ready-for-human
 review_date: 2026-12-22
 reviewed_by: claude-opus-5-5
+human_read: false
 ---
 
 # Contact

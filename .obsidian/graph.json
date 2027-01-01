@@ -1,22 +1,86 @@
 {
   "collapse-filter": false,
-  "search": "-path:HOME.md",
+  "search": "-path:HOME.md -path:reference/README.md -path:docs/REVIEW-STATUS.md",
   "showTags": false,
   "showAttachments": false,
   "hideUnresolved": false,
   "showOrphans": true,
-  "collapse-color-groups": true,
-  "colorGroups": [],
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:reference/knowledge",
+      "color": {
+        "a": 1,
+        "rgb": 5011624
+      }
+    },
+    {
+      "query": "path:reference/metrics",
+      "color": {
+        "a": 1,
+        "rgb": 5546571
+      }
+    },
+    {
+      "query": "path:reference/measurement",
+      "color": {
+        "a": 1,
+        "rgb": 15649339
+      }
+    },
+    {
+      "query": "path:reference/method",
+      "color": {
+        "a": 1,
+        "rgb": 11696546
+      }
+    },
+    {
+      "query": "path:reference/questions",
+      "color": {
+        "a": 1,
+        "rgb": 16090392
+      }
+    },
+    {
+      "query": "path:reference",
+      "color": {
+        "a": 1,
+        "rgb": 7518130
+      }
+    },
+    {
+      "query": "path:docs/reviews",
+      "color": {
+        "a": 1,
+        "rgb": 10329501
+      }
+    },
+    {
+      "query": "path:docs",
+      "color": {
+        "a": 1,
+        "rgb": 14964566
+      }
+    },
+    {
+      "query": "path:baseball_construction",
+      "color": {
+        "a": 1,
+        "rgb": 10319197
+      }
+    }
+  ],
   "collapse-display": false,
   "showArrow": false,
   "textFadeMultiplier": -3,
   "nodeSizeMultiplier": 1.66513170731707,
   "lineSizeMultiplier": 1.90989268292683,
   "collapse-forces": false,
-  "centerStrength": 0.219512195121951,
-  "repelStrength": 5.88878048780488,
+  "centerStrength": 0,
+  "repelStrength": 20,
   "linkStrength": 1,
-  "linkDistance": 500,
-  "scale": 0.50876188557925,
+  "linkDistance": 30,
+  "scale": 0.25883865621815805,
   "close": false
 }

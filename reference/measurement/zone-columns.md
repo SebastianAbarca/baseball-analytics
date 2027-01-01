@@ -8,6 +8,7 @@ tags:
 review: ready-for-human
 review_date: 2026-12-05
 reviewed_by: gpt-6.2-sol
+human_read: false
 ---
 
 # Zone columns

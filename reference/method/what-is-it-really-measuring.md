@@ -8,6 +8,7 @@ tags:
 review: ready-for-human
 review_date: 2026-12-05
 reviewed_by: claude-sonnet-5-5
+human_read: false
 ---
 
 # What is it really measuring?

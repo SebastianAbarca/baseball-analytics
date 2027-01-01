@@ -4,6 +4,7 @@ status: living
 review: ready-for-human
 review_date: 2026-12-29
 reviewed_by: claude-sonnet-5-5
+human_read: false
 updated: 2026-12-29
 tags:
   - reference/rules
