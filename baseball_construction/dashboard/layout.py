@@ -1101,6 +1101,11 @@ def full_layout() -> html.Div:
             html.Div(id="team-header", className="mb-3 p-3 rounded",
                      style={"backgroundColor": "#1f2937", "border": "1px solid #374151"}),
             dcc.Store(id="portrait-store"),
+            # The player card: opens from any player's name (rosters, Scout,
+            # Compare) and slides over the page, so the reader keeps their place.
+            dbc.Offcanvas(id="player-card", is_open=False, placement="end",
+                          scrollable=True, className="bc-player-card",
+                          children=html.Div()),
             # No dcc.Loading around the tabs. It hid every tab whenever ANY
             # callback inside one ran — a keystroke in a player search
             # included — and hiding the box being typed in took its focus,

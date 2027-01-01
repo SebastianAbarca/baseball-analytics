@@ -17,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-from dash import (Input, Output, State, callback, no_update, MATCH, ctx,
+from dash import (Input, Output, State, callback, no_update, MATCH, ALL, ctx,
                   clientside_callback, html)
 
 _HERE = Path(__file__).resolve().parent
@@ -209,12 +209,13 @@ def drift_tag_options(team, kind, selected, comp_id):
     for t in available:
         colour = (charts.DRIFT_LINE_COLORS[slot[t] % len(charts.DRIFT_LINE_COLORS)]
                   if t in slot else None)
-        label = (html.Span([
+        # The hover says what the trait means and how it is decided.
+        label = html.Span([
             html.Span(style={"display": "inline-block", "width": "8px",
                              "height": "8px", "borderRadius": "2px",
                              "backgroundColor": colour, "marginRight": "6px"}),
             t,
-        ]) if colour else t)
+        ] if colour else [t], title=charts.tag_help(t))
         options.append({"label": label, "value": t,
                         "disabled": full and t not in slot})
     return options, value
@@ -997,3 +998,29 @@ clientside_callback(
     Output("team-header", "style"),
     Input("main-tabs", "active_tab"),
 )
+
+
+
+# ---------------------------------------------------------------------------
+# Player card
+# ---------------------------------------------------------------------------
+
+@callback(
+    Output("player-card", "is_open"),
+    Output("player-card", "title"),
+    Output("player-card", "children"),
+    Input({"type": "player-link", "key": ALL}, "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_player_card(_clicks):
+    """
+    Open the card for the name clicked. A table re-rendering adds its links
+    with n_clicks 0, which fires this too; only a real click (n_clicks > 0
+    on the link that triggered) opens the card.
+    """
+    trig = ctx.triggered_id
+    if not isinstance(trig, dict) or not any(
+            (t.get("value") or 0) > 0 for t in ctx.triggered):
+        raise PreventUpdate
+    title, body = charts.player_card(trig.get("key"))
+    return True, title or "Player", body

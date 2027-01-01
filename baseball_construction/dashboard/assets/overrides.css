@@ -111,3 +111,15 @@ div:has(> table.bc-table) {
     }
     .nav-tabs .nav-link { white-space: nowrap; }
 }
+
+/* Player names open the player card. */
+.bc-player-link { cursor: pointer; }
+.bc-player-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* The player card: a side panel on desktop, the full width on a phone. */
+.bc-player-card.offcanvas { width: 460px; background: #111827; color: #f9fafb;
+  border-left: 1px solid #374151; }
+.bc-player-card .offcanvas-header { border-bottom: 1px solid #374151; }
+.bc-player-card .offcanvas-title { font-weight: 700; }
+.bc-player-card .btn-close { filter: invert(1); }
+@media (max-width: 575px) { .bc-player-card.offcanvas { width: 100%; } }

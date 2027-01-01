@@ -979,7 +979,10 @@ def roster_table(portrait: dict, unit: str, page: int = 0):
         work, work_total = p.get(meta["weight"]), p.get(f"{meta['weight']}_total")
         cells = [
             td(html.Span([
-                html.Span(name, style={"color": dim, "fontWeight": "700"}),
+                html.Span(player_link(name, player_key(
+                    p.get("player_id"), portrait.get("team"), season,
+                    "P" if is_pitcher else "H")),
+                    style={"color": dim, "fontWeight": "700"}),
                 hand, traded,
             ]), size="0.78rem"),
             td(str(slot) if slot not in (None, "") else "—",
@@ -1823,6 +1826,103 @@ _DRIFT_MIN_DENSITY = 0.02
 # papered over with more hues — the reader swaps a tag out to bring one in.
 DRIFT_MAX_TAGS = 8
 
+# Which traits may draw a line, per unit. A trait earns one only if (1) most
+# of the unit can carry it, not one position; (2) it fires often enough, about
+# 300+ times across the window, for a team's share to move smoothly; and (3) it
+# is something a club can build toward. Out, and why:
+#   - catcher tags: one player decides the whole line;
+#   - individual fielding tags: Identity already shows team defense;
+#   - right-handed hitter / pitcher: the mirror of left-handed;
+#   - mop-up duty: every bullpen has one by definition;
+#   - rare out pitches and knuckleballer: too few firings to draw a line;
+#   - high steal rate, and slow pitcher in the bullpen: each is measured on
+#     one to four players a team (10+ steal attempts; relievers with a tempo
+#     reading), so the share jumps between 0% and 100% year to year.
+_DRIFT_PITCHING_COMMON = (
+    # pitch quality
+    "left-handed pitcher", "elite velo", "plus velo", "soft tosser",
+    "ride four-seam", "high spin efficiency",
+    # delivery
+    "deep extension", "short extension", "over-the-top", "sidearm",
+    "submarine", "wide release",
+    # mix and approach
+    "sinker-baller", "cutter-primary", "deep arsenal", "tunneler",
+    "steady mix", "patterned", "unpredictable", "count-shifter",
+    "first-pitch attacker", "quick pitcher",
+    # outcomes
+    "bat-misser", "contact suppressor", "ground-baller", "fly-ball prone",
+    "pitch-to-contact", "plus control", "elite control", "walk prone",
+    "whiffs above velo", "controls runners",
+    # out pitches
+    "slider out pitch", "changeup out pitch", "curveball out pitch",
+)
+DRIFT_TAGS: dict[str, frozenset[str]] = {
+    "offense": frozenset((
+        "left-handed hitter", "switch hitter",
+        "fast", "elite speed", "station-to-station",
+        "aggressive", "free swinger", "patient", "zone hunter",
+        "pull-heavy", "oppo bat", "air-ball bat", "ground-ball bat",
+        "extra base taker", "high steal attempts", "low steal attempts",
+        "walk machine", "power bat", "plus power",
+        "weak contact", "high-K", "rarely strikes out", "gap hitter",
+        "everyday player", "super-utility",
+    )),
+    "rotation": frozenset(_DRIFT_PITCHING_COMMON + (
+        "slow pitcher",
+        "workhorse", "short-outing starter", "swingman", "two-pitch",
+    )),
+    "bullpen": frozenset(_DRIFT_PITCHING_COMMON + (
+        "heavy usage", "high-leverage arm", "multi-inning reliever",
+        "platoon specialist",
+    )),
+}
+
+# What a trait means and how it is decided, for the hover on the drift
+# picker. Written out where the example evidence in tag_reference.json does
+# not explain the rule; every other tag falls back to that example.
+TAG_HELP: dict[str, str] = {
+    "controls runners": (
+        "Runners rarely move up a base while he is pitching: stolen bases, "
+        "wild pitches, passed balls and balks together. The pitch data shows "
+        "only where the runners are, not why they moved, so his catcher "
+        "shares the credit. How it is decided: take every plate appearance "
+        "with a runner on first at some point, and count how often a runner "
+        "advanced between pitches. He is tagged when that rate is among the "
+        "lowest 15% of pitchers with at least 100 such plate appearances "
+        "that season."),
+    "submarine": "Arm angle below 10° at release: the ball comes from below the shoulder.",
+    "sidearm": "Arm angle between 10° and 25° at release, roughly the lowest 15% of pitchers.",
+    "over-the-top": "Arm angle of 55° or more at release, roughly the highest 5% of pitchers.",
+    "deep extension": ("Releases the ball closer to the plate than 90% of "
+                       "pitchers, so his velocity plays up."),
+    "short extension": ("Releases the ball farther from the plate than 90% of "
+                        "pitchers, so the ball travels farther."),
+    "wide release": ("Releases the ball farther to the side of the rubber than "
+                     "90% of pitchers who throw with the same hand: a cross-fire angle."),
+}
+
+
+def tag_help(tag: str) -> str:
+    """Hover text for a tag: its written rule, else an example firing."""
+    if tag in TAG_HELP:
+        return TAG_HELP[tag]
+    earned = _TAG_EXAMPLES.get(tag)
+    return f"For example: {earned}" if earned else tag
+
+
+def _load_tag_examples() -> dict[str, str]:
+    try:
+        import json
+        data = json.loads((Path(__file__).resolve().parent / "tag_reference.json")
+                          .read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return {t["tag"]: t.get("earned") or "" for blk in data.get("kinds", [])
+            for t in blk["tags"]}
+
+
+_TAG_EXAMPLES = _load_tag_examples()
+
 # Drift lines do NOT use the kind palette. On the rosters and the density bars
 # colour carries meaning and repetition is fine, because position and labels
 # still identify the row. On a line chart the colour IS the identity: two
@@ -1867,19 +1967,23 @@ def drift_tag_choices(team: str, unit: str, seasons_data: dict[int, dict],
     """
     Tags this team has a real multi-season history for, most-defining first.
 
-    Ranked by the largest deviation the tag ever reached, which is what the
-    chart used to pick with silently. Exposing the ranking is the point: the
-    old chart drew its own top 6 and gave the reader no way to see why those
-    six, or to ask a different question.
+    Only the unit's DRIFT_TAGS, ranked by the average distance from league
+    across the seasons the tag appears, signed, so a trait the club held
+    above league for a decade outranks one that swings both ways. The old
+    ranking, the largest single-season gap, let one catcher's spike outrank
+    a trait the club built on.
     """
     dev = drift_deviations(team, unit, seasons_data)
+    allowed = DRIFT_TAGS.get(unit)
     out = []
     for tag, series in dev.items():
+        if allowed is not None and tag not in allowed:
+            continue
         if len(series) < _DRIFT_MIN_SEASONS:
             continue
         if kind and kind != "all" and kind_of(tag) != kind:
             continue
-        out.append((tag, max(abs(v[0]) for v in series.values())))
+        out.append((tag, abs(sum(v[0] for v in series.values()) / len(series))))
     return sorted(out, key=lambda kv: -kv[1])
 
 
@@ -4945,7 +5049,8 @@ def scout_results(rows: list[dict], page: int = 0):
                       "verticalAlign": "top",
                       "borderBottom": f"1px solid {COLORS['border']}33"})
 
-        name = r.get("n") or "—"
+        name = player_link(r.get("n") or "—",
+                           player_key(r.get("i"), r.get("t"), r.get("s"), r.get("d")))
         if r.get("l"):
             name = html.Span([name, html.Span(" ·  limited", style={
                 "color": COLORS["subtext"], "fontSize": "0.62rem"})])
@@ -5083,7 +5188,8 @@ def compare_tag_matrix(rows: list[dict]):
           "textAlign": "center", "whiteSpace": "nowrap"}
     head = html.Thead(html.Tr(
         [html.Th("", style={**th, "textAlign": "left", "minWidth": "150px"})] +
-        [html.Th([r["n"], html.Br(),
+        [html.Th([player_link(r["n"], player_key(r.get("i"), r.get("t"),
+                                                  r.get("s"), r.get("d"))), html.Br(),
                   html.Span(f"{r['t']} {r['s']}",
                             style={"fontWeight": "400", "opacity": 0.7})], style=th)
          for r in rows]))
@@ -5406,3 +5512,193 @@ def comp_results(target: dict | None, comps: list[tuple[float, dict]]):
                             html.Th("tags in common", style={**th, "textAlign": "left"})])),
         html.Tbody(rows),
     ], className="bc-table", style={"width": "100%", "borderCollapse": "collapse"})
+
+
+# ---------------------------------------------------------------------------
+# Player card — the slide-in panel a player's name opens
+# ---------------------------------------------------------------------------
+#
+# Why someone opens it, in order of how often: who is this; why does he have
+# that tag; is it real or a one-year thing. The card answers them top to
+# bottom: a header, every tag with its evidence in plain view (nothing to
+# hover), and the player's other seasons. Built from scout_players, so a
+# whole career is one query and the tags are the same rows Scout searches.
+
+_GRP_ROLE = {"starters": "Starter", "bullpen_arms": "Reliever"}
+
+
+def player_key(player_id, team, season, side) -> str:
+    """The card's address: player, team, season, side (H or P). The side
+    matters for a pitcher who batted, as in compare_key."""
+    return f"{player_id}|{team}|{season}|{side}"
+
+
+def player_link(label, key: str):
+    """A player's name, clickable: opens the player card."""
+    return html.Span(label, id={"type": "player-link", "key": key}, n_clicks=0,
+                     className="bc-player-link", title="Open player card")
+
+
+def _card_section(title: str, *children):
+    return html.Div([
+        html.Div(title, style={
+            "color": COLORS["subtext"], "fontSize": "0.64rem", "fontWeight": "700",
+            "textTransform": "uppercase", "letterSpacing": "0.07em",
+            "margin": "18px 0 8px"}),
+        *children,
+    ])
+
+
+def player_card(key: str):
+    """(title, body) for the player card, or (None, message) when the key is
+    unknown."""
+    try:
+        pid_s, team, season_s, side = key.split("|")
+        pid, season = int(pid_s), int(season_s)
+    except (ValueError, AttributeError):
+        return None, html.Div("Unknown player.", className="text-secondary")
+    import store
+    rows = [r for r in store.player_seasons(pid) if r.get("side") == side]
+    here = [r for r in rows if r["season"] == season and r["team"] == team]
+    if not here:
+        return None, html.Div("This player-season is not in the published data.",
+                              className="text-secondary")
+    # A pitcher who both started and relieved for one club has a row per
+    # group; the tags are the same season's, so the bigger workload leads.
+    row = max(here, key=lambda r: r.get("volume") or 0)
+    is_p = side == "P"
+    cat = scout_catalogue()
+    tags = [(t[0], t[1], t[2]) for t in (row.get("tag_detail") or [])]
+    names = {t for t, _, _ in tags}
+
+    # ── header: who is this ──────────────────────────────────────────────
+    hand = row.get("hand")
+    if not hand:
+        hand = next((_HAND_MARK[t] for t in names if t in _HAND_MARK), None)
+    hand_txt = ({"L": "left", "R": "right", "S": "both sides"}.get(hand)
+                if hand else None)
+    role = _GRP_ROLE.get(row.get("grp")) if is_p else row.get("position")
+    vol, war = row.get("volume"), row.get("war")
+    facts = [x for x in [
+        f"{'Throws' if is_p else 'Bats'} {hand_txt}" if hand_txt else None,
+        role,
+        f"{vol:,} {'BF' if is_p else 'PA'}" if vol else None,
+        f"{war:+.1f} bWAR" if isinstance(war, (int, float)) else None,
+    ] if x]
+    others = sorted({r["team"] for r in rows if r["season"] == season} - {team})
+    sub = " · ".join(x for x in [team, str(season),
+                                  f"age {row['age']}" if row.get("age") else None] if x)
+    header = [
+        html.Div(sub, style={"color": COLORS["subtext"], "fontSize": "0.8rem"}),
+        html.Div(" · ".join(facts), style={"color": COLORS["text"],
+                                          "fontSize": "0.85rem", "marginTop": "2px"}),
+    ]
+    if others:
+        header.append(html.Div(
+            f"Also played for {', '.join(others)} this season. The tags rest on "
+            "his full season; the workload and WAR are this team's.",
+            style={"color": COLORS["subtext"], "fontSize": "0.7rem", "marginTop": "4px"}))
+    if row.get("limited"):
+        header.append(html.Div(
+            "Limited sample: the tags hold, but on fewer plate appearances or "
+            "batters than a full season.",
+            style={"color": "#fbbf24", "fontSize": "0.7rem", "marginTop": "4px"}))
+    if is_p:
+        header.append(html.Div([
+            html.Span("Pitch mix ", style={"color": COLORS["subtext"],
+                                           "fontSize": "0.7rem", "marginRight": "4px"}),
+            _arsenal_cell({"player_id": pid}, season),
+        ], style={"marginTop": "8px"}))
+
+    # ── tags with evidence: why does he have that tag ────────────────────
+    by_kind: dict[str, list] = {}
+    for t in tags:
+        by_kind.setdefault(cat.get(t[0], {}).get("kind") or kind_of(t[0]) or "other",
+                           []).append(t)
+    tag_blocks = []
+    for k in KIND_ORDER + [k for k in by_kind if k not in KIND_ORDER]:
+        ts = by_kind.get(k)
+        if not ts:
+            continue
+        color = KIND_COLORS.get(k, COLORS["subtext"])
+        tag_blocks.append(html.Div(k, style={
+            "color": color, "fontSize": "0.62rem", "fontWeight": "700",
+            "textTransform": "uppercase", "letterSpacing": "0.06em",
+            "margin": "10px 0 4px"}))
+        for tag, pct, ev in ts:
+            tag_blocks.append(html.Div([
+                _chip(tag, k),
+                html.Div(ev or "", style={"color": COLORS["text"], "fontSize": "0.74rem",
+                                          "lineHeight": "1.4", "margin": "0 0 6px 2px"}),
+            ]))
+    if not tag_blocks:
+        tag_blocks = [html.Div(
+            "No tags this season. Nothing separated him from the middle of the "
+            "league, which is itself a finding.",
+            className="text-secondary", style={"fontSize": "0.75rem"})]
+
+    # ── seasons: real, or a one-year thing ───────────────────────────────
+    seasons: dict[int, set] = {}
+    teams_by: dict[int, list] = {}
+    for r in rows:
+        seasons.setdefault(r["season"], set()).update(t[0] for t in r.get("tag_detail") or [])
+        if r["team"] not in teams_by.setdefault(r["season"], []):
+            teams_by[r["season"]].append(r["team"])
+    years = sorted(seasons)
+    strip = None
+    if len(years) > 1:
+        # This season's tags first, then tags from other seasons that recur
+        # (two or more) and are missing now: what did not hold either way.
+        recur = {}
+        for y in years:
+            if y == season:
+                continue
+            for t in seasons[y] - names:
+                recur[t] = recur.get(t, 0) + 1
+        lost = sorted((t for t, n in recur.items() if n >= 2),
+                      key=lambda t: (-recur[t], t))
+        ordered = [t for t, _, _ in tags] + lost
+
+        cell = {"padding": "2px 3px", "textAlign": "center", "fontSize": "0.7rem"}
+        head = html.Tr([html.Th("", style={"minWidth": "120px"})] + [
+            html.Th([str(y)[2:], html.Br(),
+                     html.Span("/".join(teams_by[y]), style={"fontWeight": "400"})],
+                    title=f"{y}: {', '.join(teams_by[y])}",
+                    style={**cell, "color": COLORS["text"] if y == season else COLORS["subtext"],
+                           "fontSize": "0.6rem", "fontWeight": "700",
+                           "borderBottom": f"2px solid {COLORS['text']}" if y == season
+                           else f"1px solid {COLORS['border']}"})
+            for y in years])
+        body = []
+        for i, t in enumerate(ordered):
+            k = cat.get(t, {}).get("kind") or kind_of(t)
+            color = KIND_COLORS.get(k, COLORS["subtext"])
+            held = sum(1 for y in years if t in seasons[y])
+            sep = ({"borderTop": f"1px solid {COLORS['border']}"}
+                   if lost and i == len(tags) else {})
+            body.append(html.Tr([html.Td(t, title=f"{held} of {len(years)} seasons",
+                                         style={**cell, **sep, "textAlign": "left",
+                                                "color": color if t in names else COLORS["subtext"],
+                                                "whiteSpace": "nowrap"})] + [
+                html.Td("●" if t in seasons[y] else "·", style={
+                    **cell, **sep,
+                    "color": color if t in seasons[y] else COLORS["border"],
+                    "backgroundColor": "#ffffff0d" if y == season else None})
+                for y in years]))
+        strip = _card_section(
+            "Across his seasons",
+            html.Div("● carried the tag that season. Below the line: tags he "
+                     "carried in two or more other seasons but not this one.",
+                     className="text-secondary", style={"fontSize": "0.66rem",
+                                                        "marginBottom": "6px"})
+            if lost else None,
+            html.Div(html.Table([html.Thead(head), html.Tbody(body)],
+                                style={"borderCollapse": "collapse"}),
+                     style={"overflowX": "auto"}))
+
+    body = html.Div([
+        *header,
+        _card_section(f"Tags this season ({len(tags)})", *tag_blocks),
+        strip,
+    ])
+    return row.get("name") or f"ID {pid}", body

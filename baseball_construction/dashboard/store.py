@@ -318,3 +318,37 @@ def scout_comps(key: str, limit: int, min_vol: int,
         row["approach"], row["results"] = d.get("approach"), d.get("results")
         out.append(row)
     return out
+
+
+# ---------------------------------------------------------------------------
+# Player card
+# ---------------------------------------------------------------------------
+
+_CAREERS: "OrderedDict[int, tuple[float, list[dict]]]" = OrderedDict()
+_CAREERS_MAX = 64
+
+
+def player_seasons(player_id: int) -> list[dict]:
+    """
+    Every published player-season-group for one player, oldest first: the
+    rows the player card reads. One query; a career is at most a few dozen
+    rows. Cached REVALIDATE_S, like the Scout catalogue.
+    """
+    pid = int(player_id)
+    hit = _CAREERS.get(pid)
+    if hit and time.time() - hit[0] < REVALIDATE_S:
+        _CAREERS.move_to_end(pid)
+        return hit[1]
+    try:
+        rows = (_db().table("scout_players")
+                .select("season,team,grp,side,name,age,volume,war,limited,"
+                        "position,hand,tag_detail")
+                .eq("player_id", pid).order("season").execute().data or [])
+    except Exception as exc:
+        log.warning("player_seasons %s failed: %s", pid, exc)
+        return hit[1] if hit else []
+    _CAREERS[pid] = (time.time(), rows)
+    _CAREERS.move_to_end(pid)
+    while len(_CAREERS) > _CAREERS_MAX:
+        _CAREERS.popitem(last=False)
+    return rows
